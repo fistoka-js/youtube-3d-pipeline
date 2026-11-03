@@ -1,0 +1,104 @@
+name: Render test (full video, 4 chunks)
+
+# Manual only (Actions tab, Run workflow). Renders the full 61.03 s video with the chunked renderer in
+# render_test/ and uploads the MP4 as a workflow artifact. It is separate from produce.yml: it does not
+# touch queue/, does not push, does not run any pipeline code, and uses no secrets.
+on:
+  workflow_dispatch: {}
+
+# Read-only: the job only reads the repo and uploads an artifact. It cannot change the repo.
+permissions:
+  contents: read
+
+# No concurrency group: this run writes nothing to the repo, so it does not need to wait for produce-queue.
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+
+      - name: Machine info
+        run: |
+          set -o pipefail
+          echo "nproc (CPUs usable by this job): $(nproc)"
+          lscpu | grep -E "Model name|^CPU\(s\)|Thread|Core" || true
+          free -h
+          df -h /
+          node -v
+          npm -v
+
+      - name: Install puppeteer-core (from the lockfile, no browser download)
+        working-directory: render_test
+        run: npm ci
+
+      - name: Install Chromium with system libraries (Playwright build, used as the browser)
+        run: |
+          set -o pipefail
+          # Playwright is installed in a folder outside the repo, only to get the Chromium build.
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Find Chromium and export CHROME_PATH
+        run: |
+          set -o pipefail
+          P=$(node -e "console.log(require(process.env.RUNNER_TEMP + '/pw/node_modules/playwright').chromium.executablePath())")
+          test -x "$P"
+          echo "CHROME_PATH=$P" >> "$GITHUB_ENV"
+          echo "Chromium path: $P"
+          "$P" --version || true
+
+      - name: Make sure ffmpeg is installed
+        run: |
+          set -o pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          # The "|| true" stops head closing the pipe early from failing the step (ffmpeg would get SIGPIPE).
+          ffmpeg -version 2>&1 | head -n 1 || true
+
+      - name: Render the full video (4 chunks, JPEG capture, software WebGL)
+        working-directory: render_test
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/render_out"
+          # Chunks: 4. Capture: cdp-jpeg, quality 92, 2 animation-frame waits. Duration: 61.03 s at 30 fps (1831 frames).
+          node render_fast.cjs --method cdp-jpeg --raf 2 --quality 92 --chunks 4 --duration 61.03 \
+            --out "$GITHUB_WORKSPACE/render_out/final_full_1080x1920.mp4" 2>&1 | tee "$GITHUB_WORKSPACE/render_out/render.log"
+
+      - name: Write the timing to the step summary
+        if: always()
+        run: |
+          {
+            echo "## Render test result"
+            echo ""
+            echo '```'
+            grep RENDER_DONE "$GITHUB_WORKSPACE/render_out/render.log" || echo "RENDER_DONE line not found (see the render step log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the rendered video
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-test-full-1080x1920
+          path: render_out/final_full_1080x1920.mp4
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Stop any Chrome left running
+        if: always()
+        run: |
+          # Only processes started from the Chromium binary this job used (CHROME_PATH from the Find step).
+          if [ -n "$CHROME_PATH" ]; then pkill -f "$CHROME_PATH" || true; fi

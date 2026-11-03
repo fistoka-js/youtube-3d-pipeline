@@ -1,0 +1,48 @@
+# API keys and credentials
+config.json
+client_secret*.json
+youtube_token.json
+*.key
+
+# Local-only folder with keys, tokens and config. Never commit it.
+.verticals/
+
+# Environment files
+.env
+.env.*
+
+# Generated pipeline output
+drafts/
+media/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+uv.lock
+
+# Debug/test artifacts
+test_output*.mp4
+run_log.txt
+*.log
+check_*.py
+debug_*.txt
+debug_*.html
+!check_thumbnail.py
+
+# queue/pending and queue/done topic files ARE tracked - they're just
+# topic ideas/metadata, not secrets, and the GitHub Actions workflow
+# needs to see them when it checks out the repo fresh.
+# Topic suggestions written by the suggest step of the workflows (never commit)
+suggestions.md

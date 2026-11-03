@@ -1,0 +1,13 @@
+{
+  "name": "render-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Renders index.html frame by frame (Puppeteer + ffmpeg). Used by the render_test.yml workflow.",
+  "main": "render_fast.cjs",
+  "scripts": {
+    "render": "node render_fast.cjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}
