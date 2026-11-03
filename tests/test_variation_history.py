@@ -481,13 +481,14 @@ class TestWorkflowFile(unittest.TestCase):
     def test_on_block_still_present(self):
         # PyYAML reads a bare `on:` key as the boolean True, not the string "on".
         self.assertIn(True, self.data)
-        # Exactly two triggers: the manual button and the schedule. Nothing else.
-        self.assertEqual(set(self.data[True]), {"workflow_dispatch", "schedule"})
+        # Exactly one trigger: the manual button. Any schedule, cron or other trigger fails this.
+        self.assertEqual(set(self.data[True]), {"workflow_dispatch"})
         self.assertEqual(self.data[True]["workflow_dispatch"], {})
 
-    def test_schedule_is_exactly_one_mon_wed_fri_cron(self):
-        # Mon, Wed, Fri at 14:17 UTC. Exactly one entry, with exactly this cron text.
-        self.assertEqual(self.data[True]["schedule"], [{"cron": "17 14 * * 1,3,5"}])
+    def test_no_schedule_or_cron_trigger(self):
+        # The workflow runs only from the manual button, so no schedule and no cron text may be in the on: block.
+        self.assertNotIn("schedule", self.data[True])
+        self.assertNotIn("cron", str(self.data[True]))
 
     def test_no_if_depends_on_event_name_or_inputs(self):
         # A schedule run and a manual run must take the same path, so no `if:` may

@@ -441,9 +441,10 @@ class TestAddTopicsWorkflowText(unittest.TestCase):
         cls.steps = cls.job["steps"]
         cls.by_name = {s["name"]: s for s in cls.steps}
 
-    def test_name_and_trigger_is_issues_labeled_only(self):
+    def test_name_and_trigger_is_workflow_dispatch_only(self):
         self.assertEqual(self.data["name"], "Add ticked topics to the queue")
-        self.assertEqual(self.data[True], {"issues": {"types": ["labeled"]}})
+        # Manual button only. Any issues trigger (labeled or otherwise) or schedule fails this.
+        self.assertEqual(self.data[True], {"workflow_dispatch": {}})
 
     def test_job_if_has_all_five_guards(self):
         cond = self.job["if"]
