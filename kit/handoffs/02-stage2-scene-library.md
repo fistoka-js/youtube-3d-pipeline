@@ -34,7 +34,7 @@ kit/template/
     camera.js           camera key interpolation + named shot generators
     lights.js           lighting moods and transitions
     captions.js         caption chunking/highlight (moved from stage 1)
-    chapters.js         chapter tags
+    chapters.js         chapter tags (shown only when the storyboard setting "chapter_tags" is true; built in stage 1)
     timeline.js         reads storyboard, builds scenes, decides which are active
   scenes/
     character_stage.js
@@ -93,6 +93,9 @@ Every literal time in a scene's params should be a word anchor where one exists 
 ### Schema and validator
 - `kit/schema/storyboard.schema.json`: full JSON Schema (meta, words, chapters, captions, tracks, lights, camera, scenes; each scene type's params via `oneOf` on `type`).
 - `kit/tools/validate.cjs <storyboard>`: schema check plus semantic checks: anchors resolve, scenes sorted and non-overlapping where they must not overlap, every second of the video is covered by some scene, camera keys monotonic, no scene shorter than 1.0 s or longer than 20 s unless flagged (these two numbers are your defaults; flag them). Clear, human-readable errors with the JSON path. Stage 4 depends on these messages being good enough to feed back to an LLM.
+
+### Chapter tags
+Stage 1 added the storyboard setting `chapter_tags` (true/false, default false). The chameleon storyboard sets it to false on purpose (Jacob does not want the tag line visible in the video); the tag code stays. Every regression in this stage runs the way stage 1 defines it: (a) the main run with the tag line hidden in both the reference page and the kit page, and (b) a tag-code run with the setting forced to true for the test only, compared against the untouched reference. Run (b) at the default timestamps and at the frames where a tag is visible. Do not remove the tag code or its chapter data from the storyboard schema.
 
 ### Allowed exceptions
 The pass rule is the one set in stage 1 (identical render, or the stage 1 noise tolerance if the reference page is not deterministic). If a specific frame cannot be made identical (for example float rounding in an ease after refactoring), you may accept a difference ONLY if all of these hold: the per-channel difference is at most 8/255, on fewer than 0.5% of that frame's pixels, you can explain the cause, the side-by-side is in the report, and no more than 5 frames in the whole regression need an exception. Anything beyond that (larger difference, more pixels, a sixth frame) needs Jacob to look at the side-by-side and approve before you continue.

@@ -40,7 +40,7 @@ Run on the rendered MP4 and on frames from `__renderAt`:
 - Frozen video: FAIL if consecutive frames differ by a mean absolute pixel difference below 0.2 (out of 255) for more than 2.0 s while the narration continues. Default; flag it.
 - Caption checks: zoomed word overlap (reuse the stage 1/3 measurement), captions inside the safe area, no chunk wider than the screen.
 - Subject framing: at each scene midpoint, the main subject's projected bounding box must be inside the frame and above the caption zone (the page can report this via a debug hook; add one to the template that returns screen-space boxes of named objects).
-- Label collisions: the chapter tag and scene labels must not overlap each other or the subject. Measure the overlapping area as a share of the smaller box: under 20% is WARN, 20% or more is FAIL.
+- Label collisions: the chapter tag (only when the storyboard setting `chapter_tags` is true; the default is false, and when it is false there is no tag to check) and scene labels must not overlap each other or the subject. Measure the overlapping area as a share of the smaller box: under 20% is WARN, 20% or more is FAIL.
 - Audio/video length match within one frame.
 - Contact sheet image (one frame per second) saved for the review file.
 - Optional visual check by the LLM (send the contact sheet image to a vision-capable model with a short rubric: is each frame readable, is anything broken). This costs money per video: implement it behind a setting that is OFF by default, report the estimated cost per video, and ask Jacob whether to turn it on.
