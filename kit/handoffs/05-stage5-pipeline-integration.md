@@ -1,0 +1,70 @@
+# Stage 5: Full 3D pipeline: music, sound effects, loudness, GitHub Actions, private upload
+
+Read `00-kit-overview.md` first, then `kit/reports/stage4-report.md`. Stage 4 must be accepted by Jacob.
+
+## Goal
+
+The 3D repo produces a finished 3D Short end to end on GitHub Actions, with music, sound effects and loudness, and uploads it PRIVATELY to Jacob's second YouTube channel for review. The Pexels repo and its channel are untouched.
+
+## Out of scope
+- Any change to the Pexels repo (read-only reference only).
+- A schedule, unless Jacob approves one at the end of this stage.
+- Public publishing. Uploads stay private.
+
+## Steps
+
+### 1. Sound effects
+There is no sound-effect library in the repo yet. Build one in a licence-safe way:
+- Default: synthesize a small set of effects with a script (`scripts/make_sfx.py`, numpy + ffmpeg): soft whoosh (camera fly / scene change), pop (icon or label appears), tick/click (number counter, gadget), shimmer (sparkles, colour change), low rumble (shake), soft "wrong" buzz (X over a prop), soft chime (answer / reveal). Short (0.1-1.2 s), gentle, no harsh transients. Save to `sfx/` with a `sfx/sfx.yaml` describing each file, its measured loudness and a gain.
+- Alternative Jacob may prefer: effects from the YouTube Audio Library ("Attribution not required"), which he downloads himself. Offer this in the report; do not download anything on his behalf.
+- Event mapping (`verticals/sfx.py`): derive SFX events from the storyboard automatically: scene starts with a `fly_to` or large camera move get a whoosh; icon/label/prop appearances get a pop; X marks get the buzz; shakes get the rumble; finale sparkles get the shimmer. Each scene type declares its own events (add an `events(params)` hook to the scene interface, or derive in Python from the storyboard; your choice, document it).
+- Density and level rules (your defaults, flagged; Jacob decides by ear): at most about one effect per 1.5 s, no two effects within 0.25 s, effects about 14-20 dB below the voice, slightly quieter (about 3 dB more) when they overlap a spoken word than in pauses.
+- Make an audition: one sky-blue or chameleon render mixed at three SFX levels (for example 14, 17, 20 dB below the voice), plus one version with no SFX. Jacob picks by ear. Do not ship until he has chosen.
+
+### 2. Mix
+- Reuse the existing mix: voice, music (track from `allowed_tracks`, `start_at`, `gain_db`, 19 dB below the voice, 1 s fade in, 2 s fade out), then the final two-pass loudness step (about -20 LUFS, true peak at most -1.5 dBTP). Add the SFX bus before the loudness step.
+- Check after mixing: the voice-to-music gap stays at about 19 dB (within 1 dB), the SFX level matches the chosen setting, and peaks stay under the limit. Reuse the measurement scripts.
+- The 3D render produces video only (or video plus voice); final audio is mixed by the Python step, then muxed onto the rendered video without re-encoding the video.
+
+### 3. Workflow (`.github/workflows/produce.yml` in the 3D repo)
+- Steps: checkout, Python setup (same versions as now), Node 20, Playwright Chromium with system deps (as in `render_test.yml`), ffmpeg, the pipeline in 3D mode with upload.
+- Cache the Chromium download and pip/npm caches to save minutes.
+- `timeout-minutes: 120` (measured render about 24 min on 2 vCPU for a 61 s video; total run estimated 30-45 min; 120 leaves room). Flag the number.
+- Concurrency group `produce-3d-queue`, `cancel-in-progress: false`. It must NOT reuse the Pexels group name.
+- Manual trigger only (`workflow_dispatch`). No schedule yet.
+- Commit queue state back to the 3D repo's `queue/` the same way the Pexels workflow does.
+- Upload rendered MP4, contact sheet and review file as workflow artifacts (retention 7 days) so Jacob can check runs without YouTube.
+- Minutes: report the expected monthly use (for example 3 runs a week times about 40 min is about 520 min; the private-repo free allowance is 2,000 min a month; verify the allowance on GitHub's current docs and say if it changed).
+
+### 4. Second YouTube channel and credentials (Jacob does the sensitive parts)
+- Jacob creates the second channel himself. You never create accounts.
+- Read the Pexels-repo workflow and `scripts/setup_youtube_oauth.py` (read-only) to learn which secrets/files the upload step needs and how the token is produced. Do NOT read any token or secret file.
+- Write `kit/CHANNEL_SETUP.md`: plain step-by-step instructions for Jacob to (a) run the OAuth setup locally while signed into the NEW channel, (b) store the result as GitHub Actions secrets in the 3D repo (exact secret names, where to click in GitHub), (c) confirm. Note whether the same Google Cloud project/client can be reused (likely yes; upload quota is shared between the two channels: an upload costs about 1,600 of the default 10,000 daily units, so two channels at one video a day each is fine; verify the current numbers in Google's docs and say so).
+- Add a safety check to the upload step: before uploading, fetch the authenticated channel's title and ID (not secret) and compare with a `CHANNEL_ID` value in the 3D repo's niche/config (not a secret). If it does not match, do not upload; fail with a clear message. This prevents a 3D video ever landing on the Pexels channel.
+- Upload privacy: always `private`. Title, description and tags reuse the existing upload code paths.
+
+### 5. Queue and topics
+- The 3D repo has its own `queue/` (empty). Seed it with 5-10 topics from `kit/topics-feasibility.md` marked feasible, after Jacob approves the list.
+- Adapt the topic-suggester and "queue low" issue workflows (currently manual-only in the 3D repo) to suggest only feasible topics (pass the catalogue to the suggester prompt). Keep them manual-only until Jacob turns on the schedule.
+
+### 6. Dry runs, then real runs
+1. Local: `python -m verticals --kit3d --no-upload` for one queued topic: full mix, QA, review file.
+2. GitHub, no upload: manual run with an input flag `upload: false`. Check run time, artifact, review file.
+3. GitHub, with upload: after Jacob has done CHANNEL_SETUP and said yes. One run. Confirm the video is private on the NEW channel (ask Jacob to check in YouTube Studio) and the channel safety check logged a match.
+4. Two more uploaded runs on different topics.
+
+### 7. Hand-over
+- Update `kit/README.md` with: how a run works end to end, how to add a topic, how to add a new scene type (pointing to AUTHORING.md and the stage 2 interface), how to read a review file, and what to do when a topic lands in `needs-scene/` or `failed/`.
+- Update the root `README.md` of the 3D repo.
+- Propose a schedule to Jacob (days/time; avoid overlapping the Pexels repo's Mon/Wed/Fri 14:17 UTC runs). He decides. Only add the `schedule:` block after his explicit yes, in its own commit, pushed with his yes.
+
+## Acceptance criteria
+1. Jacob has chosen the SFX level by ear, and it is set in config.
+2. A GitHub run (upload off) completes inside the timeout, artifacts present, QA pass or warn with reasons.
+3. Three private uploads on the second channel, each with a review file; Jacob judges them acceptable.
+4. The channel safety check is tested (unit test with a mismatching channel ID must refuse to upload).
+5. The Pexels repo is unchanged (show its latest commit is the same as when the stage started, apart from its own bot commits).
+6. All tests pass; review loop clean for each commit; every push had Jacob's yes.
+
+## Report (kit/reports/stage5-report.md)
+Standard sections plus: run times per step on GitHub, monthly minutes estimate, SFX choices, the channel setup outcome, the three videos with their review summaries, and a list of improvements for later (for example: faster rendering with 2 chunks or 24 fps, a limiter for louder output, brightness/exposure, more scene types unlocked by `queue/needs-scene/`).
