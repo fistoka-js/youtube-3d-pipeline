@@ -1,0 +1,17 @@
+{
+  "name": "three-d-video-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "3D video kit: storyboard-driven template, renderer, build step and regression harness. Stage 1.",
+  "scripts": {
+    "test": "node --test tests/build.test.cjs tests/chapter-tags.test.cjs tests/regress.test.cjs tests/render.test.cjs tests/storyboard.test.cjs",
+    "render": "node tools/render.cjs",
+    "build": "node tools/build.cjs",
+    "regress": "node tools/regress.cjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "23.11.1",
+    "pngjs": "7.0.0",
+    "jpeg-js": "0.4.4"
+  }
+}

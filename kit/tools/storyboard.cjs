@@ -1,0 +1,115 @@
+// Loads and checks a storyboard file (JSON). Used by render.cjs, build.cjs, regress.cjs and the tests.
+// Every problem found is reported with its exact field path, for example: words[3].start: missing (expected a number).
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const SCHEMA_VERSION = 1;
+
+class StoryboardError extends Error {
+  constructor(file, problems) {
+    super(`Storyboard ${file} has ${problems.length} problem(s):\n  - ${problems.join('\n  - ')}`);
+    this.name = 'StoryboardError';
+    this.problems = problems;
+  }
+}
+
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isInt = v => Number.isInteger(v);
+const isStr = v => typeof v === 'string' && v.trim().length > 0;
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isColor = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
+
+// Returns a list of problem strings (empty list = valid).
+function validateStoryboard(sb) {
+  const errs = [];
+  // Message for a field that is missing or has the wrong type.
+  const bad = (p, v, expected) => errs.push(
+    v === undefined ? `${p}: missing (expected ${expected})` : `${p}: wrong value ${JSON.stringify(v)} (expected ${expected})`);
+  if (!isObj(sb)) return ['top level: must be a JSON object'];
+  if (sb.schema_version !== SCHEMA_VERSION) bad('schema_version', sb.schema_version, `${SCHEMA_VERSION}`);
+  // Optional switch for the small chapter tag line at the top of the picture. Left out = false (hidden).
+  // Only true or false is accepted: "yes", 1 and null are refused, with this field's name in the message.
+  if (sb.chapter_tags !== undefined && typeof sb.chapter_tags !== 'boolean') {
+    bad('chapter_tags', sb.chapter_tags, 'true or false (leave it out to hide the chapter tag line)');
+  }
+
+  const meta = sb.meta;
+  if (!isObj(meta)) bad('meta', meta, 'an object');
+  else {
+    if (!isStr(meta.title)) bad('meta.title', meta.title, 'a non-empty string');
+    if (!isStr(meta.audio) || /[\\/]/.test(meta.audio) || meta.audio.includes('..')) {
+      bad('meta.audio', meta.audio, 'a plain file name in the storyboard folder, such as "voice.mp3"');
+    }
+    if (!isNum(meta.duration) || meta.duration <= 0) bad('meta.duration', meta.duration, 'a number above 0 (seconds)');
+    if (!isInt(meta.fps) || meta.fps <= 0) bad('meta.fps', meta.fps, 'a whole number above 0');
+    if (!isObj(meta.canvas)) bad('meta.canvas', meta.canvas, 'an object with width and height');
+    else {
+      if (!isInt(meta.canvas.width) || meta.canvas.width <= 0) bad('meta.canvas.width', meta.canvas.width, 'a whole number above 0');
+      if (!isInt(meta.canvas.height) || meta.canvas.height <= 0) bad('meta.canvas.height', meta.canvas.height, 'a whole number above 0');
+    }
+  }
+
+  const cap = sb.captions;
+  if (!isObj(cap)) bad('captions', cap, 'an object');
+  else {
+    if (!isInt(cap.max_words) || cap.max_words < 1) bad('captions.max_words', cap.max_words, 'a whole number of 1 or more');
+    if (!isInt(cap.max_chars) || cap.max_chars < 1) bad('captions.max_chars', cap.max_chars, 'a whole number of 1 or more');
+    if (!isInt(cap.comma_break_min_chars) || cap.comma_break_min_chars < 0) bad('captions.comma_break_min_chars', cap.comma_break_min_chars, 'a whole number of 0 or more');
+    if (!isNum(cap.active_scale) || cap.active_scale <= 0) bad('captions.active_scale', cap.active_scale, 'a number above 0');
+    if (!isNum(cap.gap_em) || cap.gap_em < 0) bad('captions.gap_em', cap.gap_em, 'a number of 0 or more (em)');
+    if (!isNum(cap.bottom_percent) || cap.bottom_percent < 0 || cap.bottom_percent > 100) bad('captions.bottom_percent', cap.bottom_percent, 'a number from 0 to 100');
+    if (!isNum(cap.tag_top_percent) || cap.tag_top_percent < 0 || cap.tag_top_percent > 100) bad('captions.tag_top_percent', cap.tag_top_percent, 'a number from 0 to 100');
+    if (!isColor(cap.base_color)) bad('captions.base_color', cap.base_color, 'a colour like "#ffffff"');
+    if (!isColor(cap.active_color)) bad('captions.active_color', cap.active_color, 'a colour like "#ffe14d"');
+  }
+
+  const duration = isObj(meta) && isNum(meta.duration) ? meta.duration : Infinity;
+  if (!Array.isArray(sb.words) || sb.words.length === 0) bad('words', sb.words, 'a non-empty list of words');
+  else {
+    let prev = -Infinity;
+    sb.words.forEach((w, i) => {
+      const p = `words[${i}]`;
+      if (!isObj(w)) return bad(p, w, 'an object with text, start and end');
+      if (!isStr(w.text)) bad(`${p}.text`, w.text, 'a non-empty string');
+      if (!isNum(w.start) || w.start < 0) bad(`${p}.start`, w.start, 'a number of 0 or more (seconds)');
+      if (!isNum(w.end) || w.end < 0) bad(`${p}.end`, w.end, 'a number of 0 or more (seconds)');
+      if (isNum(w.start) && isNum(w.end) && w.end < w.start) errs.push(`${p}: end (${w.end}) is before start (${w.start})`);
+      if (isNum(w.start) && w.start > duration) errs.push(`${p}.start: ${w.start} is after the end of the video (${duration} s)`);
+      if (isNum(w.start) && w.start < prev) errs.push(`${p}.start: ${w.start} is earlier than the previous word (${prev})`);
+      if (isNum(w.start)) prev = w.start;
+    });
+  }
+
+  if (!Array.isArray(sb.chapters) || sb.chapters.length === 0) bad('chapters', sb.chapters, 'a non-empty list of chapters');
+  else {
+    sb.chapters.forEach((c, i) => {
+      const p = `chapters[${i}]`;
+      if (!isObj(c)) return bad(p, c, 'an object with text, start and end');
+      if (!isStr(c.text)) bad(`${p}.text`, c.text, 'a non-empty string');
+      if (!isNum(c.start) || c.start < 0) bad(`${p}.start`, c.start, 'a number of 0 or more (seconds)');
+      if (!isNum(c.end)) bad(`${p}.end`, c.end, 'a number (seconds)');
+      if (isNum(c.start) && isNum(c.end) && c.end <= c.start) errs.push(`${p}: end (${c.end}) must be after start (${c.start})`);
+      if (c.anchor_hint !== undefined && typeof c.anchor_hint !== 'string') bad(`${p}.anchor_hint`, c.anchor_hint, 'a string (optional)');
+    });
+  }
+  return errs;
+}
+
+// Reads, parses and checks a storyboard file. Throws with a readable message on any problem.
+function loadStoryboard(file) {
+  const abs = path.resolve(file);
+  if (!fs.existsSync(abs)) throw new Error(`Storyboard file not found: ${abs}`);
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(abs, 'utf8'));
+  } catch (e) {
+    throw new Error(`Storyboard ${abs} is not valid JSON: ${e.message}`);
+  }
+  const problems = validateStoryboard(data);
+  if (problems.length) throw new StoryboardError(abs, problems);
+  return { data, file: abs, dir: path.dirname(abs), audioFile: path.join(path.dirname(abs), data.meta.audio) };
+}
+
+module.exports = { SCHEMA_VERSION, StoryboardError, validateStoryboard, loadStoryboard };

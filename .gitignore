@@ -46,3 +46,7 @@ debug_*.html
 # needs to see them when it checks out the repo fresh.
 # Topic suggestions written by the suggest step of the workflows (never commit)
 suggestions.md
+
+# 3D video kit (kit/): installed packages and render output. kit/build/ is already covered by "build/" above.
+kit/node_modules/
+kit/render/

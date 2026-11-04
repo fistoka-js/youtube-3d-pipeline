@@ -1,0 +1,122 @@
+// Storyboard loading and checking. Run with: node --test tests/   (from the kit folder)
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { loadStoryboard, validateStoryboard, StoryboardError } = require('../tools/storyboard.cjs');
+const { findViolations, loadAllStoryboards } = require('./caption-rule.cjs');
+const { tmpDir } = require('./temp-dirs.cjs');
+
+const KIT = path.resolve(__dirname, '..');
+const SB_FILE = path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json');
+const REF = path.resolve(KIT, '..', 'render_test', 'index.html');
+const clone = o => JSON.parse(JSON.stringify(o));
+
+test('the chameleon storyboard loads and has the expected counts', () => {
+  const r = loadStoryboard(SB_FILE);
+  assert.equal(r.data.words.length, 165);
+  assert.equal(r.data.chapters.length, 17);
+  assert.equal(r.data.meta.duration, 61.03);
+  assert.equal(r.data.meta.fps, 30);
+  assert.deepEqual(r.data.meta.canvas, { width: 1080, height: 1920 });
+  assert.equal(path.basename(r.audioFile), 'voice.mp3');
+  assert.ok(fs.existsSync(r.audioFile), 'voice file next to the storyboard must exist');
+});
+
+test('words and chapters are exactly the numbers in the frozen reference page', () => {
+  const src = fs.readFileSync(REF, 'utf8');
+  const WORDS = new Function('return ' + src.match(/^const WORDS=(\[.*\]);$/m)[1])();
+  const TAGS = new Function('return ' + src.match(/const TAGS = (\[[\s\S]*?\]);\s*\nconst tagEl/)[1])();
+  const sb = loadStoryboard(SB_FILE).data;
+  assert.equal(sb.words.length, WORDS.length);
+  WORDS.forEach((w, i) => assert.deepEqual([sb.words[i].text, sb.words[i].start, sb.words[i].end], w, `word ${i}`));
+  assert.equal(sb.chapters.length, TAGS.length);
+  TAGS.forEach(([start, end, text], i) => {
+    assert.deepEqual([sb.chapters[i].start, sb.chapters[i].end, sb.chapters[i].text], [start, end, text], `chapter ${i}`);
+  });
+  assert.equal(sb.meta.duration, 61.03, 'duration is the reference DURATION');
+});
+
+test('Caption-text rule: the template has no chapter text, no run of 3 caption words and no duration literal, for every storyboard', () => {
+  // The rule is in tests/caption-rule.cjs. Case and punctuation are ignored. Every storyboard in kit/storyboards is checked.
+  const sbs = loadAllStoryboards(KIT);
+  assert.ok(sbs.length >= 1, 'at least one storyboard must be in kit/storyboards');
+  const tpl = fs.readFileSync(path.join(KIT, 'template', 'index.html'), 'utf8');
+  for (const s of sbs) {
+    assert.deepEqual(findViolations(tpl, s.data, s.name), [], `Caption-text rule broken by the template (storyboard ${s.name})`);
+  }
+  // The chameleon storyboard has the real duration 61.03, so the check really looks for that number.
+  assert.equal(sbs.find(s => s.name === 'chameleon').data.meta.duration, 61.03);
+});
+
+test('the Caption-text rule check catches planted violations (so a passing result means something)', () => {
+  const sb = loadStoryboard(SB_FILE).data;
+  const hits = code => findViolations(code, sb, 'planted');
+  assert.ok(hits('let t = "Skin layers";').some(p => p.startsWith('(a) chapter text "Skin layers"')), 'chapter text');
+  assert.ok(hits('label: No paint, NO dye. just PHYSICS').some(p => p.startsWith('(a) chapter text')), 'chapter text, other case and punctuation');
+  assert.ok(hits('// what, IF. chameleons').some(p => p.startsWith('(b) caption run "what if chameleons"')), 'run of 3 caption words');
+  assert.ok(hits('const D = 61.03;').some(p => p.startsWith('(c) duration literal "61.03"')), 'duration literal');
+  assert.ok(hits('const D = 61.030;').some(p => p.startsWith('(c) duration literal')), 'duration literal with a trailing zero');
+  assert.ok(hits('const D = 6.103e1;').some(p => p.startsWith('(c) duration literal "6.103e1"')), 'duration literal in exponent form');
+  assert.ok(hits('const D = 61.03E0;').some(p => p.startsWith('(c) duration literal')), 'duration literal in exponent form, capital E');
+  // Known limits (stated in kit/README.md): text joined into one word, and split declarations, are not caught.
+  assert.deepEqual(hits('let w = "whatifchameleons";'), [], 'known limit: joined words are not caught');
+  assert.deepEqual(hits('let a = "what if"; let b = "chameleons";'), [], 'known limit: a run split across statements is not caught');
+  // Allowed: single ordinary words, and numbers that are part of a longer name.
+  assert.deepEqual(hits('// physics, antenna, chameleon, social, temperature'), [], 'single caption words are allowed');
+  assert.deepEqual(hits('const x161 = 1.5; const y61_03 = 2; const z = 161.03;'), [], 'longer numbers and names are not the literal');
+});
+
+test('a missing word field is reported with its exact position', () => {
+  const d = clone(loadStoryboard(SB_FILE).data);
+  delete d.words[3].start;
+  const errs = validateStoryboard(d);
+  assert.ok(errs.some(e => e.startsWith('words[3].start: missing')), errs.join(' | '));
+});
+
+test('other broken fields give clear messages', () => {
+  const cases = [
+    [d => delete d.meta.duration, 'meta.duration: missing'],
+    [d => { d.meta.duration = '61'; }, 'meta.duration: wrong value "61"'],
+    [d => delete d.captions.max_chars, 'captions.max_chars: missing'],
+    [d => { d.words[5].end = 0.1; }, 'words[5]: end (0.1) is before start'],
+    [d => { d.words[7].start = 1; }, 'words[7].start: 1 is earlier than the previous word'],
+    [d => { d.chapters = []; }, 'chapters: wrong value [] (expected a non-empty list of chapters)'],
+    [d => { d.schema_version = 2; }, 'schema_version: wrong value 2'],
+    [d => { d.meta.audio = '../voice.mp3'; }, 'meta.audio: wrong value "../voice.mp3"'],
+    [d => { d.captions.base_color = 'white'; }, 'captions.base_color: wrong value "white"'],
+    [d => { d.chapters[2].text = ''; }, 'chapters[2].text: wrong value ""'],
+  ];
+  for (const [mutate, expected] of cases) {
+    const d = clone(loadStoryboard(SB_FILE).data);
+    mutate(d);
+    const errs = validateStoryboard(d);
+    assert.ok(errs.some(e => e.startsWith(expected)), `expected "${expected}" in: ${errs.join(' | ')}`);
+  }
+});
+
+test('loading a broken file throws one readable error listing every problem', () => {
+  const tmp = tmpDir('kit-sb-');
+  const d = clone(loadStoryboard(SB_FILE).data);
+  delete d.words[3].start;
+  delete d.meta.fps;
+  const file = path.join(tmp, 'broken.json');
+  fs.writeFileSync(file, JSON.stringify(d));
+  assert.throws(() => loadStoryboard(file), err => {
+    assert.ok(err instanceof StoryboardError);
+    assert.match(err.message, /2 problem\(s\)/);
+    assert.match(err.message, /words\[3\]\.start: missing/);
+    assert.match(err.message, /meta\.fps: missing/);
+    return true;
+  });
+});
+
+test('a missing file and a file that is not JSON give clear errors', () => {
+  assert.throws(() => loadStoryboard(path.join(KIT, 'no-such-storyboard.json')), /Storyboard file not found/);
+  const tmp = tmpDir('kit-sb-');
+  const file = path.join(tmp, 'bad.json');
+  fs.writeFileSync(file, '{ "words": [ ');
+  assert.throws(() => loadStoryboard(file), /is not valid JSON/);
+});
