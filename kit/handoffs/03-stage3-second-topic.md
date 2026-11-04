@@ -8,20 +8,20 @@ Make one complete new 3D video with the library, end to end, by hand (you write 
 
 ## Topic
 
-Default: **"Why is the sky blue?"** (Rayleigh scattering). It reuses `light_rays`, colour-by-wavelength and tracks, and needs a few new objects. If you judge another topic gives a better test (state why), propose it to Jacob before starting; do not switch silently.
+Use **"Why is the sky blue?"** (Rayleigh scattering). It reuses `light_rays`, colour-by-wavelength and tracks, and needs a few new objects. You may propose a different topic only if you find a concrete reason this one is a bad test (for example, it needs no new scene types at all). In that case stop and ask Jacob before changing it.
 
-Fact accuracy matters: the channel's audit step exists because scripts have contained unsupported claims. Keep the script to well-established physics (shorter wavelengths scatter much more strongly; scattering strength goes roughly as $1/\lambda^4$; at sunset light passes through more air, so more blue is scattered out of the line of sight and the direct light looks redder; violet is partly absorbed high up and our eyes are less sensitive to it, so the sky looks blue rather than violet). Do not add claims you cannot back up.
+Fact accuracy matters: the channel's audit step exists because scripts have contained unsupported claims. Keep the script to well-established physics, for example: shorter wavelengths scatter much more strongly than longer ones (Rayleigh scattering, strength roughly proportional to $1/\lambda^4$); at sunset the light passes through more air, so more blue is scattered out of the direct beam and the Sun looks redder. The question "why not violet?" has several usual parts (the Sun emits less violet than blue, the upper atmosphere absorbs some, and our eyes respond less to violet); include it only if the pipeline's audit step marks each part supported. Every claim in the final script must be marked supported or simplified by the audit step. If a claim comes back unsupported, rewrite or drop it; do not argue with the audit.
 
 ## Steps
 
 ### 1. Script, voice and timings (use the real pipeline pieces)
-- Write the script with the pipeline's draft step if it can run locally without exposing secrets (it uses the configured API key through the existing code; never read or print the key). Otherwise write it yourself in the house style (hook, 45-60 s, plain words, ends with the standard sign-off "Subscribe for discoveries that blow your mind.") and say so.
-- Run the pipeline's audit step on it if possible; fix anything marked unsupported. Show Jacob the final script before making the voice; wait for his OK.
+- Write the script by running the pipeline's existing draft step from the repo's Python code (it uses the configured API key through the existing code path; never open, read or print any config or token file). If the step cannot run (missing key in this environment, network), write the script yourself in the house style (a hook in the first sentence, 45 to 60 seconds when spoken, plain words, ends with the sign-off "Subscribe for discoveries that blow your mind.") and say which route you used.
+- Run the pipeline's audit step on the script. Fix anything it marks unsupported (see the Topic section). Show Jacob the final script before you make the voice and wait for his OK.
 - Voice: the pipeline's Edge TTS settings (Andrew, +12%). Timings: the pipeline's Whisper step (base model, word timestamps). Save `words.json` with the same format as the chameleon storyboard's `words`.
 - Reconcile caption text with the script (Whisper may split or mishear words; keep the script's spelling and punctuation, take times from Whisper), the same way it was done for the chameleon. Report the words you reconciled.
 
 ### 2. Plan the scenes before coding
-- Write `kit/storyboards/sky-blue/plan.md`: one row per scene with time range (from word anchors), what the viewer should understand, the scene type, and whether that type exists. Aim for 6-9 scenes and a change of view at least every 6-8 seconds (the chameleon video's pace; judgement, adjust if the narration needs it).
+- Write `kit/storyboards/sky-blue/plan.md`: one row per scene with time range (from word anchors), what the viewer should understand, the scene type, and whether that type exists. Use 6 to 9 scenes and a change of view (new scene or a clear camera move) at least every 8 seconds. This matches the chameleon video's pace; the numbers are defaults, so flag any scene or gap that exceeds them and say why.
 - Expected new pieces (your judgement may differ): a sun object, a planet with an atmosphere shell and a ground horizon, a `particle_field`/`scatter` scene (many small particles bouncing short-wavelength light in all directions), a `path_compare` scene (short noon path vs long sunset path through the atmosphere), maybe a prism/spectrum strip (`meter_gadget` may already cover a colour strip). Possibly a person or eye icon for "our eyes are less sensitive to violet" (an icon is enough; do not build a human character).
 - Show Jacob the plan (plain table) and get his OK before building new scene types. This is the main design checkpoint of this stage.
 
@@ -36,7 +36,7 @@ Fact accuracy matters: the channel's audit step exists because scripts have cont
 - Render a fast preview (540x960) first; look at a contact sheet of frames every 1 s (make a single image grid) yourself to catch obvious problems (empty frames, subject off-screen, text over the subject, scene with nothing moving). Fix, then render 1080x1920.
 - Run the caption overlap measurement from the chameleon work (zoomed word must not overlap neighbours) on the new captions.
 - Give Jacob: the MP4, the self-contained HTML, the contact sheet. Ask him specifically: does each scene make the point clear, is anything confusing, is anything too fast or slow, does it look like the same channel as the chameleon video. Iterate on his notes (up to 3 rounds without asking whether to continue).
-- No music or sound effects in this stage (stage 5), unless trivial to add for review; if you add them, use the pipeline's mix (19 dB below voice, loudness step) and say so.
+- Voice only in this stage: no music and no sound effects (stage 5 adds them). Do not add them even for review.
 
 ### 5. Measure the cost honestly
 Record in the report:
@@ -55,13 +55,13 @@ Write `kit/AUTHORING.md`: everything an author (human or LLM) needs to write a g
 - Colour and mood rules.
 - Common mistakes found in this stage and how to avoid them.
 - A checklist the validator cannot check (judgement items).
-Keep it concrete and short enough to fit in an LLM prompt (aim under about 4,000 words; your call).
+Keep it concrete and short enough to fit in an LLM prompt: at most 4,000 words (if you need more, say why in the report and give a version trimmed to 4,000).
 
 ### 7. Topic feasibility list
 Write `kit/topics-feasibility.md`: take the topics in the Pexels repo's `queue/pending/` and `queue/done/` (read-only; copy the names, do not modify that repo) plus 10 typical science-explainer topics of your choice. For each: can the current library show it (yes / with 1-2 new types / no), and which types it would need. This informs stage 4's topic gate and helps Jacob decide what the 3D channel covers.
 
 ## Acceptance criteria
-1. The sky-blue video renders at 1080x1920 from the kit, passes the validator, the caption check, and Jacob's review ("good enough to upload privately").
+1. The sky-blue video renders at 1080x1920 from the kit, passes the validator and the caption overlap check, and Jacob has said in chat that he would upload it privately as it is (for now without music or sound effects).
 2. The chameleon regression still passes (or only documented allowed exceptions).
 3. The new storyboard uses no raw camera keys, or the report explains each one.
 4. `AUTHORING.md` and `topics-feasibility.md` exist and are reviewed by the skeptic loop.

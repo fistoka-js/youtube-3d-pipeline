@@ -4,7 +4,11 @@ Read `00-kit-overview.md` first, and `kit/reports/stage1-report.md`. Stage 1 mus
 
 ## Goal
 
-At the end of this stage, `kit/template/index.html` (plus its modules) contains NO topic-specific times, texts, colours or positions. Everything the chameleon video does comes from `storyboard.json`, and the regression harness still passes against the frozen reference `render_test/index.html`.
+At the end of this stage, `kit/template/index.html` (plus its modules) contains no per-video content. Everything the chameleon video does comes from `storyboard.json`, and the regression harness still passes against the frozen reference `render_test/index.html`.
+
+What counts as per-video content, and so MUST move into the storyboard: every time or anchor; every on-screen text (layer names, labels, chapter tags, icon captions); every colour or colour list that a video would reasonably change; where a scene sits in the world (set offsets) and which objects it contains; camera keys or shot parameters; lighting mood choices and their timing; the shape of every number track.
+
+What may stay inside a scene module as its own internal "look": mesh geometry and proportions, material settings, easing curves, particle counts and sizes, animation speeds that define how that scene type moves. Rule of thumb: if two different videos would plausibly want a different value, it is a parameter in the storyboard with a default; if every video would want the same value, it can stay in the module. When unsure, make it a parameter.
 
 This is the largest stage. Work in small steps: one scene type at a time, regression after each, commit after each.
 
@@ -68,8 +72,8 @@ export function build(params, ctx) { ... returns { group, update(t, local), disp
 The LLM cannot choose raw coordinates (stage 4), so the storyboard must speak in named shots. But this stage must reproduce the current camera exactly. Do both:
 1. Raw mode: `camera: {keys: [{at, set, pos:[x,y,z], target:[x,y,z], fov?, ease?}]}` reproduces the current `ck(...)` list exactly. Use raw mode for the chameleon storyboard first, regression must pass.
 2. Named shots: implement generators that produce key lists from a few parameters, relative to the scene's set and subject: `establish` (wide, slow push), `push_in`, `pull_back`, `orbit` (angle range, radius), `fly_to` (between sets, with arc), `dive_into` (to a point on a subject), `hold`, `shake` (amplitude, window). Each generator takes the subject bounding box so framing works for any subject size.
-3. Calibrate the named shots against the chameleon: for each existing camera segment, find the named shot + params that best match. Render the chameleon storyboard in "named" mode and compare against the reference with the regression harness. This will NOT be pixel-identical; report per-frame difference and make side-by-side frames for Jacob. The goal is "Jacob cannot tell or prefers it", not identical. Keep raw mode as the shipped chameleon storyboard unless Jacob approves the named version.
-4. Document every named shot in `kit/README.md` (what it looks like, params, sensible ranges).
+3. Calibrate the named shots against the chameleon. For each existing camera segment (between two consecutive raw keys), try at least 20 combinations of named shot and parameters and keep the one with the lowest mean pixel difference to the reference over that segment's frames (sample every 0.25 s). Render the whole chameleon storyboard in "named" mode and compare it with the reference. This will NOT be an identical render; report the per-frame difference and make side-by-side frames (reference left, named right) at 12 timestamps chosen where the difference is largest, plus the 6 default timestamps. The goal is "Jacob cannot tell, or prefers it". Ship the raw-mode camera as the chameleon storyboard unless Jacob explicitly approves the named version. Ask Jacob for this verdict at the end of the stage, and record it.
+4. Document every named shot in `kit/README.md` (what it looks like, each parameter with its minimum, maximum and default value; the schema enforces the same limits).
 
 ### Lights (`lights.js`)
 - Lighting moods as named presets (`forest`, `lab`, `deep_blue`, `warm`, `finale`, ...) taken from the current `SC` table, plus transitions between them anchored to words. The hard-coded special cases (physics tint 15.2-45 s, finale rim from 55.2 s) become storyboard entries (`lights: [{mood, from, to}]` or per-scene `mood`).
@@ -91,11 +95,11 @@ Every literal time in a scene's params should be a word anchor where one exists 
 - `kit/tools/validate.cjs <storyboard>`: schema check plus semantic checks: anchors resolve, scenes sorted and non-overlapping where they must not overlap, every second of the video is covered by some scene, camera keys monotonic, no scene shorter than 1.0 s or longer than 20 s unless flagged (these two numbers are your defaults; flag them). Clear, human-readable errors with the JSON path. Stage 4 depends on these messages being good enough to feed back to an LLM.
 
 ### Allowed exceptions
-If one specific frame cannot be made pixel-identical (for example float rounding in an ease after refactoring), you may accept a difference ONLY if: the per-channel max difference is at most 8/255 on fewer than 0.5% of pixels for that frame, you explain the cause, and the side-by-side is in the report. Anything larger needs Jacob to look at the side-by-side and approve.
+The pass rule is the one set in stage 1 (identical render, or the stage 1 noise tolerance if the reference page is not deterministic). If a specific frame cannot be made identical (for example float rounding in an ease after refactoring), you may accept a difference ONLY if all of these hold: the per-channel difference is at most 8/255, on fewer than 0.5% of that frame's pixels, you can explain the cause, the side-by-side is in the report, and no more than 5 frames in the whole regression need an exception. Anything beyond that (larger difference, more pixels, a sixth frame) needs Jacob to look at the side-by-side and approve before you continue.
 
 ## Acceptance criteria
-1. Regression passes at all default timestamps and at every 0.5 s across the whole video (122 frames), apart from documented allowed exceptions.
-2. The template and engine contain no chameleon-video literals: grep for every number list and text from the reference scenes (report the grep). Asset geometry (the chameleon model itself, prop shapes) is allowed.
+1. Regression passes at all default timestamps and at every 0.5 s across the whole video (123 frames from 0 to 61 s inclusive), apart from documented allowed exceptions (at most 5 frames).
+2. The template, engine and scene modules satisfy the per-video-content rule in the Goal section and the caption-text rule from the definitions. Prove it with an automated test plus a written list: for every literal you left inside a scene module (a number list, a colour, a string), one line saying why it is internal look and not per-video content. Asset geometry (the chameleon model itself, prop shapes) is allowed.
 3. `validate.cjs` passes on the chameleon storyboard and fails with clear messages on at least 10 deliberately broken storyboards (wrong anchor, unknown scene type, missing param, overlapping scenes, gap in coverage, bad colour, etc.). Keep these as test fixtures.
 4. Named-shot calibration done, side-by-side frames prepared, Jacob's verdict recorded (ship raw or named).
 5. Full render at 1080x1920 works through `tools/render.cjs`, same frame count and duration as stage 1.
@@ -112,5 +116,5 @@ Besides the standard sections:
 ## Known risks and tips
 - The lattice/light/antenna code shares the wavelength number in several places; convert the track first, verify, then the scenes.
 - Sets live far apart in world space; keep set offsets (`OFF.A`, `OFF.S`, ...) as storyboard data (scene `set` or `position`), since the camera fly-throughs depend on them.
-- Overlapping scenes exist (sets overlap in time during flights). The timeline must allow overlap with an explicit `overlap` or `persist` field, not by accident.
+- Overlapping scenes exist (sets overlap in time during flights). Define it like this: a scene may overlap the previous scene only if it has `"overlap": true`; the validator rejects any other overlap, rejects an overlap longer than 4 seconds (flag this default), and rejects an overlap of more than two scenes at once.
 - Keep `__renderAt(t)` deterministic: no state that depends on the previous frame (rendering chunks in parallel starts mid-video). If any scene keeps state between frames, make it a pure function of t. Test by rendering a timestamp cold and after rendering earlier frames; they must match.

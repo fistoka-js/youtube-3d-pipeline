@@ -2,6 +2,20 @@
 
 This file is the shared context for five stage handoffs (01 to 05). Read it fully before starting a stage, then read that stage's file. Each stage file says what to build, how to verify it, and what you may decide alone. If a stage file and this file disagree, the stage file wins for that stage; CLAUDE.md wins over both.
 
+## 0. Definitions (these words mean exactly this in every handoff file)
+
+- **Repo root**: `E:\Youtube Project\youtube-3d-pipeline`. All paths like `kit/reports/...` are relative to it. The handoff files themselves live in `kit/handoffs/`.
+- **Reference page**: `render_test/index.html` with `render_test/voice.mp3`. It is the approved chameleon video and is FROZEN: never edit, move or delete anything in `render_test/`.
+- **Flag**: make the decision yourself, keep going, and list it in the stage report under "What you chose yourself" with the value and the reason.
+- **Ask / stop and ask**: stop work on that item, write the question and your recommendation in chat, and wait for Jacob's answer. Do not continue with a guess.
+- **Accepted**: Jacob has written in chat that the stage is accepted (or told you to start the next one). Delivering a report is NOT acceptance. After you deliver a stage report, stop and wait.
+- **Clean review**: two fresh skeptic rounds in a row that both return CLEAR, using the review loop in CLAUDE.md (fixer, then fresh skeptics, cap 8 rounds). If the cap is reached without two clear rounds in a row, stop, report what is still open, and do not commit unless Jacob tells you to. If the fixer disagrees with a skeptic finding, stop the loop and let Jacob decide.
+- **Identical render**: zero differing pixels versus the reference at every checked timestamp. A frame may differ only under the rule in the stage file that allows it, with the cause explained and the side-by-side image in the report.
+- **Caption-text rule** (applies to the template, engine and scene modules, in every stage): the code must not contain (a) any chapter text, (b) any run of 3 or more consecutive caption words from any storyboard, or (c) the video duration literal. Single ordinary words in code comments, variable names or asset names (for example "physics", "antenna") are allowed. A test must enforce (a) to (c) using the real storyboard files.
+- **Plain language**: short sentences; any technical term is explained once in a few words; numbers come with a unit.
+- **Guess**: anything you did not measure or verify in this session. Label it "guess" or "estimate" in reports.
+- **If a handoff is ambiguous**: choose the reading that changes least of what Jacob has already approved (looks, sound, behaviour), state the reading you chose in the report, and carry on. If the ambiguity touches a hard rule, money, the Pexels repo, a push, or a visible change to an approved video, ask instead.
+
 ## 1. The goal
 
 Jacob runs an automated faceless YouTube Shorts channel. The current pipeline (the "Pexels repo") makes stock-footage videos. A prototype 3D explainer page about chameleons was built, refined, and approved by Jacob. He wants 3D videos like it, with the pipeline's music and sound effects, to become the main format, produced on a second channel.
@@ -19,13 +33,13 @@ The five stages:
 
 | Stage | File | Outcome |
 |---|---|---|
-| 1 | 01-stage1-data-file-and-regression.md | Captions, chapters and metadata come from storyboard.json; renders are pixel-identical to today; regression harness exists |
+| 1 | 01-stage1-data-file-and-regression.md | Captions, chapters and metadata come from storyboard.json; renders are identical to the reference (see definitions); regression harness exists |
 | 2 | 02-stage2-scene-library.md | Every scene, camera move and light is driven by the storyboard; no topic-specific times in the page code |
 | 3 | 03-stage3-second-topic.md | A second topic is made with the library; we measure how much new work a topic costs |
 | 4 | 04-stage4-llm-storyboard.md | The pipeline writes and validates storyboards itself, with automated quality checks |
 | 5 | 05-stage5-pipeline-integration.md | Full 3D pipeline in the 3D repo: render, music, SFX, loudness, private upload, review |
 
-Do one stage at a time. Do not start the next stage until Jacob confirms the current one is accepted.
+Do one stage at a time. Do not start the next stage until Jacob has accepted the current one (see "Accepted" in the definitions). If a stage turns out to need work that belongs to another stage, do not do it early: write it in the report as a recommendation.
 
 ## 2. The person
 
@@ -42,20 +56,21 @@ Jacob is a Computer Engineering student with no coding background. He reads your
 - Never read, print, or copy `.verticals/config.json`, `.verticals/youtube_token.json`, `client_secret.json`, or any file holding keys or tokens. Never ask Jacob to paste a key or token into chat.
 - `CLAUDE.md` and `.claude/` stay local: never commit or push them.
 - Git: commits are allowed without asking (run the tests first, stage files BY NAME only, never `git add .` or `-A`, never stage secrets or local files, report the file list and commit message afterwards). Every push needs Jacob's explicit yes, every time. Always `git pull --rebase` before a push. Never force-push.
-- The Pexels repo (`E:\Youtube Project\youtube-shorts-pipeline`) is LIVE and scheduled (Mon/Wed/Fri 14:17 UTC, runs often start hours late). Stages 1 to 4 must not change it at all. Stage 5 may only read from it. Never push to it on a run morning (Mon/Wed/Fri before that day's run has finished and its queue-state commit has landed).
-- All work happens in the 3D repo: `E:\Youtube Project\youtube-3d-pipeline` (GitHub: `fistoka-js/youtube-3d-pipeline`, PRIVATE). It must stay private (it contains music files). Its workflows are manual-only; do not add a schedule unless the stage file says Jacob approved one.
+- The Pexels repo (`E:\Youtube Project\youtube-shorts-pipeline`) is LIVE and scheduled (Mon/Wed/Fri 14:17 UTC; runs often start hours late). You may only READ it, and only in stage 3 (topic names for the feasibility list) and stage 5 (to learn how the upload step and its secrets are named). Never run git commands that change it, never edit a file in it, never push to it. If something in it seems to need a change, stop and ask.
+- Push timing: a push to the Pexels repo is never allowed on a run morning (Mon/Wed/Fri until that day's run has finished and its queue-state commit has landed), but this handoff set never pushes to it. For the 3D repo, which has no schedule until Jacob approves one, a push needs Jacob's explicit yes but may happen on any day. Once a schedule exists in the 3D repo, the same run-morning rule applies to it.
+- All work happens in the 3D repo: `E:\Youtube Project\youtube-3d-pipeline` (GitHub: `fistoka-js/youtube-3d-pipeline`, PRIVATE). It must stay private (it contains music files). Its workflows are manual-only (`workflow_dispatch`); only stage 5 may add a schedule, and only after Jacob's explicit yes.
 - Uploads to YouTube are always private and wait for human review.
-- Do not delete Jacob's files outside the 3D repo. Inside the repo, prefer moving to an `_old/` folder over deleting when unsure.
-- Use the review loop defined in CLAUDE.md (fixer, then fresh skeptics until two clear rounds in a row, cap 8 rounds) for every change to code or data. Read-only analysis does not need it.
+- Do not delete Jacob's files outside the 3D repo. Inside the repo, delete only files you created yourself; for anything else, move it to an `_old/` folder and say so in the report.
+- Use the review loop defined in CLAUDE.md (see "Clean review" in the definitions above) for every commit that changes code or data. Read-only analysis does not need it. You may run the loop per commit or per group of 2 to 3 related commits; say which in the report.
 
 ## 4. What you may decide alone, and what needs Jacob
 
-Decide alone (and report the decision with a one-line reason):
-- Code structure, file names, module layout, internal APIs, test design.
-- Schema field names, as long as they are documented.
-- Numeric thresholds inside the ranges a stage file gives. Outside a given range, or where no range is given and the number affects what the viewer sees or hears, flag it in the report.
+Decide alone (and flag each decision with a one-line reason):
+- Code structure, file names, module layout, internal APIs, test design. If you change a file or folder name that a handoff file mentions, say so in the report.
+- Schema field names, as long as they are documented in the schema and `kit/README.md`.
+- Numeric thresholds: use the value or range a stage file gives. If the file gives only a default, use it and flag it. If the file gives no number and the value affects what the viewer sees or hears, pick one, flag it, and mention it in the "Anything Jacob must look at or listen to" section.
 - Which scene to convert first, the order of sub-steps, how to split commits.
-- Fixing bugs you find on the way, if they are inside the stage's scope.
+- Fixing bugs you find on the way, if the bug is in code this stage touches. A bug elsewhere: list it in the report and do not fix it.
 
 Ask Jacob first (stop and ask, do not guess):
 - Anything that changes how a video looks or sounds compared with what he approved, unless the stage file explicitly allows it.

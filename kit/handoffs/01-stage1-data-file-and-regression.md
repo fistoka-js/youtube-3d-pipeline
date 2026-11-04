@@ -4,7 +4,7 @@ Read `00-kit-overview.md` first. This stage is small on purpose: it proves the a
 
 ## Goal
 
-Captions, chapter tags, duration and metadata are loaded from `kit/storyboards/chameleon/storyboard.json` instead of being written into the page code, and the rendered video is pixel-identical (within a defined noise threshold) to the approved reference `render_test/index.html`.
+Captions, chapter tags, duration and metadata are loaded from `kit/storyboards/chameleon/storyboard.json` instead of being written into the page code, and the rendered video is an identical render (see definitions) of the approved reference `render_test/index.html`. Noise tolerance is allowed ONLY if step 2 proves the reference page itself is not deterministic.
 
 ## Out of scope
 
@@ -40,14 +40,17 @@ You may adjust names if you have a reason; document it in kit/README.md. Do not 
 - Copy files into the layout above. Run the regression harness (step 4) comparing `render_test/index.html` against the unmodified copy `kit/template/index.html`. Expect zero differing pixels. This proves the harness itself is sound before any change. If the copies differ, stop and find out why (fonts, timing, nondeterminism).
 
 ### 2. Determinism check
-- Render the same timestamp twice from the reference page and compare. If two renders of the same page differ, the page has nondeterminism (random numbers, time-based noise, sparkles). Find the source. Acceptable fixes: a seeded random generator inside the template only, used identically in both pages for the regression run, OR a measured noise threshold. Prefer a seeded generator if randomness exists; report which values were random.
-- Note: the reference must stay unmodified. If you need a seed in the reference for comparison, inject it from the harness (e.g. override `Math.random` before the page loads in both pages) rather than editing the file.
+- Render the same timestamp twice from the reference page and compare. If two renders of the same page differ, the page has nondeterminism (random numbers, time-based noise, sparkles). Decision rule:
+  1. If two renders of the same reference timestamp are pixel-identical at every sampled timestamp, the page is deterministic: use tolerance 0 and zero differing pixels as the pass rule.
+  2. If they differ, find the source (random numbers, wall-clock time, sparkles, async loading). First try to remove it from the comparison by overriding `Math.random` (seeded generator) and the clock from the harness before the page loads, in BOTH pages. Re-test determinism.
+  3. Only if the pages are still not deterministic, set a noise tolerance: per-channel tolerance = 2 times the largest per-channel difference observed between two renders of the same page, capped at 8 (out of 255); fail a frame if more than 0.1% of its pixels exceed the tolerance. Report the observed noise numbers and the source if known.
+- The reference must stay unmodified; inject seeds from the harness, never by editing the file.
 
 ### 3. Move data out of the page
 Move ONLY these into `storyboard.json`:
 - `meta`: title, audio file name, duration (61.03), canvas size, fps for rendering (30).
 - `words`: the 165 caption words with `text`, `start`, `end` exactly as in `WORDS` (same numbers, no rounding).
-- `chapters`: the chapter tag texts and their show/hide times as currently written in the code. Keep times as plain seconds in this stage (word anchors come in stage 2), but add the matching anchor as a comment-like field `anchor_hint` if easy, to help stage 2.
+- `chapters`: the chapter tag texts and their show/hide times as currently written in the code. Keep times as plain seconds in this stage (word anchors come in stage 2). Optionally add a field `anchor_hint` (the caption word the tag appears on, plus offset) when you can see it in under a minute; skip it where unclear. Stage 2 converts these to real anchors.
 - `captions`: style constants (max words per chunk 4, max characters 22, active scale 1.06, gap 0.5em, positions top 6% / bottom 9%, colours). Only move what is a plain constant; leave the caption logic in the template.
 
 The template must read these from a single global object, for example `window.STORYBOARD`, set before the page script runs.
@@ -66,7 +69,7 @@ This tool is used in every later stage. Make it solid.
 - Renders each timestamp in both pages at 540x960 (fast) and optionally 1080x1920 (`--full`), with the same capture method as the renderer.
 - Compares pixel by pixel. For each frame reports: number of pixels whose max channel difference exceeds a tolerance, the largest difference, and the percentage of differing pixels. Writes a diff image (differences highlighted) and a side-by-side PNG for any frame that fails.
 - Default timestamps: 0.1, 2, 5, 8, 12, 15.5, 19.5, 22, 25, 27, 29, 32, 35, 37, 40, 42, 45, 48, 52, 55, 58, 60.9. Add `--every <seconds>` to sample uniformly.
-- Pass rule (you choose within this range and justify): tolerance per channel between 0 and 8 (out of 255); fail the frame if more than 0.1% of pixels exceed it. If the baseline in step 1 is exactly zero, use tolerance 0 now and only relax it if a later stage has a documented reason.
+- Pass rule: the one decided in step 2 (tolerance 0 and zero differing pixels if the page is deterministic; otherwise the computed tolerance with a 0.1% pixel limit). The harness takes the tolerance and the pixel limit as options and prints which values it used in every run.
 - Exit code 0 on pass, non-zero on any failure, so it can run in CI later.
 - Also add a quick "captions only" check: compare the caption DOM text and the active word at each timestamp between reference and candidate (cheap, catches timing slips that pixels might miss when captions are tiny).
 
@@ -75,12 +78,12 @@ This tool is used in every later stage. Make it solid.
 - `kit/README.md`: how to build, render and run the regression, in plain steps.
 
 ### 7. Full render check
-- Render the full video from the kit (1080x1920, chunks 4 locally) and compare duration, frame count and audio length with the reference render. Spot-check the regression at 1080x1920 with `--full` on at least 6 timestamps.
+- Render the full video from the kit (1080x1920, 4 chunks locally) and compare duration, frame count and audio length with a full render of the reference page made the same way. Run the regression at 1080x1920 with `--full` on at least 6 timestamps, including 0.1, 22, 37 and 58 s.
 - Make a `kit/build/chameleon.html` for Jacob to open and watch.
 
 ## Acceptance criteria (all must hold)
 1. Regression: every default timestamp passes; captions-only check passes at every timestamp.
-2. The template contains no caption words, no chapter texts and no duration literal; grep proves it (report the grep).
+2. The template satisfies the caption-text rule from the definitions (no chapter text, no run of 3 or more consecutive caption words, no duration literal), enforced by an automated test using the real storyboard; state the exact rule in `kit/README.md`.
 3. The full kit render has 1831 frames, video and audio lengths match the reference within one frame.
 4. The deliberate-failure test fails as expected.
 5. The review loop ended clean (two clear rounds in a row).
@@ -93,5 +96,5 @@ This tool is used in every later stage. Make it solid.
 
 ## Known risks
 - Fonts: if the caption font loads from the web, a slow load can make the first frames differ. Wait for `document.fonts.ready` in both renderers.
-- three.js from CDN: a CDN hiccup would break a render. Consider (decide alone) vendoring three.js 0.160.0 into `kit/vendor/` and loading it locally in the template; the reference keeps its CDN load. This is allowed in stage 1 because it does not change pixels; verify with the regression.
+- three.js from CDN: a CDN hiccup would break a render. Vendor three.js 0.160.0 into `kit/vendor/` and load it locally in the template (the reference keeps its CDN load), provided the regression still passes and the file size is under 2 MB; if either fails, keep the CDN load and say why. Use the exact 0.160.0 build the reference loads.
 - Windows vs Linux path handling in the renderer (the GitHub runner is Linux).

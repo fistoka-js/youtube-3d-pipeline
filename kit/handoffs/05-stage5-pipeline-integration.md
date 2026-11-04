@@ -18,8 +18,8 @@ There is no sound-effect library in the repo yet. Build one in a licence-safe wa
 - Default: synthesize a small set of effects with a script (`scripts/make_sfx.py`, numpy + ffmpeg): soft whoosh (camera fly / scene change), pop (icon or label appears), tick/click (number counter, gadget), shimmer (sparkles, colour change), low rumble (shake), soft "wrong" buzz (X over a prop), soft chime (answer / reveal). Short (0.1-1.2 s), gentle, no harsh transients. Save to `sfx/` with a `sfx/sfx.yaml` describing each file, its measured loudness and a gain.
 - Alternative Jacob may prefer: effects from the YouTube Audio Library ("Attribution not required"), which he downloads himself. Offer this in the report; do not download anything on his behalf.
 - Event mapping (`verticals/sfx.py`): derive SFX events from the storyboard automatically: scene starts with a `fly_to` or large camera move get a whoosh; icon/label/prop appearances get a pop; X marks get the buzz; shakes get the rumble; finale sparkles get the shimmer. Each scene type declares its own events (add an `events(params)` hook to the scene interface, or derive in Python from the storyboard; your choice, document it).
-- Density and level rules (your defaults, flagged; Jacob decides by ear): at most about one effect per 1.5 s, no two effects within 0.25 s, effects about 14-20 dB below the voice, slightly quieter (about 3 dB more) when they overlap a spoken word than in pauses.
-- Make an audition: one sky-blue or chameleon render mixed at three SFX levels (for example 14, 17, 20 dB below the voice), plus one version with no SFX. Jacob picks by ear. Do not ship until he has chosen.
+- Density and level rules (defaults; flag them; Jacob decides by ear): at most one effect per 1.5 s, no two effects within 0.25 s, levels as in the audition below, and 3 dB quieter than that level when the effect overlaps a spoken word.
+- Make an audition: the sky-blue render mixed at three SFX levels (14, 17 and 20 dB below the voice), plus one version with no SFX, all with the same music. Jacob picks by ear. Until he has chosen, every run (local or GitHub) uses NO sound effects, and no video with sound effects may be uploaded.
 
 ### 2. Mix
 - Reuse the existing mix: voice, music (track from `allowed_tracks`, `start_at`, `gain_db`, 19 dB below the voice, 1 s fade in, 2 s fade out), then the final two-pass loudness step (about -20 LUFS, true peak at most -1.5 dBTP). Add the SFX bus before the loudness step.
@@ -29,18 +29,18 @@ There is no sound-effect library in the repo yet. Build one in a licence-safe wa
 ### 3. Workflow (`.github/workflows/produce.yml` in the 3D repo)
 - Steps: checkout, Python setup (same versions as now), Node 20, Playwright Chromium with system deps (as in `render_test.yml`), ffmpeg, the pipeline in 3D mode with upload.
 - Cache the Chromium download and pip/npm caches to save minutes.
-- `timeout-minutes: 120` (measured render about 24 min on 2 vCPU for a 61 s video; total run estimated 30-45 min; 120 leaves room). Flag the number.
+- `timeout-minutes: 120` (measured: the render alone took about 24 minutes on 2 vCPU for a 61 s video; the total run is an estimate of 30 to 45 minutes; 120 leaves room). Flag the number, and replace the estimate with the measured total after the first GitHub run.
 - Concurrency group `produce-3d-queue`, `cancel-in-progress: false`. It must NOT reuse the Pexels group name.
 - Manual trigger only (`workflow_dispatch`). No schedule yet.
 - Commit queue state back to the 3D repo's `queue/` the same way the Pexels workflow does.
 - Upload rendered MP4, contact sheet and review file as workflow artifacts (retention 7 days) so Jacob can check runs without YouTube.
-- Minutes: report the expected monthly use (for example 3 runs a week times about 40 min is about 520 min; the private-repo free allowance is 2,000 min a month; verify the allowance on GitHub's current docs and say if it changed).
+- Minutes: report the expected monthly use from the measured run time (for example, if a run takes 40 minutes and runs 3 times a week, about 13 runs a month is about 520 minutes). The private-repo free allowance was 2,000 minutes a month as far as we know; check GitHub's current documentation with a web fetch and report what it says. If you cannot check, say so and mark the number as unverified.
 
 ### 4. Second YouTube channel and credentials (Jacob does the sensitive parts)
 - Jacob creates the second channel himself. You never create accounts.
 - Read the Pexels-repo workflow and `scripts/setup_youtube_oauth.py` (read-only) to learn which secrets/files the upload step needs and how the token is produced. Do NOT read any token or secret file.
-- Write `kit/CHANNEL_SETUP.md`: plain step-by-step instructions for Jacob to (a) run the OAuth setup locally while signed into the NEW channel, (b) store the result as GitHub Actions secrets in the 3D repo (exact secret names, where to click in GitHub), (c) confirm. Note whether the same Google Cloud project/client can be reused (likely yes; upload quota is shared between the two channels: an upload costs about 1,600 of the default 10,000 daily units, so two channels at one video a day each is fine; verify the current numbers in Google's docs and say so).
-- Add a safety check to the upload step: before uploading, fetch the authenticated channel's title and ID (not secret) and compare with a `CHANNEL_ID` value in the 3D repo's niche/config (not a secret). If it does not match, do not upload; fail with a clear message. This prevents a 3D video ever landing on the Pexels channel.
+- Write `kit/CHANNEL_SETUP.md`: plain step-by-step instructions for Jacob to (a) run the OAuth setup locally while signed into the NEW channel, (b) store the result as GitHub Actions secrets in the 3D repo (exact secret names, where to click in GitHub), (c) confirm. Say whether the same Google Cloud project and client can be reused for the second channel (probably yes, but check how the existing setup script works before saying so). The upload quota is shared by everything using that Google Cloud project: as far as we know an upload costs about 1,600 of a default 10,000 daily units, so a few uploads a day is fine. Verify these numbers in Google's current documentation with a web fetch, and mark them unverified if you cannot.
+- Add a safety check to the upload step: before uploading, ask YouTube which channel the stored login belongs to (the channel ID and title are not secret), and compare the ID with a `CHANNEL_ID` value stored in the 3D repo's config file (not a secret; Jacob supplies the value after creating the channel). If it does not match, or `CHANNEL_ID` is not set, do not upload; fail the run with a clear message. This prevents a 3D video ever landing on the Pexels channel.
 - Upload privacy: always `private`. Title, description and tags reuse the existing upload code paths.
 
 ### 5. Queue and topics
@@ -59,11 +59,11 @@ There is no sound-effect library in the repo yet. Build one in a licence-safe wa
 - Propose a schedule to Jacob (days/time; avoid overlapping the Pexels repo's Mon/Wed/Fri 14:17 UTC runs). He decides. Only add the `schedule:` block after his explicit yes, in its own commit, pushed with his yes.
 
 ## Acceptance criteria
-1. Jacob has chosen the SFX level by ear, and it is set in config.
+1. Jacob has chosen the SFX level by ear (or chosen "no sound effects"), and the choice is stored in the config file.
 2. A GitHub run (upload off) completes inside the timeout, artifacts present, QA pass or warn with reasons.
 3. Three private uploads on the second channel, each with a review file; Jacob judges them acceptable.
 4. The channel safety check is tested (unit test with a mismatching channel ID must refuse to upload).
-5. The Pexels repo is unchanged (show its latest commit is the same as when the stage started, apart from its own bot commits).
+5. The Pexels repo is unchanged: record its latest non-bot commit hash at the start of the stage and show it is the same at the end (its own bot commits to `queue/` do not count), and show that `git status` in it has no changes made by this stage.
 6. All tests pass; review loop clean for each commit; every push had Jacob's yes.
 
 ## Report (kit/reports/stage5-report.md)

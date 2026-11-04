@@ -24,27 +24,27 @@ Still no upload and no music/SFX integration in this stage (stage 5). Work in th
 Inputs: final script, reconciled word timings (from the existing captions step), topic, niche, catalogue, `AUTHORING.md`, the JSON Schema, and 2 example storyboards (chameleon and sky-blue).
 Steps:
 1. Ask the LLM for a scene plan first (short list: time span by words, purpose, scene type). Validate the plan cheaply (types exist, anchors resolve, coverage, pacing).
-2. Ask for the full storyboard JSON for that plan. Use structured output / JSON mode if the client supports it; otherwise extract and parse robustly.
+2. Ask for the full storyboard JSON for that plan. Use the LLM client's structured-output or JSON mode if it has one. If it has none, accept the reply only if the whole reply parses as JSON after removing a surrounding code fence; otherwise count it as a failed attempt (it uses one of the 3 repair attempts) and tell the model "reply with JSON only".
 3. Run `kit/tools/validate.cjs` (call node from Python). If it fails, send the exact validator errors back and ask for a corrected storyboard. Up to 3 repair attempts (your default; flag it).
-4. If still invalid: fall back to a deterministic "safe storyboard" builder in Python that uses only 2-3 robust scene types (for example a title/character stage, a labelled diagram, a finale), anchored to sentence starts. The fallback must always validate. Mark the run as `storyboard: fallback` in the review file so Jacob knows.
-- Save every prompt and response (without secrets) to the run's work folder for debugging.
+4. If still invalid after the 3 repair attempts: fall back to a deterministic "safe storyboard" builder in Python that uses only scene types that need no per-topic objects and cannot fail framing (choose 2 or 3 from the catalogue, for example `character_stage` or a title stage, a labelled diagram, `finale`), anchored to sentence starts. The fallback must always validate for any script. Mark the run as `storyboard: fallback` in the review file so Jacob knows.
+- Save every prompt and response (without secrets) to the run's work folder for debugging, and save the final storyboard next to the review file as `queue/review/<topic>.storyboard.json`.
 - Cost control: log token counts per call; report the typical cost per video in the stage report (estimate from the token counts and the model in use; say it's an estimate).
 
 ### 4. Render step (`verticals/render3d.py`)
 - Calls `kit/tools/render.cjs` with the storyboard and voice, at 1080x1920, 30 fps, chunk count = number of CPUs available (2 on GitHub).
-- Hard timeout per render (default 60 min; flag it). On timeout or crash: one retry; then fail the topic cleanly (move to `queue/failed/` with the log tail, as existing failures do).
+- Hard timeout per render: 60 minutes (default; flag it). On timeout or crash: one retry; then fail the topic cleanly (move to `queue/failed/` with the log tail, as existing failures do). The retry is separate from the QA repair round.
 
 ### 5. Automated quality checks (`verticals/kit_qa.py`)
 Run on the rendered MP4 and on frames from `__renderAt`:
-- Black or nearly black frames (mean luminance below a threshold for more than 0.5 s; your numbers, flagged).
-- Frozen video (no frame change for more than 2 s while narration continues).
+- Black frames: FAIL if the mean luminance of a frame is below 5% of full scale for more than 1.0 s in a row. (The chameleon video has a deliberate dark moment of about 0.6 s around 7.1-7.7 s, which must not trigger it.) Defaults; flag them.
+- Frozen video: FAIL if consecutive frames differ by a mean absolute pixel difference below 0.2 (out of 255) for more than 2.0 s while the narration continues. Default; flag it.
 - Caption checks: zoomed word overlap (reuse the stage 1/3 measurement), captions inside the safe area, no chunk wider than the screen.
 - Subject framing: at each scene midpoint, the main subject's projected bounding box must be inside the frame and above the caption zone (the page can report this via a debug hook; add one to the template that returns screen-space boxes of named objects).
-- Label collisions: chapter tag and scene labels not overlapping each other or the subject by more than a small margin.
+- Label collisions: the chapter tag and scene labels must not overlap each other or the subject. Measure the overlapping area as a share of the smaller box: under 20% is WARN, 20% or more is FAIL.
 - Audio/video length match within one frame.
 - Contact sheet image (one frame per second) saved for the review file.
 - Optional visual check by the LLM (send the contact sheet image to a vision-capable model with a short rubric: is each frame readable, is anything broken). This costs money per video: implement it behind a setting that is OFF by default, report the estimated cost per video, and ask Jacob whether to turn it on.
-- QA result: `pass`, `warn` (uploaded but flagged in the review file), or `fail` (topic goes to `queue/failed/` with reasons, or one automatic storyboard repair round using the QA findings as feedback; your choice, document it).
+- QA result: `pass`, `warn` (the video continues to upload and the warnings are written in the review file), or `fail`. On `fail`: run exactly one automatic storyboard repair round (send the QA findings to the storyboard writer as feedback, re-validate, re-render, re-run QA). If the second QA is still `fail`, move the topic to `queue/failed/` with the reasons and the log tail, as existing failures do. FAIL-level checks: black frames, frozen video, length mismatch, subject outside the frame at a scene midpoint, caption word overlap, label collision of 20% or more. WARN-level checks: label collision under 20%, caption within 3% of the screen edge. Defaults; flag them.
 
 ### 6. Review file
 Extend the existing `queue/review/<topic>.md` with: storyboard mode (LLM / repaired / fallback), scene list, QA results, contact sheet path, render time, token counts.
@@ -60,7 +60,7 @@ Extend the existing `queue/review/<topic>.md` with: storyboard mode (LLM / repai
 ## Acceptance criteria
 1. All existing tests still pass; new tests pass.
 2. 3 automatic videos produced; at least 2 judged uploadable by Jacob without edits. If fewer, iterate on prompts, AUTHORING.md and QA (up to 3 rounds), then report honestly.
-3. The infeasible topic is routed to `queue/needs-scene/` with a sensible explanation.
+3. The infeasible topic is routed to `queue/needs-scene/` with a one-paragraph explanation naming the missing scene type or object.
 4. The fallback path is exercised at least once in tests and produces a valid render.
 5. QA catches each deliberately broken case in tests.
 6. Review loop clean for each commit.
