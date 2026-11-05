@@ -21,4 +21,13 @@ after(() => {
   for (const dir of made.splice(0)) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
 
-module.exports = { tmpDir };
+// A temporary copy of the whole template folder (index.html, engine/, scenes/ ...). A test that changes the page writes
+// its changed index.html into this copy, so the script files it loads are next to it. Returns the copy's folder.
+const TEMPLATE_DIR = path.resolve(__dirname, '..', 'template');
+function tmpTemplateCopy(prefix) {
+  const dir = tmpDir(prefix);
+  fs.cpSync(TEMPLATE_DIR, dir, { recursive: true });
+  return dir;
+}
+
+module.exports = { tmpDir, tmpTemplateCopy };

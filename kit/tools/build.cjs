@@ -18,8 +18,30 @@ const { loadStoryboard } = require('./storyboard.cjs');
 // with exit code 2.
 const { UsageError } = common;
 
-// The template's page script starts with this line; the data is inlined just before it, so it is set first.
-const MARKER = '<script type="module">';
+// The template has this marker line once, just before its <script src=...> tags. The storyboard and three.js blocks
+// go there, so they are set before any engine script runs.
+const MARKER = '<!-- kit:inject -->';
+// A script tag of the template: <script src="engine/core.js"></script>. Each one is replaced by the file's own text.
+const SCRIPT_TAG = /<script src="([^"]+)"><\/script>/g;
+const TEMPLATE_DIR = path.dirname(common.TEMPLATE);
+
+// Replaces each <script src="..."></script> with the text of that file, so the built page is one file. The file must
+// sit inside the template folder, and its text must not contain "</script" or "<!--" (either would end or confuse the
+// script element). Throws with the file name if not.
+function inlineScripts(html, dir) {
+  const out = html.replace(SCRIPT_TAG, (_, src) => {
+    if (path.isAbsolute(src) || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.split(/[\\/]/).includes('..')) {
+      throw new Error(`script "${src}" must be a file inside the template folder`);
+    }
+    const text = fs.readFileSync(path.join(dir, src), 'utf8');
+    if (/<\/script/i.test(text) || text.includes('<!--')) {
+      throw new Error(`${src} contains "</script" or "<!--", which cannot sit inside a script element`);
+    }
+    return `<script>\n${text}\n</script>`;
+  });
+  if (/<script src=/.test(out)) throw new Error('a script tag was left without its file text');
+  return out;
+}
 
 // Returns the name if it is a plain file name, otherwise throws a UsageError that says why.
 function checkName(name) {
@@ -39,15 +61,17 @@ function escapeForScript(jsonText) {
     .split(' ').join('\\u2029');
 }
 
-// Returns the template HTML with window.STORYBOARD and window.KIT_THREE_SOURCE (the three.js module text) inlined.
-// Each one is its own <script> element, placed just before the page script. Throws if the marker is not found
-// exactly once. threeSource defaults to kit/vendor/three.module.js.
-function buildHtml(templateHtml, storyboardData, threeSource = fs.readFileSync(common.VENDOR_THREE, 'utf8')) {
+// Returns the template HTML as one self-contained page: window.STORYBOARD and window.KIT_THREE_SOURCE (the three.js module
+// text) are inlined at the marker, and every <script src> file of the template (engine/ and scenes/) is inlined in place.
+// Throws if the marker is not found exactly once. threeSource defaults to kit/vendor/three.module.js. dir is the folder
+// the script files are read from (default: the kit's template folder).
+function buildHtml(templateHtml, storyboardData, threeSource = fs.readFileSync(common.VENDOR_THREE, 'utf8'), dir = TEMPLATE_DIR) {
   const count = templateHtml.split(MARKER).length - 1;
   if (count !== 1) throw new Error(`template must contain "${MARKER}" exactly once (found ${count})`);
   const storyboardBlock = `<script>window.STORYBOARD = ${escapeForScript(JSON.stringify(storyboardData, null, 1))};</script>\n`;
   const threeBlock = `<script>window.KIT_THREE_SOURCE = ${escapeForScript(JSON.stringify(threeSource))};</script>\n`;
-  return templateHtml.replace(MARKER, () => storyboardBlock + threeBlock + MARKER);
+  const withData = templateHtml.replace(MARKER, () => storyboardBlock + threeBlock + MARKER);
+  return inlineScripts(withData, dir);
 }
 
 function parseArgs(argv) {

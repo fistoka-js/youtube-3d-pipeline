@@ -3,7 +3,8 @@
 //   (b) no run of 3 or more consecutive caption words from any storyboard (case and punctuation ignored);
 //   (c) no duration literal (the meta.duration value of any storyboard, for example 61.03).
 // Single ordinary words in comments, variable names and asset names are allowed, so only (a) to (c) are checked.
-// Later stages must apply the same rule to the template, engine and scene modules (add those files to the test).
+// The template check (findTemplateViolations) already scans every file under kit/template/ (index.html, engine/, scenes/
+// and any folder added later), so a new file needs no change here.
 // LIMITS: (a) and (b) are text matches. They do not catch text joined into one word (for example "whatifchameleons"),
 // or a phrase split across statements (for example variables "a" and "b" holding "what" and "if"). (c) catches the
 // duration in plain and exponent form (61.03, 61.030, 6.103e1), but not other ways of writing the same number
@@ -59,4 +60,32 @@ function loadAllStoryboards(kitDir) {
     .map(d => ({ name: d.name, data: loadStoryboard(path.join(root, d.name, 'storyboard.json')).data }));
 }
 
-module.exports = { normalize, findViolations, loadAllStoryboards };
+// Every file under the template folder (index.html, engine/, scenes/, assets/ and any folder added later), as
+// { rel, text } with rel like "engine/core.js". Sorted, so the list is the same on every run.
+function templateFiles(templateDir) {
+  const out = [];
+  const walk = dir => {
+    const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const d of entries) {
+      const p = path.join(dir, d.name);
+      if (d.isDirectory()) walk(p);
+      else if (d.isFile()) out.push({ rel: path.relative(templateDir, p).split(path.sep).join('/'), text: fs.readFileSync(p, 'utf8') });
+    }
+  };
+  walk(templateDir);
+  return out;
+}
+
+// Violations of the rule in every template file, for every storyboard. The files are also checked joined together, so a
+// phrase split across two files (for example the words "a b" at the end of one file and "c" at the start of the next) is still found.
+function findTemplateViolations(templateDir, storyboards) {
+  const files = templateFiles(templateDir);
+  const problems = [];
+  for (const s of storyboards) {
+    for (const f of files) problems.push(...findViolations(f.text, s.data, `${s.name}, ${f.rel}`));
+    problems.push(...findViolations(files.map(f => f.text).join('\n'), s.data, `${s.name}, all template files joined`));
+  }
+  return problems;
+}
+
+module.exports = { normalize, findViolations, loadAllStoryboards, templateFiles, findTemplateViolations };

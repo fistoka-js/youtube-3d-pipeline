@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { loadStoryboard, validateStoryboard, StoryboardError } = require('../tools/storyboard.cjs');
-const { findViolations, loadAllStoryboards } = require('./caption-rule.cjs');
+const { findViolations, loadAllStoryboards, templateFiles, findTemplateViolations } = require('./caption-rule.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -39,16 +39,42 @@ test('words and chapters are exactly the numbers in the frozen reference page', 
   assert.equal(sb.meta.duration, 61.03, 'duration is the reference DURATION');
 });
 
-test('Caption-text rule: the template has no chapter text, no run of 3 caption words and no duration literal, for every storyboard', () => {
-  // The rule is in tests/caption-rule.cjs. Case and punctuation are ignored. Every storyboard in kit/storyboards is checked.
+test('Caption-text rule: every file under kit/template has no chapter text, no run of 3 caption words and no duration literal, for every storyboard', () => {
+  // The rule is in tests/caption-rule.cjs. Case and punctuation are ignored. Every storyboard in kit/storyboards is checked,
+  // and every file under kit/template/ (index.html, engine/, scenes/, assets/ and any later folder), one by one and joined.
   const sbs = loadAllStoryboards(KIT);
   assert.ok(sbs.length >= 1, 'at least one storyboard must be in kit/storyboards');
-  const tpl = fs.readFileSync(path.join(KIT, 'template', 'index.html'), 'utf8');
-  for (const s of sbs) {
-    assert.deepEqual(findViolations(tpl, s.data, s.name), [], `Caption-text rule broken by the template (storyboard ${s.name})`);
+  const files = templateFiles(path.join(KIT, 'template')).map(f => f.rel);
+  for (const must of ['index.html', 'engine/data.js', 'engine/core.js', 'engine/anchors.js', 'engine/tracks.js',
+    'engine/colors.js', 'engine/captions.js', 'engine/chapters.js', 'engine/math.js', 'scenes/chameleon_legacy.js']) {
+    assert.ok(files.includes(must), `the rule scan must cover ${must}`);
   }
+  const problems = findTemplateViolations(path.join(KIT, 'template'), sbs);
+  assert.deepEqual(problems, [], 'Caption-text rule broken in kit/template');
   // The chameleon storyboard has the real duration 61.03, so the check really looks for that number.
   assert.equal(sbs.find(s => s.name === 'chameleon').data.meta.duration, 61.03);
+});
+
+test('the Caption-text rule scan reaches files in sub-folders', () => {
+  // Plant a chapter text in a copy of the template, inside scenes/, and check that the scan reports the file it is in.
+  const sbs = loadAllStoryboards(KIT);
+  const copy = tmpDir('kit-caption-plant-');
+  fs.cpSync(path.join(KIT, 'template'), copy, { recursive: true });
+  fs.writeFileSync(path.join(copy, 'scenes', 'planted.js'), 'const label = "The myth";\n');
+  const problems = findTemplateViolations(copy, sbs);
+  assert.ok(problems.some(p => p.startsWith('(a) chapter text "The myth"') && p.includes('scenes/planted.js')), problems.join(' | '));
+});
+
+test('the Caption-text rule scan finds a phrase split across two files (the files are also checked joined)', () => {
+  // "Skin" in one file and "layers" in the next. Neither file alone has the chapter text; the joined text does.
+  const sbs = loadAllStoryboards(KIT);
+  const copy = tmpDir('kit-caption-split-');
+  fs.cpSync(path.join(KIT, 'template'), copy, { recursive: true });
+  fs.writeFileSync(path.join(copy, 'engine', 'split-a.js'), '// skin\n');
+  fs.writeFileSync(path.join(copy, 'engine', 'split-b.js'), '// layers\n');
+  const problems = findTemplateViolations(copy, sbs);
+  assert.ok(problems.some(p => p.startsWith('(a) chapter text "Skin layers"') && p.includes('all template files joined')), problems.join(' | '));
+  assert.equal(problems.some(p => p.includes('split-a.js')), false, 'no single file has the phrase');
 });
 
 test('the Caption-text rule check catches planted violations (so a passing result means something)', () => {

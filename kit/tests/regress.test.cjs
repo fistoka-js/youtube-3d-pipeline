@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 const { loadStoryboard } = require('../tools/storyboard.cjs');
 const { buildHtml } = require('../tools/build.cjs');
 const common = require('../tools/common.cjs');
-const { tmpDir } = require('./temp-dirs.cjs');
+const { tmpDir, tmpTemplateCopy } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
 const SB_FILE = path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json');
@@ -206,7 +206,7 @@ test('captions-only refuses the pixel options (exit 2, USAGE line)', () => {
 test('when the two screenshots differ in size, the frame still gets a side-by-side image and its sizes are reported', () => {
   // The candidate's stage box is forced to 500 x 900, so its screenshot is a different size from the reference's 540 x 960.
   const tpl = fs.readFileSync(TEMPLATE, 'utf8');
-  const dir = tmpDir('kit-regress-size-');
+  const dir = tmpTemplateCopy('kit-regress-size-');   // a copy of the whole template folder, so the page's scripts load
   const cand = path.join(dir, 'small.html');
   fs.writeFileSync(cand, tpl.replace('</head>', '<style>#stage{width:500px !important;height:900px !important}</style></head>'));
   const out = tmpDir('kit-regress-size-out-');
@@ -328,7 +328,7 @@ test('the page shows its own message, and regress stops with it, when the storyb
 
 test('the default pass rule is strict: a 3 x 3 pixel mark fails; only the opt-in 0.1 % rule lets it through', () => {
   // A small red square is added inside the stage (a few pixels). The default must fail it; the opt-in 0.1 % rule passes it.
-  const dir = tmpDir('kit-regress-strict-');
+  const dir = tmpTemplateCopy('kit-regress-strict-');   // a copy of the whole template folder, so the page's scripts load
   const tpl = fs.readFileSync(TEMPLATE, 'utf8');
   const needle = '<audio id="voice" preload="auto"></audio>';
   assert.equal(tpl.split(needle).length - 1, 1, 'the audio tag must be in the template exactly once');

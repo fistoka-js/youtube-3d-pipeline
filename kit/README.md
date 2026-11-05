@@ -1,7 +1,10 @@
 # 3D video kit
 
 This folder turns a storyboard (a JSON data file) into a 3D explainer video, or into a page you can watch in a browser.
-Everything here is run from the `kit` folder. Stage 1 is built and waits for Jacob's acceptance (see the stage 1 report).
+Everything here is run from the `kit` folder. Stage 1 is committed (commit `195f8c1`). Stage 2 foundation is in progress
+and nothing is pushed (see the stage 1 report and `reports/stage2-report.md`).
+Stage 2, group 0 (the engine split) is built but not yet committed: the page is now several plain script files, and it still renders the same
+pictures. No scene has been converted yet (see "Scene catalogue" and `reports/stage2-report.md`).
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
 (no internet needed), and the regression check finds no
 differing pixels between the kit page and the approved page in `render_test/` at every sampled moment (the numbers are
@@ -15,7 +18,9 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 
 | Folder or file | What it is |
 |---|---|
-| `template/index.html` | The page. It plays any storyboard. It holds the scenes, camera, lights and the chameleon model (scene code moves out in stage 2). |
+| `template/index.html` | The page's shell: markup, styles, and the list of script files in the order they load. |
+| `template/engine/` | The engine: plain scripts for the data check, maths, word anchors, number tracks, colours, captions, chapter tags and the core (start-up, frame drawing, audio clock, play controls). See "How the page is put together". |
+| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera), copied from the stage 1 page. Later groups turn it into scene modules. |
 | `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters. |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
@@ -25,7 +30,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
-| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders (neither is a test file itself). |
+| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser. |
 | `package.json`, `package-lock.json` | The Node packages the tools need and the npm scripts (`test`, `render`, `build`, `regress`). Installed by `npm install`. |
 | `handoffs/` | The stage instructions (overview and stages 1 to 5). |
 | `reports/` | Stage reports. `reports/stage1-report.md` is the stage 1 report. |
@@ -35,9 +40,10 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 
 ## One-time setup
 
-1. Install Node.js 18 or newer (puppeteer-core 23 needs 18 or newer). `npm test` passes on Node 24. The same five test
-   files also pass on Node 18 and Node 20 when run directly with each Node (the test script lists its files by name, so it
-   does not depend on the shell's glob rules). The exact results are in the stage 1 report, section 2.1.
+1. Install Node.js 18 or newer (puppeteer-core 23 needs 18 or newer). The eight test files pass on Node 24 (run one at a time
+   in the stage 2 fix rounds; see the stage 2 report, section 2.2). Node 18 and Node 20 were not run in those rounds, because
+   neither is installed on the PC used for the checks. The test script lists its files by name, so it does not depend on
+   the shell's glob rules.
 2. Open a PowerShell window in `E:\Youtube Project\youtube-3d-pipeline\kit`.
 3. Run `npm install`. This installs `puppeteer-core` (the same version the reference renderer uses), `pngjs` and `jpeg-js`
    (image reading and writing for the comparisons).
@@ -51,7 +57,9 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 2. Open `build\chameleon.html` by double-clicking it. Click Play.
 3. No internet connection is needed. three.js is written inside `chameleon.html`. Keep `chameleon.html` and `voice.mp3`
    in the same folder.
-4. If three.js cannot start, the page shows a box that says so (with the reason) instead of a blank screen.
+4. If three.js cannot start, the page shows a box that says so (with the reason) instead of a blank screen. The page also
+   stops its script with the error `three.js failed to load: ...`, as the page did before stage 2 (the browser lists it as a
+   page error).
 5. If the storyboard is missing from the page, the box says `No storyboard data loaded`. If a storyboard is present but a
    field is missing or has the wrong kind of value (for example `words` is not a list, or a duration is text), the box
    says `Storyboard data is invalid` and names each bad field, such as `"meta.duration" has the wrong type (expected a number)`.
@@ -76,8 +84,9 @@ chapters list, and the line is shown or hidden by one setting in the storyboard.
   times are still in the storyboard.
 - **To show the line** in another video, set `"chapter_tags": true` in its storyboard. Then the page draws the line with
   the same look and timing as the approved reference (the regression tag-code run checks this).
-- **The tag code stays in the kit** (`template/index.html`, the `SHOW_TAGS` switch and `updTag`). When the switch is
-  false, the line is given the `hide` style (`display: none`), so no text is written to it and it takes no space.
+- **The tag code stays in the kit.** The switch is read from `chapter_tags` in `engine/data.js` (as `SHOW_TAGS`) and passed
+  to the chapter code by `engine/core.js`. `engine/chapters.js` does the hiding and drawing: when the switch is false, the
+  line is given the `hide` style (`display: none`), so no text is written to it and it takes no space.
 - **The caption pop is not changed.** The 0.08 s caption transition stays in the kit page and in the video.
 
 ## Make the video (MP4)
@@ -86,7 +95,8 @@ chapters list, and the line is shown or hidden by one setting in the storyboard.
    `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 4 --out render/chameleon-1080.mp4`
 2. Width, height, frames per second and length come from the storyboard (1080 x 1920, 30 fps, 61.03 s).
    Add `--width 540 --height 960` for a quick small test, or `--duration 2` for a short clip.
-3. `--chunks 4` renders four parts at the same time. On a machine with few CPU cores, use 1 or 2.
+3. `--chunks 4` renders four parts at the same time. On a machine with few CPU cores, use 1 or 2. The final group 0
+   render used `--chunks 2`, because a 4-chunk run did not finish (reason not recorded in a log; stage 2 report, section 2.3).
    `--work <folder>` (optional) holds the part files; a relative folder works, because it is made absolute first.
    `--method` (optional, default `cdp-jpeg`) must be one of `png`, `jpeg`, `cdp-jpeg` or `raw`.
    Every option that takes a value must be followed by one. Mistakes on the command line (a flag with no value, an
@@ -197,7 +207,7 @@ The default pass rule is strict, and it is the same in both runs. A frame passes
 
 With the CSS motion switch on (the default, see below), the reference page compared with itself passed every time in the
 runs made for the stage 1 report. With the switch off (`--keep-motion`), the same comparison failed at random (31 of 165
-dense frames in one run). Numbers are in the stage 1 report, section 2.2.
+dense frames in one run). Numbers are in the stage 1 report, section 2.3.
 
 Noise tolerance is opt-in only. It is for a future case where the reference itself stops being deterministic. To use it,
 pass `--tolerance` and/or `--max-pct` yourself (for example `--max-pct 0.1`). Any run with those options prints a
@@ -260,10 +270,13 @@ This rule applies to the template and to every later module (engine and scene co
 
 Single ordinary words in code comments, variable names and asset names are allowed (for example "physics", "antenna").
 
-Enforced by: `tests/storyboard.test.cjs`, test "Caption-text rule: the template has no chapter text, no run of 3 caption
-words and no duration literal, for every storyboard". The rule itself is in `tests/caption-rule.cjs`. The test checks every
-storyboard in `storyboards/` against the template. A second test, "the Caption-text rule check catches planted
-violations", runs the checker on small planted examples of each kind of violation (and on allowed cases).
+Enforced by: `tests/storyboard.test.cjs`, test "Caption-text rule: every file under kit/template has no chapter text, no run
+of 3 caption words and no duration literal, for every storyboard". The rule itself is in `tests/caption-rule.cjs`. The test
+checks every storyboard in `storyboards/` against EVERY file under `template/` (index.html, engine/, scenes/ and any folder
+added later), one file at a time and also all files joined together (so a phrase split across two files is found). Two more
+tests check the scan itself: one plants a chapter text in a sub-folder, one plants a phrase split across two files, and
+"the Caption-text rule check catches planted violations" runs the checker on small planted examples of each kind of
+violation (and on allowed cases).
 
 What the check does NOT catch (these are limits of a text check, not bugs to fix in stage 1):
 
@@ -279,20 +292,25 @@ rule is met. Later stages should keep these limits in mind when they review code
 The rule applies to the template and to every later page module (engine and scene code). It does not apply to the tools in
 `tools/` (for example the frozen duration in `tools/regress.cjs`, a default used only when no storyboard is given).
 
-Later stages must apply the same rule to the template, the engine and the scene modules: add each new file to the test
-(it is one line per file) when it is created.
+The template scan covers every file under `template/` automatically (index.html, engine/, scenes/ and any folder added
+later), so a new template file needs no change to the test. The test also checks each storyboard against every file.
 
-Known: the template still has the literal `61.1` in three places (the camera key at the end, a camera offset, and the frame
-clamp). They are not the duration, so this rule does not flag them. Stage 2 must read them from the storyboard.
+Known: the literal `61.1` is still in three places: `engine/core.js` (the frame clamp), and `scenes/chameleon_legacy.js` (the
+last camera key, and the camera offset). They are not the duration, so this rule does not flag them. They are on the list
+for group E (they must come from the storyboard).
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 67 tests in five files: `tests/build.test.cjs` (18),
-`tests/chapter-tags.test.cjs` (10), `tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and
-`tests/storyboard.test.cjs` (8). The test script lists these files by name: when you add a new test file, add it to the
-`test` line in `package.json` as well. The build, regress, chapter-tag and render tests start Chrome or run the tools,
-so the whole run takes about 6 minutes 40 seconds on the Windows PC used for stage 1 (400 seconds on Node 24). Most of
-that time is the two per-frame chapter-tag tests (about 150 s and 215 s) and the regression tests.
+From the `kit` folder, run `npm test`. There are 150 tests in eight files: `tests/anchors.test.cjs` (33),
+`tests/tracks.test.cjs` (15), `tests/colors.test.cjs` (31), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
+`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (10). That is 89 tests without a
+browser (anchors, tracks, colors, storyboard) and 61 with one (build, chapter-tags, regress, render). The test script lists
+these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
+chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
+time. The times below are from the latest logs: the build test took 7.9 s (`browser-build-fix7.txt`, 7.86 s, the last
+re-run), the chapter tags 327.9 s (`browser-chaptertags-fix5.txt`), regress 145.0 s (`browser-regress-fix5.txt`) and render
+25.0 s (`browser-render-fix5.txt`); the last three are from the earlier fix-5 round. Each time is a single run, not an average.
+The chapter-tag file is the slowest.
 
 Test folders: tests that need a temporary folder make it with `tests/temp-dirs.cjs`. Each folder is removed when its test
 file finishes, whether the tests passed or failed.
@@ -334,9 +352,191 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
   or a storyboard that does not load), `1` for a build problem (for example the voice file named in the storyboard is
   missing), `0` when it works.
 
+## How the page is put together (stage 2, group 0)
+
+`template/index.html` lists its script files in the order they run. Each file is a plain script (not an ES module):
+
+| File (in `template/`) | What it does |
+|---|---|
+| `engine/data.js` | Reads the storyboard (`window.STORYBOARD`), checks the fields the page needs, and shows the error box if one is wrong. |
+| `engine/math.js` | `clamp`, `sstep`, `lerp`, `seg`, `lin`, `kf` (eased keyframes), `hash`. Moved unchanged. |
+| `engine/anchors.js` | Word anchors: turns an anchor into a time in seconds (see "Word anchors"). |
+| `engine/tracks.js` | Named number tracks: keys, easing, holds, a step mode, and `value(name, t)` (see "Number tracks"). |
+| `engine/colors.js` | The wavelength colour rule (`wlHue`, `wlColor`), reading colours written as text, numbers or common colour names (`parseColor`), the name table (`NAMED`), and palettes (`makePalette`, `buildPalettes`). |
+| `engine/captions.js` | Groups the words into caption lines and highlights the spoken word. Moved unchanged. |
+| `engine/chapters.js` | The chapter tag line. It shows only when `chapter_tags` is true. Moved unchanged. |
+| `engine/core.js` | Start-up, the renderer, the scene and camera objects, `window.__renderAt`, the frame function, the audio clock and the play controls. |
+| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera), as it was in stage 1. |
+
+The last script tag runs `KIT.core.boot()`. Start-up order is the same as before the split: data check, then three.js, then
+renderer, scene and camera, then the captions and tags, then the first frame.
+
+**Why plain scripts.** Chrome does not import an ES module (a file with `import` and `export`) that is opened from disk: the
+browser blocks it under `file://` (tested in stage 1). Plain scripts do load from disk, and the renderer and the regression
+tools open `template/index.html` from disk. Every script shares one object, `window.KIT`, and each part sets its own name on
+it (for example `KIT.math`, `KIT.tracks`). Scripts run in list order, so a file can use anything the files before it set.
+
+**Each pure engine file also works in Node.** The UMD wrapper at the top of `math.js` (and the others) checks whether `module`
+exists. In Node it exports the same object; in the page it sets `window.KIT.<name>`. The tests load the files this way.
+`data.js`, `core.js` and the scene file need the page (the DOM and three.js), so they are only checked in the browser tests.
+
+**The build keeps one file.** `tools/build.cjs` puts the storyboard and the three.js text at the marker line
+`<!-- kit:inject -->` in `index.html`, and replaces every `<script src="...">` tag with the text of that file. So
+`build/chameleon.html` is still one file that works offline. The build refuses a script file that is outside the template
+folder, or whose text contains `</script` or `<!--`. The renderer and the regression tools do not build: they open
+`template/index.html` from disk, and its scripts load from the same folder.
+
+### How to add an engine file
+
+1. Create `template/engine/<name>.js`. Start it with a short comment saying what it does and its format. A pure helper copies
+   the wrapper at the top of `engine/math.js`, so it sets `window.KIT.<name>` in the page and exports the same object in Node.
+2. Add `<script src="engine/<name>.js"></script>` to `template/index.html`, above any file that uses it.
+3. The Caption-text rule already scans every file under `template/`, so the new file is checked with no change. Do not put
+   chapter text, three captions in a row, or the duration number in it.
+4. If the file is pure (no page needed), add a test file in `tests/` and list it in the `test` line of `package.json`.
+5. Run `npm test`, then the default regression (see "Run the regression check").
+
+## Word anchors (`engine/anchors.js`)
+
+An anchor says when something happens, as a caption word or as a plain time:
+
+```
+{"word": "reflect", "occ": 1, "edge": "start", "offset": -0.2}   the 1st "reflect", its start, 0.2 s earlier
+{"time": 12.3}                                                    12.3 seconds
+{"time": 12.3, "offset": 0.5}                                     12.8 seconds
+```
+
+| Field | Meaning | Default |
+|---|---|---|
+| `word` | the caption word (or phrase) to find | required for a word anchor |
+| `occ` | which occurrence, counted from 1 | 1 |
+| `edge` | `"start"` or `"end"` of the word (for a phrase, the first word's start or the last word's end) | `"start"` |
+| `offset` | seconds added to the result | 0 |
+| `time` | a plain time in seconds (0 or more). Used instead of `word`. | |
+
+**How words are matched (the rule):** a word is compared whole. Before comparing, the following is removed from BOTH the
+anchor and the caption word, and capitals are made lower case:
+- apostrophes, hyphens and every other character that is not a to z or 0 to 9 (question marks, commas, full stops, quotes).
+  Nothing is turned into a space, so the removal joins the word together.
+
+Examples (all checked by `tests/anchors.test.cjs`):
+- "No paint," matches "no paint". "That's" and "thats" both match the caption "That's".
+- "chameleon's" matches the caption "chameleons" (and the other way round).
+- "mind-blowing" and "mindblowing" both match the caption "mind-blowing". "mind blowing" (with a space) does not match it,
+  because it is two words.
+- "x-ray" and "xray" match the caption "x-ray". **"ray" does not match it** (it is only part of the word).
+- "35" and "3.5" both match the caption "3.5". **"5" does not match it.**
+- "surroundings" and "surroundings?" both match the caption "surroundings?".
+
+Limits:
+- **Accented letters are removed, not folded.** "café" compares as "caf", so "café" matches the caption "café", but "cafe"
+  does not match it. Only letters a to z and digits 0 to 9 are kept, so a word written only in other letters (for example
+  Greek) has nothing to compare and is refused as an anchor.
+- A caption word with no letters or digits (for example a dash) is not a word. It is skipped when a phrase is matched.
+
+**Phrases.** A word anchor may hold a phrase ("no paint"). It is split at its spaces, each piece is compared the same way,
+and the pieces must match consecutive caption words in the same order.
+
+**Counting (`occ`).** `occ` counts from 1. Every occurrence counts, and occurrences may overlap: "no no" occurs twice in
+"no no no" (once starting at the first "no", once starting at the second). `occ` 2 of "no no" is the one starting at the
+second "no".
+
+**Times.** An anchor's time is the word's start (edge `"start"`) or end (edge `"end"`). For a phrase, the start is the first
+word's start and the end is the last word's end. `offset` is added in seconds.
+
+**Anchors cannot point before the start of the video.** A resolved time below 0 is an error for every kind of anchor:
+`{"time": 5, "offset": -9}` (which is -4 s) and `{"word": "What", "offset": -0.5}` (which is -0.066 s in the chameleon
+storyboard, where "What" starts at 0.434 s) both stop with an error. (The test file uses a small word list of its own, where
+"layers" starts at 1.4 s, so `{"word": "layers", "offset": -1.5}` gives -0.1 s there. In the chameleon storyboard "layers"
+starts at 8.24 s, so that same anchor is fine there, at 6.74 s.) A result of exactly 0 is allowed. The message names the anchor and where it is used, for example
+`scene "lattice": anchor {"time":5,"offset":-9}: it resolves to -4 seconds, which is before the start of the video (0 seconds).`
+
+- Nothing is guessed. A word that is not in the caption list, an `occ` that is too big, an unknown field (for example a
+  misspelt `edg`), a bad value, or a time below 0 throws an error. The message names the anchor and where it is used, for
+  example `scene "lattice": anchor {"word":"zebra"}: no caption word matches "zebra"`.
+
+## Number tracks (`engine/tracks.js`)
+
+A track is a named list of keys. `value(name, t)` gives the number at time `t` (seconds).
+
+```
+{"at": {"word": "skin", "edge": "end"}, "v": 0.2}
+{"at": {"time": 38.405}, "v": 1.0, "ease": "linear"}
+{"at": {"time": 42.5}, "v": 0.4, "ease": "step"}
+```
+
+- `at`: an anchor (see above). `v`: the number at that time.
+- `ease` says how the value moves from the previous key to this one:
+  - `"smooth"` (the default): the same eased curve as the page's old `kf()`, bit for bit (tested against the reference page).
+  - `"linear"`: a straight line.
+  - `"step"`: holds the previous value, then jumps at this key's time. This is the step mode.
+- Before the first key the value is held at the first key's value. After the last key it is held at the last value, unless the
+  track has a tail.
+- **Tail** (JavaScript only, for now): `{"kind": "cos", "base": b, "amp": a, "rate": r}` makes the value after the last key
+  `b + a * cos((t - last key time) * r)`. The chameleon's wavelength track uses it after 42.505 s. The storyboard does not
+  have this field yet. It can be added when a scene that needs it is converted (group C or later).
+- Keys must go strictly forward in time. A repeated time, a bad ease name, or a bad number throws an error with the track
+  name and the key number.
+- The chameleon's wavelength track is one list (`WAVE_KEYS` in `scenes/chameleon_legacy.js`). It was two lists before, joined
+  at 38.405 s (both 1.0 there), and the tests show the joined list gives the same numbers as the old two-list function at
+  every checked time, including both switch points.
+
+The chameleon's other number lists (`grnKeys`, `s1Keys`, `s2Keys`) still use the old `kf()` in `engine/math.js`, which is the
+same curve as `"smooth"`. They move to tracks when their scenes are converted.
+
+## Colours (`engine/colors.js`)
+
+- `wlHue(s)`: the hue for a wavelength number `s` from 0 (short, blue) to 1 (long, red). Same table as before.
+- `wlColor(s, c)`: sets the colour object `c` to that hue (saturation 0.95, lightness 0.47, the page's values).
+- `parseColor("#4faa4a")` or `parseColor(0x4faa4a)`: gives the number 0x4faa4a. `"#fff"` (short form) is accepted.
+- `parseColor("red")`: a colour name from the table below. Names match in any capitals ("Red", "RED"). Any other text throws
+  an error that lists the accepted forms. `hexString(n)` writes a number back as `"#rrggbb"`.
+- Named colours (`NAMED` in the file). The values are my choice: the common web (CSS) values for these names, not taken from
+  the reference page. Please check them before any scene relies on a name.
+
+  | Name | Hex |
+  |---|---|
+  | black | `#000000` |
+  | white | `#ffffff` |
+  | red | `#ff0000` |
+  | green | `#008000` |
+  | blue | `#0000ff` |
+  | yellow | `#ffff00` |
+  | orange | `#ffa500` |
+  | purple | `#800080` |
+  | cyan | `#00ffff` |
+  | magenta | `#ff00ff` |
+  | pink | `#ffc0cb` |
+  | brown | `#a52a2a` |
+  | grey | `#808080` |
+  | gray | `#808080` |
+
+- The wavelength colours (`wlHue`, `wlColor`) did not change. A test pins their numbers.
+
+### Palettes (added in group 0, no storyboard field yet)
+
+A palette is a named, ordered list of colours. Each entry can be written in any form `parseColor` accepts (hex text,
+a whole number, or a colour name from the table above).
+
+- `makePalette(name, colorList)`: makes one palette. Every entry is checked when the palette is made. A bad entry stops
+  it with an error that names the palette and the entry number, for example `palette "sunset", entry 3: ...`. An empty
+  list is refused. The result is frozen (it cannot be changed afterwards).
+- `palette.at(i)`: the colour number at index `i`. The index wraps around: with 4 colours, index 4 gives the first colour,
+  index 5 the second, and index -1 the last. Indexes that are not whole numbers (for example 1.5, NaN, or the text "1")
+  are refused with an error.
+- `palette.size`: how many colours the palette has. `palette.name`: its name. `palette.colors`: the list of numbers.
+- `buildPalettes(obj)`: builds many palettes from a plain object such as `{"warm": ["#ff0000", "orange"]}`, the shape a
+  storyboard will use later. It returns a frozen object keyed by palette name. A bad palette stops the whole build.
+- The engine holds no palette content. The examples are in `tests/colors.test.cjs` only.
+- **Storyboards do not carry palettes yet.** The storyboard schema is unchanged in group 0. A later group adds the
+  storyboard field and wires palettes into scenes.
+- Index rule chosen by me: the index wraps around (modulo the number of colours) rather than failing, so a scene can
+  count up forever without checking the list length. Flagged in `kit/reports/stage2-report.md`, section 3.
+
 ## Scene catalogue
 
-Empty for now. Stage 2 turns the scenes in `template/index.html` into reusable scene types.
+Empty for now. Stage 2 turns the chameleon scene code (`template/scenes/chameleon_legacy.js`) into reusable scene types,
+one at a time (see `handoffs/02-stage2-scene-library.md`).
 
 ## How three.js gets into the page
 
@@ -346,7 +546,7 @@ as a cross-origin request under `file://`; this was tested). So the module text 
 - `build.cjs` writes the text into the built page as `window.KIT_THREE_SOURCE`.
 - `render.cjs` and `regress.cjs` put the same text into the page before any page script runs (the `vendorThree` option in
   `tools/common.cjs`).
-- The template turns the text into a Blob address (`URL.createObjectURL`) and imports it from there. Chrome accepts that.
+- `engine/core.js` turns the text into a Blob address (`URL.createObjectURL`) and imports it from there. Chrome accepts that.
 
 The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load. It is not changed.
 

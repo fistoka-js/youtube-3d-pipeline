@@ -1,0 +1,372 @@
+# Stage 2 report, group 0 (foundation): the engine split
+
+Status: group 0 is built and checked. Nothing is committed and nothing is pushed. No scene has been converted yet.
+Review: the review loop is still running. The rounds so far:
+- Round 1: 4 nitpicks.
+- Round 2: 1 hygiene issue and 2 nitpicks.
+- Round 3: 3 documentation nitpicks.
+- Round 4: 3 nitpicks.
+- Round 5: 1 omission (the palettes were not in this report) and 1 stale number.
+- Round 6: clear. This is one clear run; the loop needs two clear runs in a row to finish.
+- Round 7: 4 nitpicks: (1) `anchors.js` could return Infinity when the time and the offset each were finite but added up
+  to more than JavaScript holds; (2) `parseColor(-0)` returned -0 instead of 0; (3) a stale test count and a wrong README
+  location in the render folder; (4) the deliberate-failure rows cited files in the temporary scratchpad. All four are
+  fixed in this version. Because round 7 found problems, the clear-run count is back to 0.
+
+The round 7 fixes are in this version. The commit has not been made. This report is updated again before the commit.
+
+## 1. What was built
+
+Plain-language summary: the big page file was cut into smaller files. The picture does not change.
+
+- **The page is now a short shell plus several script files.** `kit/template/index.html` keeps the markup and styles, and
+  lists the script files in the order they load. The code lives in `kit/template/engine/` (the engine) and
+  `kit/template/scenes/chameleon_legacy.js` (the chameleon video's own scene code, moved as it was).
+- **Plain scripts, not modules.** Chrome will not load an ES module from a file on disk, so every file is a plain script
+  that adds its part to one shared object, `window.KIT`. Each pure file also works in Node, which lets the tests load it.
+  This is written down in `kit/README.md`, section "How the page is put together".
+- **The build still makes one file.** `kit/tools/build.cjs` copies every script file into `kit/build/chameleon.html`, so it
+  still works by double-click and offline. The renderer and the regression tools open the template from disk, as before.
+- **Word anchors** (`engine/anchors.js`): turns `{"word": ..., "occ": ..., "edge": ..., "offset": ...}` or `{"time": ...}`
+  into seconds. A word matches a whole caption word: apostrophes, hyphens and punctuation are removed from both sides, so
+  "x-ray" matches "xray" but "ray" does not match it. Unknown words, out-of-range counts, any time before 0, and any result
+  that is not a finite number (for example `1e308 + 1e308`) stop with a clear error that names the anchor and the scene.
+  The rule and its limits are in `kit/README.md`, "Word anchors".
+- **Number tracks** (`engine/tracks.js`): a named list of keys, with `value(name, t)`. The default curve is the page's old
+  curve, bit for bit. There is also a step mode and a linear mode.
+- **Colours** (`engine/colors.js`): the wavelength colour rule (same table, same numbers), and reading colours written as
+  `"#4faa4a"`, `0x4faa4a`, or a common colour name such as `"red"` (14 names, any capitals; unknown names are refused with
+  a message that lists the accepted forms). The name values are my choice (section 3).
+- **Palettes** (`engine/colors.js`): `makePalette(name, colorList)` makes one named, ordered list of colours, and
+  `buildPalettes(obj)` makes many from a plain object such as `{"warm": ["#ff0000", "orange"]}`. Every entry is checked when
+  the palette is made, and the result is frozen. `palette.at(i)` returns the colour at index `i`, and the index wraps around
+  (section 3). Storyboards do not carry palettes yet: the storyboard schema is unchanged in this group, and a later group adds
+  the field.
+- **Moved without change:** the maths helpers (`engine/math.js`), the caption grouping and highlight (`engine/captions.js`),
+  the chapter tag line (`engine/chapters.js`), the storyboard check (`engine/data.js`), and the renderer, scene and camera
+  set-up, the frame function, the audio clock and the play controls (`engine/core.js`).
+- **The wavelength track** is now one list of keys (in `scenes/chameleon_legacy.js`, named `WAVE_KEYS`). Before, there were
+  two lists joined at 38.405 s. Both lists had the same value (1.0) at that moment, so one list gives the same numbers.
+  After 42.505 s the track follows its cosine tail, as before. Tests compare every value with the reference page.
+- **The Caption-text rule now covers every file under `kit/template/`** (index.html, engine/, scenes/ and any later folder),
+  one file at a time and all files joined. Tests plant violations to prove the scan reaches sub-folders and split phrases.
+- **Tests:** 150 tests in eight files (up from 67 in five). Three files are new: `tests/anchors.test.cjs` (33),
+  `tests/tracks.test.cjs` (15) and `tests/colors.test.cjs` (31), which is 79 tests. Two more are new in
+  `tests/build.test.cjs` (every script is inlined, and a bad script file is refused) and two more in
+  `tests/storyboard.test.cjs` (the scan reaches sub-folders, and a phrase split across files is found). That is 83 new tests:
+  79 + 2 + 2. Together with the 67 that were there before, 67 + 83 = 150. One existing test in each of those two files was
+  renamed, not added. (Round 7 added 4 tests: 2 in `anchors.test.cjs` and 2 in `colors.test.cjs`.)
+- **Storyboard and schema:** no change. No new fields in this group.
+
+## 2. What was measured
+
+### 2.1 Regression results (the table later groups extend)
+
+Pass rule for every row: tolerance 0, zero differing pixels, and the caption check must match. Each row was run on the
+final files of the round named below. The logs are in `kit/render/stage2-logs/`. Each run's `regress-report.json` is listed
+in the Output column. Each run's settings (size, times, `chapter_tags` used, and the storyboard) are recorded in that report.
+
+Which rows were run in which round:
+- **Round 7 (this round, suffix `-fix7`):** the two Default rows (540x960, main and tag-code), re-run after the two engine
+  edits, and the Built page row, re-run on a page rebuilt after those edits. Output folders `kit/render/stage2-fix7/` and
+  `kit/render/stage2-fix7-built/`; logs `regress-default-fix7.txt` and `regress-built-fix7.txt`. They pass.
+- **Round 5 (the fix-5 round, suffix `-fix5`):** every other row except the Built page row, in the output folders
+  `kit/render/stage2-fix5*`. The Deliberate-failure rows are copies of the fix-5 outputs, not re-runs (see below).
+
+Rows last run in the fix-5 round: Full size (both rows), Dense words, Every 0.5 s (both rows) and the Deliberate-failure
+rows. The chapter-tag, regress and render browser tests (section 2.2) and the 2-chunk 1080x1920 render (section 2.3) are
+also from the fix-5 round.
+
+Why they are still valid for the final code: these were not re-run, so the argument is from reading the code.
+
+- `engine/colors.js`: the round 7 change only affects a colour written as the number -0. The chameleon scene calls only
+  `wlColor` (which is unchanged), never `parseColor`, the palette functions or `hexString`. So this edit cannot reach the
+  picture.
+- `engine/anchors.js`: the round 7 changes add a check that throws for a result that is not a finite number, and make -0
+  come back as 0. Both are error paths or a change of sign on zero. The page reaches this file through the tracks
+  (`tracks.js` calls `anchors.resolve`). A search of `storyboards/chameleon/storyboard.json` found no -0 values and no
+  exponent-form numbers such as `1e308`, so no value the chameleon page uses can change.
+- The browser tests and the 1080x1920 render run this same page and scene. The round 7 edits add no scene call and change
+  no picture value, so the same argument covers them. It is still an argument from the code, not a re-run.
+
+History: the Built page row was first run in the fix-5 round against a page built before the round 7 edits. Round 7 rebuilt
+the page (`build-fix7.txt`) and re-ran the row (`regress-built-fix7.txt`), so the row now tests the final code.
+
+| Group | Check | Command (run from `kit`) | Size | Run | Frames | Differing pixels | Result | Output |
+|---|---|---|---|---|---|---|---|---|
+| 0 | Default | `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/stage2-fix7` | 540x960 | main | 22 | 0 in every frame | PASS 22 of 22 | `kit/render/stage2-fix7/main/regress-report.json` (log `kit/render/stage2-logs/regress-default-fix7.txt`, round 7) |
+| 0 | Default | (same) | 540x960 | tag-code | 73 (22 + 51 tag probes) | 0 in every frame | PASS 73 of 73 | `kit/render/stage2-fix7/tag-code/regress-report.json` (same log, round 7) |
+| 0 | Full size | `--full --times 0.1,22,37,58,8,45 --out render/stage2-fix5-full` | 1080x1920 | main | 6 | 0 in every frame | PASS 6 of 6 | `kit/render/stage2-fix5-full/main/regress-report.json` (log `regress-full-fix5.txt`) |
+| 0 | Full size | (same) | 1080x1920 | tag-code | 6 | 0 in every frame | PASS 6 of 6 | `kit/render/stage2-fix5-full/tag-code/regress-report.json` (same log) |
+| 0 | Dense words | `--only main --after-words 0.03 --out render/stage2-fix5-dense` | 540x960 | main | 165 | 0 in every frame | PASS 165 of 165 | `kit/render/stage2-fix5-dense/main/regress-report.json` (log `regress-dense-fix5.txt`) |
+| 0 | Every 0.5 s | `--every 0.5 --out render/stage2-fix5-every0.5` | 540x960 | main | 123 | 0 in every frame | PASS 123 of 123 | `kit/render/stage2-fix5-every0.5/main/regress-report.json` (log `regress-every-fix5.txt`) |
+| 0 | Every 0.5 s | (same) | 540x960 | tag-code | 174 (123 + 51 tag probes) | 0 in every frame | PASS 174 of 174 | `kit/render/stage2-fix5-every0.5/tag-code/regress-report.json` (same log) |
+| 0 | Built page | `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --cand build/chameleon.html --only main --out render/stage2-fix7-built` (page built by `node tools/build.cjs --storyboard storyboards/chameleon/storyboard.json`, log `kit/render/stage2-logs/build-fix7.txt`) | 540x960 | main | 22 | 0 in every frame | PASS 22 of 22 | `kit/render/stage2-fix7-built/main/regress-report.json` (log `kit/render/stage2-logs/regress-built-fix7.txt`, round 7) |
+| 0 | Deliberate failure | copy with the word "are" moved from 7.9 s to 8.2 s, checked at 8 s (`--times 8`) | 540x960 | main | 1 | 6904 (1.3318 %) | FAIL (as expected; the log ends `REGRESS FAIL`) | `kit/render/stage2-logs/deliberate-fix5/main/regress-report.json` (copy of the fix-5 run's output; log `regress-deliberate-fix5.txt`) |
+| 0 | Deliberate failure | (same copy) | 540x960 | tag-code | 1 | 6904 (1.3318 %) | FAIL (as expected) | `kit/render/stage2-logs/deliberate-fix5/tag-code/regress-report.json` (copy of the fix-5 run's output; same log) |
+
+The deliberate-failure copy is a storyboard file with only the "are" word changed. Its copy is in
+`kit/render/stage2-logs/deliberate-fix5/storyboard.json`, and its voice file (`voice.mp3`) is copied beside it. In round 7,
+the two regression outputs and their diff and side images were copied (not re-run) from the session scratchpad into
+`kit/render/stage2-logs/deliberate-fix5/main/` and `kit/render/stage2-logs/deliberate-fix5/tag-code/`, with the storyboard
+and voice copies. The copies were checked against the originals by SHA-256 hash, and all match. Inside the copied
+`regress-report.json` files, the `settings.storyboard` field still names the scratchpad path. That is a record of the
+original run, not a live link; the copied storyboard is in the folder above. The deliberate-failure numbers are the same as in stage 1 (row 10 of the stage 1 table: 6904
+pixels, 1.3318 %). The failure is caught by both runs, which is correct.
+
+Free memory is not recorded in any log for the regression runs or the render (section 2.3).
+
+### 2.2 Test results
+
+The eight test files were run one at a time, each with its own `node --test <file>` (Node 24, v24.14.1). The `npm test`
+script was not run as one command, because free memory was too low to run all the Chrome tests in one process. Its file
+list is unchanged. Every log is a plain text file in `kit/render/stage2-logs/` (git-ignored). In round 7, the four unit files
+and the build test were re-run (their logs end in `-fix7`). The chapter-tag, regress and render tests were not re-run in
+round 7, so their logs are from the fix-5 round (`-fix5`). Their reason is the same as for the regression rows (section 2.1):
+they run the page or the regression tool, and the round 7 edits do not change a picture value, which is an argument from the
+code and not a re-run.
+
+| Run | Command | Result | Output (in `kit/render/stage2-logs/`) |
+|---|---|---|---|
+| Unit: anchors | `node --test tests/anchors.test.cjs` | 33 of 33 passed, exit 0 (round 7) | `unit-anchors-fix7.txt` |
+| Unit: tracks | `node --test tests/tracks.test.cjs` | 15 of 15 passed, exit 0 (round 7) | `unit-tracks-fix7.txt` |
+| Unit: colors | `node --test tests/colors.test.cjs` | 31 of 31 passed, exit 0 (round 7) | `unit-colors-fix7.txt` |
+| Unit: storyboard | `node --test tests/storyboard.test.cjs` | 10 of 10 passed, exit 0, including the Caption-text rule test (round 7) | `unit-storyboard-fix7.txt` |
+| Browser: build | `node --test tests/build.test.cjs` | 20 of 20 passed, exit 0, 7.9 s (round 7) | `browser-build-fix7.txt` |
+| Browser: chapter tags | `node --test tests/chapter-tags.test.cjs` | 10 of 10 passed, exit 0, 327.9 s (fix-5 round) | `browser-chaptertags-fix5.txt` |
+| Browser: regress | `node --test tests/regress.test.cjs` | 21 of 21 passed, exit 0, 145.0 s (fix-5 round) | `browser-regress-fix5.txt` |
+| Browser: render | `node --test tests/render.test.cjs` | 10 of 10 passed, exit 0, 25.0 s (fix-5 round) | `browser-render-fix5.txt` |
+| Total | the eight files above | 150 of 150 passed: 89 unit + 61 browser | the per-file logs above |
+
+The times are the test runner's own totals for one run each, not averages. The unit tests that need no browser (the first
+four rows) total 89 tests (33 + 15 + 31 + 10). The browser tests total 61 (20 + 10 + 21 + 10).
+
+Node 18 and Node 20 were not run. Neither is installed on this PC: the only Node found is `C:\Program Files\nodejs\node.exe`
+(v24.14.1), and a search of the usual install folders and the nvm, volta and fnm tools found no other copy. Nothing was
+downloaded. Earlier Node 18 and Node 20 results (116 of 116, from an older test set of 116 tests that has since grown to 150)
+are not repeated here. They are kept only as history, in `kit/render/stage2-final/old-not-repeated/` (with a `README.txt` that
+says the same); they are not evidence for the current code.
+
+### 2.3 Final full render at 1080x1920 (2 chunks)
+
+**Which render this is.** The final render of the fix-5 round was made with 2 chunks (2 Chrome windows at once). It was made
+before the round 7 edits and was not re-rendered in round 7 (see section 4). An earlier attempt
+with 4 chunks did not finish (its log, `render-1080-fix5.txt`, was empty, and the log was overwritten by this render, so the
+reason is not recorded), so the chunk count was lowered. The earlier baseline (section 2.3a, below) used 4 chunks. **So this render's time is not directly comparable with
+the 111.9 s baseline.** The numbers below show what this render produced, not how much faster or slower the code is.
+
+- **Command:** `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 2 --out render/stage2-fix5-render/chameleon-1080.mp4`
+- **Log:** `kit/render/stage2-logs/render-1080-fix5.txt`. The earlier empty file with this name was overwritten.
+- **Output:** `kit/render/stage2-fix5-render/chameleon-1080.mp4` (49,949,198 bytes).
+- **Free memory before and after the render:** no log records it, so no figure is given. (The 3.33 GB and 3.42 GB figures
+  that were in earlier versions of this section had no log behind them and were removed.)
+- **Render's own result line:** `RENDER_DONE frames=1831 seconds=144.8 fps=12.65 chunks=2 method=cdp-jpeg quality=92 ... out=render/stage2-fix5-render/chameleon-1080.mp4`. Exit code 0.
+  The render's own timer reads 144.8 s. This is one run.
+- **Page errors:** the log has two chunk entries, and both say `"pageErrors": "none"`.
+
+ffprobe on the output (`-count_frames` for the frame count):
+
+| Item | Expected | Result |
+|---|---|---|
+| Video codec, size | 1080x1920 | H.264, 1080x1920 |
+| Frame rate | 30 fps | 30/1 (30 fps) |
+| Frames (`nb_read_frames`) | 1831 | 1831 |
+| Video length (ffprobe) | about 61.03 s | 61.033333 s |
+| Audio length (ffprobe) | 61.03 s (storyboard) | AAC, 48000 Hz, 1 channel, 61.030000 s |
+| Container length | | 61.033333 s |
+| Decode errors | none | none: `ffmpeg -v error -f null -` printed nothing and exited 0 |
+
+**Pixel check (three frames).** The frames were taken from the MP4 at 8 s, 30 s and 50 s (the moments were chosen by me). The
+areas are the same as stage 1. The limits are the ones in the check script (`kit/render/stage2-logs/pixel-check-fix5.cjs`):
+- **Tag band:** y 100 to 179 and x 43 to 1036. A near-white pixel is one where R > 200, G > 200 and B > 200.
+- **Caption band:** y 1560 to 1759, all x. A **white** pixel is R > 200, G > 200 and B > 200. A **yellow** pixel is R > 200,
+  G > 200 and B < 130. The caption text count is white plus yellow (the two cannot overlap).
+- **Source frames:** extracted from `kit/render/stage2-fix5-render/chameleon-1080.mp4` with ffmpeg, one frame at each moment.
+  The commands and the frame files are in `kit/render/stage2-logs/pixel-frames-fix5.txt` and `kit/render/stage2-logs/pixel-frames-fix5/`.
+- **Log of the counts:** `kit/render/stage2-logs/pixel-check-fix5.txt` (the script's output, re-run for this report).
+
+| Time | Tag band, near-white pixels | Caption band, text pixels (white, yellow) | Result |
+|---|---|---|---|
+| 8 s | 0 | 7,146 (4,159 white, 2,987 yellow) | tag band empty, captions present |
+| 30 s | 0 | 23,644 (12,372 white, 11,272 yellow) | tag band empty, captions present |
+| 50 s | 0 | 17,338 (11,656 white, 5,682 yellow) | tag band empty, captions present |
+
+These counts come from the MP4 frames, so they are not compared with the stage 1 reference counts. An MP4 is encoded again
+each time, so its frames are not the same as the regression renders. The picture proof is the regression table (section 2.1).
+
+**What these numbers show:** the file is 1080x1920 at 30 fps, it has 1831 frames, the video and audio are both 61.03 s long,
+the file decodes with no errors, the chapter tag line is empty, and the captions are present at three moments.
+
+**What they do not show:** that the video matches the reference frame by frame (section 2.1 is the proof for pictures). The
+render time of 144.8 s with 2 chunks is longer than the 111.9 s 4-chunk baseline. One run with a different chunk count and
+different free memory cannot separate the effect of the code from the effect of those settings, so this is not a speed result.
+
+### 2.3a Earlier 4-chunk renders (history, not the final files)
+
+These numbers come from renders made before the review rounds. The code has changed since, so they are kept only as history. The
+MP4 files are in `kit/render/stage2-baseline/` and `kit/render/stage2-final/`.
+
+| Item | Before the change (stage 1 code) | After group 0 (earlier code) |
+|---|---|---|
+| Render's own timer | 111.9 s | 110.0 s |
+| Wall clock for the whole script (render only) | 114 s | 111 s |
+| Frames (`RENDER_DONE`) | 1831 | 1831 |
+| Size, frame rate (ffprobe) | 1080x1920, 30 fps | 1080x1920, 30 fps |
+| Video length (ffprobe, frames) | 61.033333 s | 61.033333 s |
+| Audio length (ffprobe, AAC 48 kHz) | 61.030000 s | 61.030000 s |
+| Page errors in the 4 workers | none | none |
+
+Each time is one run, so this is not a benchmark.
+
+The two earlier MP4 files were not identical. Decoded frame by frame, 1027 frames matched and 804 differed. Three PSNR
+figures (PSNR, a standard measure where higher is closer), from `kit/render/stage2-final/psnr-final-vs-baseline.log` (one
+line per frame, 1831 lines):
+- **Overall PSNR: 56.9 dB,** from the mean squared error over all 1831 frames (the 1027 identical frames count as zero error).
+- **Plain mean of the per-frame PSNR values: about 61.6 dB,** over the 804 finite values only.
+- **Worst frame: 42.2 dB** (log entry `n:213`). No frame is below 40 dB.
+
+The cause is the video encoder, not a picture change. Stage 1 showed that two renders of the unchanged reference page also
+give different MP4 files. The proof that the pictures are the same is the regression table in section 2.1.
+
+### 2.4 Checks made while building
+
+- `node tools/build.cjs --storyboard storyboards/chameleon/storyboard.json` on the final files: built
+  `kit/build/chameleon.html`, 1520974 characters (1521007 bytes on disk), and no `<script src=` is left in the page. The
+  output is in `kit/render/stage2-logs/build-fix7.txt` (round 7, after the round 7 edits). History: the fix-5 build was
+  1520405 characters (1520438 bytes), before those edits; it was replaced.
+- `node --check` on all 24 kit JavaScript files (the 9 engine and scene files, the 5 tools and the 10 tests): all pass. Output in
+  `kit/render/stage2-logs/node-check-fix7.txt` (round 7; the fix-5 log is `node-check-fix5.txt`).
+- Two mistakes in my new unit tests were found by running them and fixed: a wrong end time in one expected value (4.2 s is
+  correct, not 3.8 s), and an error-message format that the test expected differently. The code was right in both cases.
+  Tests that write a changed page now write it into a copy of the whole template folder, so its script files load. I made
+  that change before the first full run, so no full run failed on it.
+
+## 3. What I chose myself (flagged, with the reason)
+
+| Choice | Value | Why |
+|---|---|---|
+| Module format | Plain scripts sharing `window.KIT`, each also exporting for Node | Chrome blocks ES modules from disk. Plain scripts load from disk and in the build. |
+| Build marker | `<!-- kit:inject -->` in `index.html` | A visible line the build can find. It is a comment, so it does nothing in the page. |
+| Script file check in the build | refuses `</script`, `<!--`, and paths outside the template folder | These would break or escape the single page. |
+| Wavelength keys | one list, with the duplicate key at 38.405 s removed | Same numbers, proved by a test at every checked time. |
+| Tail for the wavelength track | cosine after the last key, JavaScript only, not in the storyboard | The chameleon needs it. Storyboard fields are for a later group (no new fields in this group). |
+| Ease names | `smooth` (default, the old curve), `linear`, `step` | Step mode was asked for. The names are my choice. |
+| Named colour values | 14 names (black, white, red, green, blue, yellow, orange, purple, cyan, magenta, pink, brown, grey, gray), each a common web (CSS) hex value | My choice, not from the reference page. Please check them before a scene relies on a name. The table is in `kit/README.md`, "Colours". |
+| Palette index | wraps around (modulo the number of colours): with 4 colours, index 4 gives the first colour and index -1 the last. Indexes that are not whole numbers (1.5, NaN, the text "1") are refused. | A scene can count up without checking the list length. My choice. The rule is in `kit/README.md`, "Palettes". |
+| Palettes in storyboards | not yet. The storyboard schema is unchanged, and palettes exist only in the engine and its tests | Storyboard fields come in a later group, with the scenes that use palettes. |
+| Step timing | holds the old value, then jumps exactly at the key's time | The simplest rule that matches a jump. |
+| Key times | must go strictly forward, or the track throws | A repeated time would divide by zero. |
+| First key's ease | accepted, no effect | There is no earlier key to ease from. |
+| Phrase anchors | allowed ("no paint") | Useful later. Matches the same words in order. |
+| Overlapping counts | "no no" in "no no no" is 2 occurrences | Each start position counts, so `occ` is never ambiguous. |
+| Unknown anchor fields | refused (for example a misspelt `edg`) | Nothing is guessed. |
+| Time anchors | may also take `offset` | Harmless and useful. |
+| Whole-word matching | Apostrophes, hyphens and punctuation are removed from both sides (not turned into spaces): "x-ray" is "xray", "3.5" is "35", "chameleon's" is "chameleons". So "ray" does not match "x-ray" and "5" does not match "3.5". | The handoff says punctuation is stripped for matching. The first version split at punctuation, so part of a word could match. Checked by `tests/anchors.test.cjs`. |
+| Phrases and dashes | A phrase must be whole words: "mind blowing" does not match "mind-blowing". A caption word with no letters or digits (a dash) is skipped. | Follows from the whole-word rule. |
+| Accents in matching | "café" becomes "caf" on both sides, so "café" matches "café" but "cafe" does not match it | Matching uses the same rule as the caption check. Limit: accented letters are removed, not folded to plain letters. |
+| Anchors before 0 | Any anchor that resolves below 0 is an error, for both time and word anchors (a result of exactly 0 is allowed) | Anchors cannot point before the start of the video. The time form and the word form now behave the same. Example: `{"time": 5, "offset": -9}` is refused. |
+| Caption check across files | files are also checked joined together | A phrase split across two files would otherwise be missed. |
+| Non-finite anchor results | A result that is not a finite number (for example `1e308 + 1e308` overflowing to Infinity) is an error that names the anchor and the scene | The `anchors.js` header comment and its test promise a finite number, and the old code returned Infinity. With normal caption times, only a time anchor with a huge time and a huge offset can get there. My choice. |
+| Negative zero | `-0` is returned as plain `0` by `parseColor` (so palette entries too) and by the anchor resolver | `-0` and `0` are different in JavaScript, and the docs promise plain integers. Harmless in practice (`hexString(-0)` already gave `#000000`). My choice. |
+| Test sampling grids | steps of 0.0011 s and 0.0007 s, plus each key time and its two neighbours | My choice for the unit tests. These are test samples, not picture settings. |
+| Kept as they were | `kf()` for the green, skin and social number lists | Their scenes are not converted yet. They move when they are. |
+| Not created yet | `camera.js`, `lights.js`, `timeline.js`, `assets/` | The chameleon's camera, lights and sets stay in one file for now. The modules come with the scene groups. |
+| Times kept as times | the wavelength keys use `{"time": ...}` anchors | Changing them to word anchors would change values. Word anchors come when the scene is converted. |
+| Final render chunk count | 2 chunks (not the 4 used for the baseline) | A 4-chunk run did not finish; reason not recorded in a log. Section 2.3. |
+| Pixel-check moments | 8 s, 30 s and 50 s | My choice, three moments spread through the video. |
+
+## 4. What I did not check, or am unsure about
+
+- **I have not looked at the page.** The regression proves the pictures match at the sampled moments. It does not prove the
+  page feels the same on screen. Please open the built page (section 5).
+- **The final render was not compared frame by frame** with another MP4, because MP4 frames change from run to run (section
+  2.3a). Its picture check is three frames (section 2.3), and the regression table is the picture proof.
+- **The final render used 2 chunks.** Its time (144.8 s) is not comparable with the 4-chunk baseline (111.9 s). See section 2.3.
+- **Full-size checks are at six moments only** (the same six as before: 0.1, 8, 22, 37, 45 and 58 s). The 540x960 checks cover
+  every 0.5 s and every caption word.
+- **Node 18 and 20 were not run.** Neither is installed on this PC (only Node 24 is). The eight test files were run one at a
+  time on Node 24, not through `npm test` (see section 2.2). The old Node 18 and 20 logs from the earlier round are in
+  `kit/render/stage2-final/old-not-repeated/` and are not current evidence.
+- **The error box for a broken storyboard** is tested by the build tests (text and position of the box). I did not see it
+  on screen.
+- **Behaviour changes, put back.** Two places in the page used to stop their script with an error after showing the message
+  box. The first version of this group only showed the box in both places. I restored both stops, so the page matches the
+  old one:
+  1. **Broken storyboard** (`engine/data.js`): the old page stopped with `storyboard data missing: ...`. Restored.
+  2. **three.js failed to load** (`engine/core.js`, `threeFailed()`): the old page stopped with `three.js failed to load: ...`
+     (its page error). The first version only logged it to the console, which is not an error in the page's error list.
+     Restored: the function now throws `three.js failed to load: <reason>` after it shows the same box.
+  Neither stop changes the harness results. The regression tool reads the box first and stops with its own `SETUP ERROR`
+  (exit code 2), as before. The build tests check that the box shows (text and position), and that the stop text is in the
+  page's error list ("the built page shows its on-screen error when its three.js copy cannot start" and the storyboard test).
+  No picture is affected: the failure path never draws anything.
+- **Other computers.** Checks were on this Windows PC with Chrome and software WebGL (SwiftShader), as in stage 1.
+- **Git warns about line endings** ("LF will be replaced by CRLF") for the files I edited. This is a warning only. I did not
+  change the line-ending setting. I did not commit anything, so the warning has no effect yet.
+- **Old test folders** from earlier stages are still in the Windows temp folder (stage 1 report, section 2.11). I counted
+  them at the end of this round: 1,588 folders whose names start with `kit-` (by prefix: 87 `kit-build-`, 223 `kit-built-`,
+  769 `kit-regress-`, 416 `kit-render-`, 80 `kit-sb-`, 13 `kit-tags-`). I counted them again in round 7: still 1,588, and none
+  was created in the last two hours. So the round 7 unit and build test runs left none behind. I did not delete the old ones.
+- **Render work folder outside the repo.** The renderer's default work folder is `C:\Users\jpsve\AppData\Local\Temp\kit_render\run`
+  (it holds the chunk files, and the render command used the default). It is outside the kit folder. I did not delete it;
+  it can be removed once you have looked at this report.
+- **What round 7 re-ran, and what it did not.** Round 7 re-ran the four unit tests, the build test, the syntax check, the
+  two Default regression rows, and the Built page row (on a page rebuilt after the round 7 edits). It did not re-run these,
+  so they are from the fix-5 round: the full-size, dense and every-0.5 s regression rows, the chapter-tag, regress and render
+  tests, and the 1080x1920 render. The deliberate-failure rows are copies of the fix-5 outputs, not re-runs. The other rows
+  are argued from the code (section 2.1), not re-tested.
+
+## 5. Things for Jacob to look at or listen to
+
+- Open `E:\Youtube Project\youtube-3d-pipeline\kit\build\chameleon.html` by double-clicking it. This page was rebuilt in
+  round 7 after the final edits (section 2.4). Keep `voice.mp3` in the same folder (it is there). Press Play. Check that
+  the captions, the pictures and the sound are the same as before. The chapter tag line should still be missing, as decided
+  in stage 1.
+- Optional: play the final MP4, `E:\Youtube Project\youtube-3d-pipeline\kit\render\stage2-fix5-render\chameleon-1080.mp4`
+  (61 s, 1080x1920, no chapter tag line).
+- Optional: open the same page after changing the storyboard so that a field is wrong. The box should say so. This is only
+  needed if you want to see the message.
+
+## 6. Commits
+
+None. Nothing is committed and nothing is pushed. The files are listed in section 8. The commit (after the review loop is
+clean) is for the main conversation to make.
+
+## 7. Next step
+
+The first scene conversion, `prop_bust` (the simplest, as the handoff suggests). Before that, the camera and light tables
+need their own modules, because each scene uses them. I recommend doing the light table and the camera's raw keys first
+(still identical pictures), then `prop_bust` in its own commit with its regression rows added to the table in section 2.1.
+
+## 8. Files
+
+Created:
+- `kit/template/engine/math.js`, `kit/template/engine/anchors.js`, `kit/template/engine/tracks.js`,
+  `kit/template/engine/colors.js`, `kit/template/engine/captions.js`, `kit/template/engine/chapters.js`,
+  `kit/template/engine/data.js`, `kit/template/engine/core.js`
+- `kit/template/scenes/chameleon_legacy.js`
+- `kit/tests/anchors.test.cjs`, `kit/tests/tracks.test.cjs`, `kit/tests/colors.test.cjs`
+- `kit/reports/stage2-report.md` (this file)
+
+Changed:
+- `kit/template/index.html` (the page script moved into the files above; markup and styles unchanged)
+- `kit/tools/build.cjs` (inlines the script files; new marker)
+- `kit/tests/caption-rule.cjs` (scan of every template file)
+- `kit/tests/storyboard.test.cjs` (the Caption-text rule test covers every template file; two planted-violation tests)
+- `kit/tests/build.test.cjs` (new layout checks; no-storyboard page uses a copy of the folder)
+- `kit/tests/regress.test.cjs` (two tests write their changed page into a copy of the folder)
+- `kit/tests/temp-dirs.cjs` (new helper that copies the template folder)
+- `kit/package.json` (the `test` line lists the three new test files; the description now reads "Tools and tests for the 3D video kit.")
+- `kit/README.md` (layout, how scripts load, how to add an engine file, anchors, tracks, colours, palettes, rule scope, test counts)
+- Round 7 edits: `kit/template/engine/anchors.js` (a non-finite result is refused; -0 comes back as 0),
+  `kit/template/engine/colors.js` (-0 comes back as 0), `kit/tests/anchors.test.cjs` (2 new tests, the finite-number test
+  now covers the overflow), `kit/tests/colors.test.cjs` (2 new tests), `kit/README.md` (test counts and the build time).
+
+Not changed: `render_test/` (the frozen reference), `storyboards/` (storyboard and schema), `tools/render.cjs`,
+`tools/regress.cjs`, `tools/common.cjs`, `tools/storyboard.cjs`.
+
+Generated, git-ignored (`kit/build/` and `kit/render/`): `kit/build/chameleon.html`, `kit/build/voice.mp3`,
+`kit/render/stage2-fix5-render/chameleon-1080.mp4` (the final render), `kit/render/stage2-baseline/`,
+`kit/render/stage2-final/`, and the development logs `kit/render/stage2-dev*`. The test logs for this group are in
+`kit/render/stage2-logs/`: the `-fix7` logs are the round 7 re-runs, and the `-fix5` logs are the fix-5 round.
+`kit/render/stage2-logs/deliberate-fix5/` holds copies of the deliberate-failure outputs, with the storyboard and voice copies.
