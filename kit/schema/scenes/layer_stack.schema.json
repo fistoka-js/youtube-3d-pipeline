@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type layer_stack: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slide_distance",
+    "skin_layer",
+    "pigment_layer",
+    "crystal_layer",
+    "layers",
+    "label_out",
+    "darken",
+    "skin_dark",
+    "swatch",
+    "granules",
+    "pigment_glow",
+    "nano_glow",
+    "hints"
+  ],
+  "properties": {
+    "slide_distance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "skin_layer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "pigment_layer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "crystal_layer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "label_out": {
+      "$ref": "#/$defs/window"
+    },
+    "darken": {
+      "type": "object",
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      }
+    },
+    "skin_dark": {
+      "$ref": "#/$defs/colour"
+    },
+    "swatch": {
+      "type": "object",
+      "required": [
+        "position",
+        "in",
+        "out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "granules": {
+      "type": "object",
+      "required": [
+        "dark",
+        "light",
+        "disc",
+        "pop"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dark": {
+          "$ref": "#/$defs/colour"
+        },
+        "light": {
+          "$ref": "#/$defs/colour"
+        },
+        "disc": {
+          "$ref": "#/$defs/colour"
+        },
+        "pop": {
+          "type": "object",
+          "required": [
+            "window",
+            "stagger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "window": {
+              "$ref": "#/$defs/window"
+            },
+            "stagger": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "pigment_glow": {
+      "type": "object",
+      "required": [
+        "in",
+        "out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "nano_glow": {
+      "type": "object",
+      "required": [
+        "in",
+        "out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "hints": {
+      "type": "object",
+      "required": [
+        "colour",
+        "emissive",
+        "window",
+        "stagger"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "emissive": {
+          "$ref": "#/$defs/colour"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "stagger": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "at",
+        "v"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/anchor"
+        },
+        "v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "name",
+        "y",
+        "colour",
+        "opacity",
+        "slide_from",
+        "slide",
+        "label_in"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "y": {
+          "type": "number"
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "slide_from": {
+          "enum": [
+            1,
+            -1
+          ]
+        },
+        "slide": {
+          "$ref": "#/$defs/window"
+        },
+        "label_in": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    }
+  }
+}

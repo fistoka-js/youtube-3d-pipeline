@@ -503,14 +503,14 @@ These are not per-video values. Every video would use the same look for this pro
 - Set T's window literals `t > 38.2 && t < 47` (the antenna's own window; the prop window is now in the storyboard).
 - The lid metal is still owned by the legacy scene and passed to the prop module. A shared material registry is needed when the antenna is converted.
 - Set A (the chameleon on its branch) and its backdrop colour table, the myth and finale times (3.22, 5.1, 55.2, 56, 58 s), the "?" and "X" icon times, and the sparkle code.
-- Set S (layers): the four layer labels (`EPIDERMIS`, `PIGMENT CELLS`, `NANOCRYSTAL LAYER`, `DARK PIGMENT`), their times, and the `grnKeys` list.
+- Set S (layers): SUPERSEDED by section 13. Group E moved set S out of the legacy file: the four layer labels, their times and the `grnKeys` list are now in `storyboards/chameleon/storyboard.json` (`scenes[4]`) and `scenes/layer_stack.js`.
 - Set L (lattice): `NN = 4` lattice size, the wave-photon time windows, and the chameleon near the lattice.
 - Set P (social): the two characters, hearts, bolts, sun and ghost-icon times, `s1Keys` and `s2Keys`.
 - The wavelength track `WAVE_KEYS` (its literal times and values) and its cosine tail `.5 + .4 cos(1.4 t)`.
 - The camera path `CAM` (all `ck(...)` keys, the `OFF` set positions 0, 40, 80, 120, 160) and the finale orbit.
 - The light table `SC` and its special cases (physics tint 15.2–45 s, red flash at 49.3 s, finale rim from 55.2 s).
 - Set P's `makeChameleon2` character geometry and the scale texture (assets, allowed).
-- The literal `61.1` in `engine/core.js` (frame clamp) and in the legacy camera (already on the list for group E).
+- The literal `61.1` in `engine/core.js` (frame clamp) and in the legacy camera stays for the final camera and lights pass (group E did not change it).
 
 ### 9.9 Not checked, or unsure
 
@@ -638,7 +638,7 @@ These are not per-video values. Every video would use the same look for this gad
 
 - **`OFF.T` in four camera keys** (the `ck(...)` lines for 39.6, 42.9, 43.3 and 45.2 s). These are the only remaining uses of `OFF.T`: the gadget and the prop no longer read it. They move when the camera moves (stage 2, camera).
 - **The wavelength track `WAVE_KEYS`** (18 plain times, and the tail `.5 + .4 cos(1.4 t)`). It is still in the legacy file and still drives the lattice and the lights.
-- **Sets A, S, L and P**: their literal times and content (the myth backdrop, the layer labels, the lattice size, the social set). Their offsets are now in the storyboard `sets`.
+- **Sets A, S, L and P**: their literal times and content (the myth backdrop, the layer labels, the lattice size, the social set). Their offsets are now in the storyboard `sets`. *Historical (as of group B): set S has since moved out of the legacy file in group E (see section 13).*
 - **The light table `SC` and its special cases** (physics tint 15.2 to 45 s, red flash at 49.3 s, finale rim from 55.2 s). The physics tint still reads the wavelength track.
 - **The metal colour is written twice in code**: once in `meter_gadget.js` and once as the fallback in `prop_bust.js` (the fallback is used only if the gadget is missing). Both are internal look, but a later group should keep one copy.
 
@@ -763,9 +763,9 @@ These are not per-video values. Every video would use the same look for these ic
 - **The finale use of the question icon** is now a band in this scene's storyboard entry (58 s to 58.4 s). Group E (finale) should decide whether it moves there.
 - **Set A's remaining literals**: the myth backdrop colour table `BK` (its times 0 to 8 s), the myth fade (1.3 to 1.9 s and 3.22 to 3.5 s), the skin colour fade (5.3 to 6.2 s), and the finale times (55.2 s, 55.3 to 56.2 s for the sparkles, 56 s and 58 s in the camera). These are still in the legacy file.
 - **`gA` visibility** (`show = t < 7.8 || t > 54.8`) and the early return it causes are still in the legacy file.
-- **Sets S, L and P**: the layer labels and their times, `WAVE_KEYS` and the cosine tail, the lattice size, the hearts, bolts and ghost icons with their times (49.3 s, 51.9 s, 53.4 s and so on), and the characters.
+- **Sets S, L and P**: the layer labels and their times, `WAVE_KEYS` and the cosine tail, the lattice size, the hearts, bolts and ghost icons with their times (49.3 s, 51.9 s, 53.4 s and so on), and the characters. *Historical (as of group C): set S has since moved out of the legacy file in group E (see section 13).*
 - **The camera keys** (the `ck(...)` list) and the light table `SC` with its special cases.
-- **The `61.1` clamp** in `engine/core.js` (already on the list for group E).
+- **The `61.1` clamp** in `engine/core.js` stays for the final camera and lights pass (group E did not change it).
 - **The icon textures** in `assets/sprites.js` are shared. They are assets, allowed.
 
 ### 11.10 Not checked, or unsure
@@ -790,7 +790,7 @@ Status: built and checked. Nothing is committed and nothing is pushed. The skept
 
 ### 12.1 What was built (plain language)
 
-- **Set A moved out of the chameleon scene.** The chameleon on its branch, its leafy backdrop, the leaves, the skin pulse, the head sway, the breathing, the visibility rule and the finale part (the colour cycle and the sparkles) now live in `template/scenes/character_stage.js`. The legacy file keeps sets S, L and P, the lights and the camera.
+- **Set A moved out of the chameleon scene.** The chameleon on its branch, its leafy backdrop, the leaves, the skin pulse, the head sway, the breathing, the visibility rule and the finale part (the colour cycle and the sparkles) now live in `template/scenes/character_stage.js`. At group D the legacy file kept sets S, L and P, the lights and the camera. *Historical: set S has since moved out in group E (see section 13).*
 - **The chameleon model moved, unchanged.** `makeChameleon2` and its shared scale texture moved verbatim to `template/assets/chameleon.js`. A check compared the moved text with the committed text line by line: identical. The legacy file keeps one alias line with the old name, for sets L and P.
 - **One scene entry.** `scenes[0]` of the storyboard is `character_stage`, with its window (0 s to 62 s), its set (`"A"`) and every value written out.
 - **Schema.** `kit/schema/scenes/character_stage.schema.json` is the same object the module exports (a test checks they match).
@@ -900,7 +900,7 @@ These are not per-video values. Every video would use the same look for this sce
 - **The finale block** of `character_stage` (colour cycle, emissive, yaw amplitude, sparkle window) is in this module now, for group E to review (see 12.2).
 - **The `shown` and `myth` names.** The storyboard keys `myth` (for the opening part), `shown.myth_until` and `finale_from` come from this video's story. A new video could want other names; stage 3 should decide.
 - **The camera** (the `ck(...)` list and the finale orbit, which uses `OFF.A`) and the **light table** (the finale rim from 55.2 s in `applyLights`) are still in the legacy file.
-- **The literal `61.1`** in `engine/core.js` (frame clamp) and in the legacy camera: unchanged, already on the group E list.
+- **The literal `61.1`** in `engine/core.js` (frame clamp) and in the legacy camera: unchanged; it stays for the final camera and lights pass.
 - **Sets L and P** still use the legacy names `WHITE`, `tmpC2` and `GREY`, and the legacy alias `makeChameleon2`.
 - **The leaf count, spread and depth** and the backdrop keys are this video's values (the storyboard states them).
 
@@ -928,3 +928,196 @@ Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyb
 New: `kit/template/scenes/character_stage.js`, `kit/template/assets/chameleon.js`, `kit/schema/scenes/character_stage.schema.json`, `kit/tests/character-stage.test.cjs`.
 
 `kit/build/chameleon.html` was rebuilt (ignored by git).
+
+## 13. Group E: layer_stack (set S, the skin slabs)
+
+Status: this section describes the state after review round 2 fixes. The skeptic review loop is in progress (the main conversation runs it, one skeptic at a time). Nothing is committed and nothing is pushed.
+
+### 13.1 What was built (plain language)
+
+- **Set S moved out of the chameleon scene.** The four see-through skin slabs, their labels, the pigment granules that spread and contract, the swatch that gets lighter or darker, and the glows now live in `template/scenes/layer_stack.js`. The legacy file keeps sets L and P, the lights and the camera.
+- **Every label and colour is data.** The four slab names ("EPIDERMIS", "PIGMENT CELLS", "NANOCRYSTAL LAYER", "DARK PIGMENT") are in the storyboard only. The module holds none of them.
+- **One scene entry.** The storyboard's `scenes[4]` is `layer_stack`, window 5.6 s to 19.2 s, set `"S"`, with every value written out.
+- **Schema.** `kit/schema/scenes/layer_stack.schema.json` is the same object the module exports (a test checks they match).
+- **Engine change: none.** `engine/timeline.js` and `engine/tracks.js` are used as they were.
+
+### 13.2 Choices I made (ambiguity rule, flagged)
+
+- **Layers are a list (1 to 8), not exactly four.** Each layer has its own name, height, colour, opacity, slide direction and two windows. The chameleon gives four.
+- **Layer roles are indexes.** `skin_layer`, `pigment_layer` and `crystal_layer` say which layer plays the skin colour, the granules and pigment glow, and the crystal hints and glow. The chameleon uses 0, 1 and 2. This is a chameleon-specific leftover (see 13.9).
+- **The skin layer's colour is its light end.** The skin colour moves from the skin layer's own colour (at darkness 0) to `skin_dark` (at darkness 1). The legacy code wrote a different starting colour (#57b85a) to that slab, but overwrote it on every frame before anything was drawn, so the first value never reached the screen. I used the colour the screen actually shows at darkness 0 (#8ee59a). The swatch's starting colour follows the same rule. The regression and the bit-exact test confirm no pixel changed.
+- **Darkness is a number track, built inside the module.** The 10 keys (9.7 s to 16 s) were `grnKeys` in the legacy file. They are now `darken.keys` in the storyboard. The module compiles them with the tracks engine's own curve (`smooth`), which is the old `kf()` curve (the test compares the module's colours with the old formula). The track is private to this scene, so it adds no global track name.
+- **Each layer's windows are explicit.** The legacy code computed `7.3 + .5*i` and `8.0 + .5*i` for layer i. The storyboard writes the resulting doubles, each as an anchor (see 13.4), so no layer's timing is hidden in code.
+- **Granule and hint timing are a start plus a stagger.** The granule window start is `10.1 + phase * 0.9`, and the hint start is `15.3 + i * .012`. The start, end and stagger are parameters; the per-particle phase (a seeded random value) stays internal.
+- **Limits (fix 1 of the review round).** `plan()` enforces every limit the schema states: slide distance 0 to 50; both staggers 0 or more; each darken key only `at` and `v`, with `v` from 0 (light) to 1 (dark); layer names with at least one non-space character. The schema has the same limits, and a test checks each refused case in both.
+- **Glow amounts (.28 and .3) and the flicker (.7, .3, speed 5) stay internal.** They are the look of the glow. The glow windows and colours are parameters.
+- **The slide distance (7) is a parameter.** A different video could want slabs to come in from further or nearer.
+- **Scene order.** `layer_stack` is last in the list. Its objects are made after the legacy scene and after the other scenes, so the creation order of set S is now later than sets L and P. No pixel changed in any run (see 13.10).
+
+### 13.3 Scene catalogue row
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `layer_stack` | The skin in cross-section (set S): four see-through slabs, each with its label, slide in one after another, and the labels fade out at 14.7 s to 15.2 s. Granules on the pigment slab spread and contract as the skin darkens (a number track), a swatch beside the stack gets lighter or darker, and the pigment and crystal slabs glow. | `slide_distance`, `skin_layer`, `pigment_layer`, `crystal_layer`, `layers`, `label_out`, `darken`, `skin_dark`, `swatch`, `granules`, `pigment_glow`, `nano_glow`, `hints` (README, "Scene catalogue") | all 46 time values (46 word anchors, 0 plain times) |
+
+### 13.4 Word anchors: counts
+
+- Literal times in set S (computed with the legacy expressions, so each is the same double as the old code): **46**. Window 2; slides 8; label-in 8; label-out 2; darken keys 10; swatch 4; pigment glow 4; granule pop window 2; crystal glow 4; crystal hint window 2.
+- Word anchors: **46 of 46**. Plain `{time}`: **0 of 46**.
+- Gap from each literal to its chosen caption word edge: between 0 and 0.2 s. The largest gaps (0.2 s) are at 9.7 s (`layers[3].slide.to` and `darken` key 0) and at 14.4 s (`darken` key 6). The rule (nearest edge, ties to the earlier one) was applied by the generator script, which also checked that each anchor resolves to exactly the legacy double (`Object.is`).
+- The time 15.2 s appears four times in `scenes[4]`, as four separate anchors with the same word and offset (`"But"`, start, offset -0.16): the end of the label fade-out (`label_out.to`), darken key 8, the start of the pigment glow out (`pigment_glow.out.from`) and the start of the crystal glow in (`nano_glow.in.from`). Each was a separate literal in the legacy code, so each is copied as its own anchor. This is a faithful copy, not a shared value: changing one in the storyboard does not change the others.
+- Tested in `tests/layer-stack.test.cjs`: "the anchors resolve to exactly the legacy times" and "every time in the layer_stack scene is a word anchor (46 of 46)".
+
+### 13.5 Regression (strict: zero differing pixels, tolerance 0)
+
+| Check | Result | Log |
+|---|---|---|
+| (1) Default timestamps, both runs (main 22 frames; tag-code 73 frames, with tag probes) | **PASS**: main 22 of 22; tag-code 73 of 73 | `kit/render/stage2-logs/groupE-regress-default.txt` |
+| (2) Sweep, both runs: 109 timestamps (every 0.5 s from 6 to 16 s, plus 0.01 s before and after every window and ramp edge of set S; see 13.6) | **PASS**: main 109 of 109; tag-code 109 of 109 | `kit/render/stage2-logs/groupE-regress-sweep.txt` |
+| (3) Rebuilt single-file page `kit/build/chameleon.html`, main run, default timestamps | **PASS**: 22 of 22 | `kit/render/stage2-logs/groupE-regress-built-main.txt` (build log: `groupE-build.txt`) |
+
+No frame differed in any run, so no allowed exception was used and no creation-order fix was needed.
+
+Free memory checked by PowerShell before each long run: 3.30 GB (default regress), 3.62 GB (sweep), 3.38 GB (build), 3.33 GB (build test), 3.31 GB (chapter-tags test). Each reading was above the 2 GB stop line. No process was killed.
+
+### 13.6 The sweep timestamps
+
+The sweep list (109 times) was built by a script from the legacy numbers: every 0.5 s from 6 to 16; the scene window ends 5.6 and 19.2; and every slide, label-in, label-out, swatch, pigment glow, crystal glow, darken key and hint window end, each at -0.01 and +0.01. The granules' per-particle edges were covered by the lowest and highest phase (about 0.0045 and 0.9964, so their edges are 10.1 + 0.9 x phase and 10.6 + 0.9 x phase). The crystal hints were covered by the first and last cube. The per-particle edges in between are not tested one by one; the sweep's 0.5 s steps are their only cover.
+
+### 13.7 Test results
+
+Each file was run on its own. Logs in `kit/render/stage2-logs/`.
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupE-test-anchors.txt` |
+| tracks | 16 | 16 | 0 | `groupE-test-tracks.txt` |
+| colors | 31 | 31 | 0 | `groupE-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file) | 13 | 13 | 0 | `groupE-test-storyboard.txt` |
+| build | 20 | 20 | 0 | `groupE-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupE-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupE-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupE-test-render.txt` |
+| prop-bust | 16 | 16 | 0 | `groupE-test-prop-bust.txt` |
+| timeline | 14 | 14 | 0 | `groupE-test-timeline.txt` |
+| meter-gadget | 15 | 15 | 0 | `groupE-test-meter-gadget.txt` |
+| interaction | 15 | 15 | 0 | `groupE-test-interaction.txt` |
+| character-stage | 17 | 17 | 0 | `groupE-test-character-stage.txt` |
+| layer-stack (new, after review round 2) | 16 | 16 | 0 | `groupE-fix2-test-layer-stack.txt` (earlier runs: `groupE-test-layer-stack.txt`, `groupE-fix1-test-layer-stack.txt`) |
+
+Note on the browser logs in this table (build, chapter-tags, regress, render): those logs were made before review fixes 1 and 2. Those fixes only changed `plan()` in `layer_stack.js`, the layer-stack tests and the docs, so no picture or browser path changed. The round 3 reviewer re-ran all 14 test files on the final tree, and all of them passed (by the round 3 reviewer; the reviewer's own logs are not cited here).
+
+Two caption-text rule problems were found and fixed during this group: a comment that contained the chapter title "skin layers" in the legacy file and in the module, and an error message that contained the caption run "one of the". The storyboard test now passes 13 of 13.
+
+### 13.8 Internal look (kept in `scenes/layer_stack.js`, one line each)
+
+Completeness: every numeric literal in `build()` other than 0, 1 and 2 is listed below. The literals 0, 1 and 2 are not listed because they are used as indices, identities and halving (for example `[0]`, `1 - u` and `/ 2`), not as look values. This is checked by a line-by-line audit of `build()` and by a whole-token search of this section (see 13.15).
+
+These are not per-video values. Every video would use the same look for this scene type.
+
+- `SLAB_WIDTH = 3.4`, `SLAB_HEIGHT = .46`: the slab size.
+- `SLAB_ROUGHNESS = .4`, `EDGE_OPACITY = .4`: the slab surface and its white outline.
+- `LABEL_WIDTH = 1.35`, `LABEL_Z = 1.95`, and the label plate's drawing (640 by 110 canvas, rounded corners, white text): how the label looks; the text itself is a parameter.
+- `SWAY_SIZE = .3`, `SWAY_SPEED = .35`: the stack turns slowly about its vertical axis.
+- `SWATCH_RADIUS = .4`, `SWATCH_ROUGHNESS = .4`, the swatch pulse (speed 4, size .1) and bob (speed 2, size .06): the swatch's look.
+- `GLOW_AMOUNT = .28`, `GLOW_FLICKER_BASE = .7`, `GLOW_FLICKER = .3`, `GLOW_FLICKER_SPEED = 5`: the pigment glow's strength and flicker.
+- `NANO_AMOUNT = .3`: the crystal glow's strength.
+- `DISC_CELLS = 9`, `DISC_GRID = 3`, `DISC_SPACING = 1.05`: nine discs in a 3 by 3 grid. Kept as look; flagged in 13.9.
+- `DISC_RADIUS = .43`, `DISC_HEIGHT = .03`, `DISC_SEGMENTS = 28`, `DISC_ROUGHNESS = .6`: the disc's geometry and surface.
+- `GRANULES_PER_DISC = 22`, `GRANULE_SIZE = .05`, `GRANULE_Y = .27`: the granule count, size and height on the disc. Count kept as look (see 13.9).
+- `GRANULE_ROUGHNESS_DARK = .5`, `GRANULE_ROUGHNESS_LIGHT = .4`: the granule surfaces.
+- `GRANULE_JITTER = .012`, `GRANULE_JITTER_SPEED = 3`, `GRANULE_JITTER_PHASE = 9`: the small wobble of each granule.
+- The granule angle (`hash * 6.28`), the start and spread radii (`.04 + .07 * rr` and `.1 + .3 * sqrt(rr)`), the disc's resting height (.245), the seed numbers (31, 3, 9, .5), and the material threshold (`hash > .75` for the light granules): the seeded layout of the granules. The same seed gives the same place, as before.
+- `HINT_GRID = 6`, `HINT_SPACING = .54`, `HINT_SIZE = .09`: the crystal hint grid and cube size.
+- `HINT_EMISSIVE_INTENSITY = .9`, `HINT_ROUGHNESS = .2`, `HINT_PULSE = .25`, `HINT_PULSE_SPEED = 4`: the cube glow and pulse.
+
+- `SphereGeometry(1, 12, 9)` (the granules): the granule sphere's segments. A small bead; a different video would not change it.
+- `SphereGeometry(.4, 28, 20)` (the swatch): the swatch sphere's segments (a smooth ball); the swatch radius is listed above.
+- `0xffffff` (the outline colour): the slab outlines are white in every video; the outline opacity is listed above.
+- `> .01` (the label and swatch visibility thresholds): below this value a fade is drawn as off, so a near-zero value is not drawn; the same for every video.
+- `rgba(8,10,14,.72)` (the label plate fill): a dark, slightly see-through plate, so the white name reads on any slab colour; the look of the label.
+- `800 50px Arial` (the label font, 50 pixels on the 640 by 110 canvas): the text size and weight of the labels; the text itself is a parameter.
+- `r = 40` (the label plate's corner radius, in canvas pixels): the rounded corners of the plate; the look of the label.
+
+- `renderOrder = 21` (the label sprites): the labels draw after the icon sprites (renderOrder 20), so a label is never hidden behind an icon; the order is part of the look.
+- `4` (the 4 pixel margin of the label plate, in canvas pixels, at each corner of the rounded rectangle): the gap between the plate and the edge of its canvas; the look of the label.
+- `+ 3` (the label text's vertical offset, in canvas pixels): moves the text down a little so it looks centred on the plate; the look of the label.
+- `w * 110 / 640` (the label's aspect ratio on the slab): keeps the plate in the same proportion as its canvas, so the text is not stretched; the look of the label.
+- `(HINT_GRID - 1) / 2` (the centre of the hint grid, 2.5): centres the 6 by 6 grid on the crystal slab; a layout fact of the grid, not a per-video value.
+- `opacity < 1` and `>= 1` (the transparent and depth rule for the slabs): a fully solid slab is opaque and writes depth, a see-through one is transparent and does not; the draw-order rule of the see-through slabs.
+- `u > 0`, `pop > 0`, `p > 0` (the visibility tests of the slabs, the granules and the hints): a part is hidden exactly when its ramp is 0, so a hidden part is not drawn; the same rule for every video.
+
+- `- 1` (in the disc grid centring, `((ci % DISC_GRID) - 1) * DISC_SPACING` and `(Math.floor(ci / DISC_GRID) - 1) * DISC_SPACING`): centres the 3 by 3 disc grid on the pigment layer, the same role as the hint grid centre; a layout fact of the grid, not a per-video value.
+Moved to the storyboard (not internal): every time, every colour, every label, the layer count (via the list), layer height, opacity, slide direction, slide distance, the three roles, the darken keys, the swatch position, the granule and hint colours, the glow colours, and the stagger values.
+
+### 13.9 Chameleon-specific leftovers (still in `layer_stack.js` or `chameleon_legacy.js`, for stage 3)
+
+- **Layer roles by index.** `skin_layer`, `pigment_layer` and `crystal_layer` assume the stack has a skin, a pigment and a crystal layer. The module needs all three indexes to point at real layers, but nothing checks that the layers are the right kind.
+- **Granule and hint layout.** The 9 discs in a 3 by 3 grid, the 22 granules per disc and the 6 by 6 hint grid are fixed in the module. The granules sit on the pigment layer and the hints on the crystal layer, by the role indexes.
+- **The skin darkening.** The word "skin" and the darkness track (0 light, 1 dark) are the chameleon's colour change. Stage 3 should decide whether a second topic needs a general "tint" track.
+- **The swatch.** A sphere beside the stack showing the skin colour. Its position is a parameter, but the idea of a swatch is this video's.
+- **Camera (legacy file).** The camera keys use `OFF.S` six times: `ck(7.3, OFF.S, ...)`, `ck(9.7, OFF.S, ...)`, `ck(10.2, OFF.S, ...)`, `ck(14.9, OFF.S, ...)`, `ck(15.6, OFF.S, ...)` and `ck(16.6, OFF.S, ...)`. They read the set position from the storyboard's `sets` and stay in the legacy file for the camera work. Their times are camera literals, not set S values; 7.3 and 9.7 happen to equal slab times, which is a coincidence of the old code, not a link.
+- **Lights (legacy file).** The light table `SC` and `applyLights` do not read set S. They keep their own times (15.2, 45.47 and so on). `applyLights` reads `sWL` (the wavelength track), not the set S objects.
+- **The literal `61.1`** in `engine/core.js` and in the legacy camera: unchanged, as in group D.
+
+### 13.10 Creation-order notes
+
+1. **Object creation order.** The set S objects are now made by the timeline, after the legacy scene, the other scenes and sets L and P (before, they were made before L and P). Within set S the order is the legacy order: each slab (mesh, then its outline, then its label), then the granule discs and granules disc by disc, then the 36 crystal hints, then the swatch. Only the order relative to sets L and P changed. The regression, which compares every sampled frame, found no pixel difference from it.
+2. **Draw order of the see-through slabs.** Transparent parts sort by depth, and by object creation order when depths tie. Each slab's outline is created right after its slab, so it draws after it, as before. Sets S and L overlap in time between 16.4 s and 19.2 s. The sweep and the default checks cover that range; no pixel differed.
+3. **Shared working colours.** Set S no longer writes the legacy shared `tmpC`; it uses its own colour objects. `tmpC` is still used by set L and the lights, which always write it before reading it.
+4. **Geometry sharing.** The module shares one disc geometry, one granule geometry and one hint geometry (the legacy made one per disc or per hint). Geometry is not part of the draw order, and no pixel changed.
+5. **Dispose.** The module frees its geometries, materials and textures in `dispose()`. The page is not torn down, so this does not matter yet.
+
+### 13.11 Not checked, or unsure
+
+- The 1080x1920 full render through `tools/render.cjs` was not run in this group (the brief asked for the regression, not a full render).
+- The skeptic review loop was not run here.
+- Each granule's and each hint's own window edge is tested only at the lowest and highest phase (granules) and the first and last cube (hints). Between those, the sweep's 0.5 s steps are the only test.
+- The skin's light end is what the screen shows at darkness 0. The legacy starting colour (#57b85a) never reached the screen. This was checked by the regression and the bit-exact test, not by eye.
+
+### 13.12 Files changed in this group
+
+Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyboard.json` (scene 4 appended), `kit/template/index.html` (one script tag), `kit/template/scenes/chameleon_legacy.js` (set S and its label helper removed; header and one call line changed), `kit/tests/storyboard.test.cjs` (caption-rule file list), `kit/reports/stage2-report.md`.
+
+New: `kit/template/scenes/layer_stack.js`, `kit/schema/scenes/layer_stack.schema.json`, `kit/tests/layer-stack.test.cjs`.
+
+`kit/build/chameleon.html` was rebuilt (ignored by git). Logs: `kit/render/stage2-logs/groupE-*.txt`.
+
+### 13.13 Review round 1 fixes
+
+1. **Limits enforced.** `plan()` now refuses what the schema states and nothing more: slide distance outside 0 to 50, a negative `granules.pop.stagger` or `hints.stagger`, a darken key `v` outside 0 to 1, and a darken key with any field other than `at` and `v` (for example `ease`). The schema now states the `v` range (0 to 1) and rejects whitespace-only layer names, as `plan()` already did. The chameleon params pass both; the values are unchanged. Test: "plan enforces every limit the schema states" (each case refused by both, the message names the param; the edge values accepted by both). Output: 15 of 15 in `kit/render/stage2-logs/groupE-fix1-test-layer-stack.txt`.
+2. **README and report fixed.** The README's stale line about `grnKeys` now says the list is in the storyboard (`scenes[4].params.darken.keys`). Report section 9.8's set S line is marked superseded by section 13.
+3. **Granule comment corrected.** The INTERNAL comment now names the radii, the angle (6.28), the disc height (.245), the seeds and the material threshold. Section 13.8 lists the same items.
+4. **Blank line restored** before `/* chameleon built from simple primitives */` in `chameleon_legacy.js`.
+5. **15.2 s note added** to section 13.4: four separate anchors with the same word and offset, copied one by one from four legacy literals.
+
+Test and regression output in this round:
+- `layer-stack` 15 of 15 (`groupE-fix1-test-layer-stack.txt`)
+- `storyboard` 13 of 13 (`groupE-fix1-test-storyboard.txt`)
+- `timeline` 14 of 14 (`groupE-fix1-test-timeline.txt`)
+- Regression at 5.6, 9.7, 12.9, 15.2, 16.5, 19.2: main 6 of 6, tag-code 6 of 6, zero differing pixels (`groupE-fix1-regress-times.txt`). Free memory 3.67 GB before the run.
+
+### 13.14 Review round 2 fixes
+
+1. **Numeric colours refused.** `plan()` now refuses any colour that is not text matching the schema's pattern (`#rgb`, `#rrggbb` or a colour name), so the schema is the contract; the message names the scene and the field. A new test tries a numeric colour in each of the 7 colour fields (`layers[0].colour`, `skin_dark`, `granules.dark`, `granules.light`, `granules.disc`, `hints.colour`, `hints.emissive`) and checks that both the schema and `plan()` refuse it. The chameleon params still plan as before (the test checks this too). Output: `layer-stack` 16 of 16 (`kit/render/stage2-logs/groupE-fix2-test-layer-stack.txt`). A first run failed because an error message quoted the chameleon colour as an example; the example was changed to a neutral colour.
+2. **Test counts corrected.** The layer-stack file has 16 tests (`grep -c` and the run agree). The whole kit has 247 tests in 14 files: 186 without a browser and 61 with one. The README ("Run the tests") and section 13.7 now say so.
+3. **Section 13.8 completed.** It now lists the granule and swatch sphere segments, the outline colour, the .01 visibility thresholds, the label fill, the font and the corner radius, one line each with the reason.
+4. **Section 13 status.** The status line now says the section describes the state after review round 2, and that the skeptic loop is in progress.
+5. **61.1 wording.** Three places said group E would handle the `61.1` literal; they now say it stays for the final camera and lights pass (group E did not change it).
+
+**Out of scope (group-wide note, not changed here).** The other scene modules (`prop_bust`, `meter_gadget`, `interaction`, `character_stage`) also accept numeric colours through `parseColor`, although their schemas require text. This is to be aligned in a later pass, after review. No module other than `layer_stack` was changed in this round.
+
+Output of this round:
+- `layer-stack`: 16 pass, 0 fail (`groupE-fix2-test-layer-stack.txt`)
+- `storyboard`: 13 pass, 0 fail (`groupE-fix2-test-storyboard.txt`)
+- `timeline`: 14 pass, 0 fail (`groupE-fix2-test-timeline.txt`)
+- Regression at 5.6, 9.7, 15.2, 19.2: main 4 of 4 and tag-code 4 of 4, zero differing pixels (`groupE-fix2-regress-times.txt`). Free memory 4.09 GB before the run.
+
+### 13.15 Review round 4
+
+1. **Disc-grid centring added.** Section 13.8 now lists the `- 1` in the disc grid centring (`((ci % DISC_GRID) - 1) * DISC_SPACING` and the row term), with the reason: it centres the 3 by 3 grid on the layer, the same role as the hint grid centre.
+2. **Completeness claim reworded.** Section 13.8 now says exactly what it covers: every numeric literal in `build()` other than 0, 1 and 2 is listed; 0, 1 and 2 are not listed because they are used as indices, identities and halving (for example `[0]`, `1 - u` and `/ 2`), not as look values. The claim is checked two ways: a line-by-line audit of `build()` (every literal, with its line) and a whole-token search of section 13.8 for each literal. The token search finds every literal, but a short number such as 3 or 4 could match a different entry, so the line-by-line audit is the stronger check.
+3. **Re-audit.** The audit was run again on the current `layer_stack.js` (`build()` runs from its opening line to its return): the strict whole-token search of section 13.8 reported no literal other than 0, 1 and 2 without a match.
+
+Test, run in the foreground:
+- `node --test tests/storyboard.test.cjs`: ℹ tests 13, ℹ pass 13, ℹ fail 0 (log: `kit/render/stage2-logs/groupE-fix5-test-storyboard.txt`)

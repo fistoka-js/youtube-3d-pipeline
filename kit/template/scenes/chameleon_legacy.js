@@ -1,14 +1,15 @@
 // Scene: the chameleon video as it was before the stage 2 split (the five sets, the lights and the camera).
-// What remains here is the original chameleon page, after sets A and T (the antenna, props and icons) were moved into
-// scene modules that the storyboard drives. The rest (sets S, L and P, the lights, the camera and the wavelength track)
-// is still this file's own code: the wavelength track is defined here (WAVE_KEYS) and read through the tracks module,
+// What remains here is the original chameleon page, after sets A, S and T (the antenna, props, icons and skin slabs) were
+// moved into scene modules that the storyboard drives. The rest (sets L and P, the lights, the camera and the wavelength
+// track) is still this file's own code: the wavelength track is defined here (WAVE_KEYS) and read through the tracks module,
 // the wavelength colour comes from the colours module, and the renderer is made by engine/core.js.
 // Later groups turn each part into a scene module that the storyboard drives. Until then this file holds the values
 // of this one video (see kit/README.md, "Scene catalogue"). Stage 2, group A: the paint can, dye flask, X marks and atom
 // (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
 // glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C: the x and question icons of set A are now
 // scenes/interaction.js. Stage 2, group D: the chameleon on its branch (set A, its backdrop, leaves and finale) is now
-// scenes/character_stage.js, and the chameleon model is assets/chameleon.js. The set positions (OFF) come from the storyboard's "sets".
+// scenes/character_stage.js, and the chameleon model is assets/chameleon.js. Stage 2, group E: the skin slabs (set S)
+// are now scenes/layer_stack.js. The set positions (OFF) come from the storyboard's "sets".
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
@@ -28,19 +29,8 @@ scene.add(ambient, keyL, rimL);
 /* world offsets of the five "sets": the storyboard's "sets" (one copy, read here; the scenes name their set) */
 const OFF = env.sets;
 
-// Texture and sprite helpers (canvasTex, iconTex, makeSprite, setSprite): assets/sprites.js, shared with the prop module.
-const { canvasTex, iconTex, makeSprite, setSprite } = env.sprites;
-function makeLabel(text, w = 2.3) {
-  const tex = canvasTex(640, 110, (x, cw, ch) => {
-    x.fillStyle = 'rgba(8,10,14,.72)'; const r = 40;
-    x.beginPath(); x.moveTo(r, 4); x.arcTo(cw - 4, 4, cw - 4, ch - 4, r); x.arcTo(cw - 4, ch - 4, 4, ch - 4, r);
-    x.arcTo(4, ch - 4, 4, 4, r); x.arcTo(4, 4, cw - 4, 4, r); x.fill();
-    x.fillStyle = '#fff'; x.font = '800 50px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(text, cw / 2, ch / 2 + 3);
-  });
-  const m = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, opacity: 0 });
-  const s = new THREE.Sprite(m); s.scale.set(w, w * 110 / 640, 1); s.renderOrder = 21; s.visible = false; return s;
-}
+// Texture and sprite helpers (iconTex, makeSprite, setSprite): assets/sprites.js, shared with the prop module.
+const { iconTex, makeSprite, setSprite } = env.sprites;
 
 /* ---------- chameleon built from simple primitives ---------- */
 const sphG = new THREE.SphereGeometry(1, 28, 20);
@@ -67,67 +57,6 @@ const GREY = new THREE.Color(0x8c9298);
 
 /* ---------------- SET A (the chameleon on its branch, its backdrop and the finale) is scenes/character_stage.js ----------------
    Stage 2, group D. Its hero, backdrop, leaves and sparkles, and its timing, are built and drawn by that module. */
-
-/* ---------------- SET S : cross-section of the skin ---------------- */
-const gS = new THREE.Group(); gS.position.x = OFF.S; scene.add(gS);
-const slabGeo = new THREE.BoxGeometry(3.4, .46, 3.4), edgeGeo = new THREE.EdgesGeometry(slabGeo);
-const LAY = [
-  { y: 1.5, col: 0x57b85a, op: .3, name: 'EPIDERMIS', from: 1 },
-  { y: .85, col: 0xe0a030, op: .62, name: 'PIGMENT CELLS', from: -1 },
-  { y: .2, col: 0x3fb5d6, op: .55, name: 'NANOCRYSTAL LAYER', from: 1 },
-  { y: -.45, col: 0x3a2a22, op: 1, name: 'DARK PIGMENT', from: -1 }];
-LAY.forEach(L => {
-  L.mat = new THREE.MeshStandardMaterial({ color: L.col, transparent: L.op < 1, opacity: L.op, roughness: .4, depthWrite: L.op >= 1 });
-  L.mesh = new THREE.Mesh(slabGeo, L.mat); L.mesh.position.y = L.y; gS.add(L.mesh);
-  L.edge = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4 })); L.mesh.add(L.edge);
-  L.label = makeLabel(L.name, 1.35); L.label.position.set(0, L.y, 1.95); gS.add(L.label);
-});
-const granMats = [new THREE.MeshStandardMaterial({ color: 0x1c0f06, roughness: .5 }), new THREE.MeshStandardMaterial({ color: 0xf0cc40, roughness: .4 })];
-const discMat = new THREE.MeshStandardMaterial({ color: 0xb8741c, roughness: .6 });
-const gran = [];
-for (let ci = 0; ci < 9; ci++) {
-  const cx = ((ci % 3) - 1) * 1.05, cz = (Math.floor(ci / 3) - 1) * 1.05;
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.43, .43, .03, 28), discMat); disc.position.set(cx, .245, cz); LAY[1].mesh.add(disc);
-  for (let gi = 0; gi < 22; gi++) {
-    const seed = ci * 31 + gi, rr = hash(seed + .5);
-    const m = new THREE.Mesh(sphLo, granMats[hash(seed + 3) > .75 ? 1 : 0]); LAY[1].mesh.add(m);
-    gran.push({ m, ang: hash(seed) * 6.28, cr: .04 + .07 * rr, sr: .1 + .3 * Math.sqrt(rr), cx, cz, ph: hash(seed + 9) });
-  }
-}
-const crystalHints = [], hintMat = new THREE.MeshStandardMaterial({ color: 0x8be8ff, emissive: 0x2fd0ff, emissiveIntensity: .9, roughness: .2 });
-for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(.09, .09, .09), hintMat); m.position.set((i - 2.5) * .54, 0, (j - 2.5) * .54);
-  LAY[2].mesh.add(m); crystalHints.push(m);
-}
-const swatch = new THREE.Mesh(new THREE.SphereGeometry(.4, 28, 20), new THREE.MeshStandardMaterial({ color: 0x57b85a, roughness: .4 }));
-swatch.position.set(2.1, 2.9, 0); gS.add(swatch);
-const grnKeys = [[9.7, 0], [11.5, 0], [12.2, 1], [12.45, 1], [13.15, 0], [13.3, 0], [14.4, 1], [14.6, 1], [15.2, 0], [16, 0]];
-const lightSkin = new THREE.Color(0x8ee59a), darkSkin = new THREE.Color(0x174a24);
-function updS(t) {
-  const show = t > 5.6 && t < 19.2; gS.visible = show; if (!show) return;
-  gS.rotation.y = .3 * Math.sin(t * .35);
-  const g = kf(grnKeys, t);
-  LAY.forEach((L, i) => {
-    const u = seg(t, 7.3 + .5 * i, 8.2 + .5 * i);
-    L.mesh.visible = u > 0; L.mesh.position.x = (1 - u) * 7 * L.from;
-    L.mat.opacity = L.op * u; L.edge.material.opacity = .4 * u;
-    const lo = seg(t, 8.0 + .5 * i, 8.8 + .5 * i) * (1 - seg(t, 14.7, 15.2));
-    L.label.position.x = L.mesh.position.x; const lv = lo * (L.mat.opacity > .01 ? 1 : 0);
-    L.label.visible = lv > .01; L.label.material.opacity = lv;
-  });
-  tmpC.copy(lightSkin).lerp(darkSkin, g); LAY[0].mat.color.copy(tmpC); swatch.material.color.copy(tmpC);
-  const sw = seg(t, 12.8, 13.3) * (1 - seg(t, 15.4, 15.9)); swatch.visible = sw > .01; swatch.scale.setScalar(sw * (1 + .1 * Math.sin(t * 4)));
-  swatch.position.y = 2.9 + .06 * Math.sin(t * 2);
-  const hi = seg(t, 9.8, 10.2) * (1 - seg(t, 15.2, 15.6));
-  LAY[1].mat.emissive.setHex(0xe0a030).multiplyScalar(.28 * hi * (.7 + .3 * Math.sin(t * 5)));
-  for (const d of gran) {
-    const pop = seg(t, 10.1 + d.ph * .9, 10.6 + d.ph * .9), rad = lerp(d.cr, d.sr, g) + .012 * Math.sin(t * 3 + d.ph * 9);
-    d.m.visible = pop > 0; d.m.position.set(d.cx + Math.cos(d.ang) * rad, .27, d.cz + Math.sin(d.ang) * rad); d.m.scale.setScalar(.05 * pop);
-  }
-  crystalHints.forEach((m, i) => { const p = seg(t, 15.3 + i * .012, 16 + i * .012); m.visible = p > 0; m.scale.setScalar(p * (1 + .25 * Math.sin(t * 4 + i))); });
-  const irid = seg(t, 15.2, 15.8) * (1 - seg(t, 17, 17.8));
-  LAY[2].mat.emissive.setHex(0x3fb5d6).multiplyScalar(.3 * irid);
-}
 
 /* ---------------- SET L : nanocrystal lattice ---------------- */
 const gL = new THREE.Group(); gL.position.x = OFF.L; scene.add(gL);
@@ -358,12 +287,12 @@ function placeCamera(t) {
   cam.setViewOffset(W, H * 1.14, 0, H * .14, W, H);             // lifts the subject above the caption zone
 }
     // The per-frame part, in the order the page always used: camera, lights, then the sets that are still here.
-    // Set A, set T and the icons are drawn by their own scene modules after this, through the timeline.
+    // Sets A, S and T and the icons are drawn by their own scene modules after this, through the timeline.
     return {
       update(t) {
         placeCamera(t);
         applyLights(t, camT);
-        updS(t); updL(t); updP(t);
+        updL(t); updP(t);
       },
     };
   };
