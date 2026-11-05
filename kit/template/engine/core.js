@@ -67,7 +67,25 @@
     const sprites = K.assets.sprites(THREE);
     // The set positions (x in the world) come from the storyboard's "sets"; the legacy scene and the timeline both read them.
     const sets = D.sb.sets;
-    const set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets });
+    // The storyboard's number tracks (its "tracks" section) are defined before any scene is built, so a scene that reads one
+    // (meter_gadget, the physics colour) finds it whatever the order of the scenes. A bad section stops the page with a message.
+    try {
+      K.tracks.defineAll(D.sb.tracks, D.sb.words);
+    } catch (err) {
+      const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      showMsg('<b>Storyboard tracks are invalid.</b><br>' + reason);
+      throw err;
+    }
+    // The legacy scene checks at build time that the "wavelength" track exists (see chameleon_legacy.js); a missing track stops the page with a message.
+    let set;
+    try {
+      set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets });
+    } catch (err) {
+      const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      // Not always a data problem: any failure while the legacy scene is built is shown with its own message (for example the missing track).
+      showMsg('<b>The scene could not be built.</b><br>' + reason);
+      throw err;
+    }
     // A material a scene module shares with a later one (the antenna's metal, used by the prop lid). Filled in list order.
     const materials = {};
     // The storyboard's scene list (stage 2): each scene is built by its scene module and shown in its own time window.

@@ -1289,3 +1289,177 @@ Note on earlier regression runs: the full default, sweep and rebuilt-page runs i
 5. **Section 14.12.** The file list for `chameleon_legacy.js` is complete (see that section).
 
 Tests on the final code: `character-pair` 18 of 18 (`groupF-final-test-character-pair.txt`); `storyboard` 13 of 13 (`groupF-final-test-storyboard.txt`).
+
+## 15. Group G: wavelength track (moved into the storyboard)
+
+### 15.1 What moved (plain language)
+
+- **The chameleon's wavelength number is now in the storyboard.** It was the list `WAVE_KEYS` (18 keys) and its cosine tail in `scenes/chameleon_legacy.js`. It is now the storyboard's top-level `tracks` section, the track `"wavelength"` (`storyboards/chameleon/storyboard.json`).
+- **The engine builds the tracks from the storyboard.** `engine/core.js` calls `K.tracks.defineAll(D.sb.tracks, D.sb.words)` before the chameleon scene and before the timeline build the scenes. A bad section stops the page with a message that names the track.
+- **The template defines no chameleon track any more.** `WAVE_KEYS` and the `define` call are gone from `chameleon_legacy.js`. A test checks that no template file holds `WAVE_KEYS`, a `define('wavelength')`, or a key time (one allowed exception, section 15.6).
+- **Nothing else changed in set L.** `sWL(t)` still reads the track by name, and the same readers use it as before (15.7).
+
+### 15.2 Data shape (my decision; the handoff said `{name: [keys]}`)
+
+The handoff sketched `tracks: { name: [ {at, v, ease} ] }`. A list alone cannot hold the tail, so each track is an object:
+
+```
+"tracks": {
+  "wavelength": {
+    "keys": [ {"at": {"word": "but", "occ": 1, "edge": "start"}, "v": 0.1, "ease": "smooth"}, ... ],   (18 keys)
+    "tail": {"kind": "cos", "base": 0.5, "amp": 0.4, "rate": 1.4}
+  }
+}
+```
+
+- `keys`: at least one key. Each key is `at` (an anchor), `v` (a number) and `ease` (`smooth`, `linear` or `step`, default `smooth`). Unknown fields are refused.
+- `tail` (optional): `kind` must be `"cos"`; `base`, `amp`, `rate` are numbers; no other fields. The tail was JavaScript only before; the tracks module already took it as data, so the only change is that the storyboard and the checks now accept it.
+- `tracks` left out = no tracks.
+- Schema: `kit/schema/storyboard-tracks.schema.json`, the same object as `T.schema` in `engine/tracks.js` (a test checks they match). The schema-check helper gained `additionalProperties` as a schema (a small change in `tests/schema-check.cjs`).
+
+### 15.3 Anchor counts, eases, and how the anchors were chosen
+
+- **Word anchors: 18 of 18. Plain `{time}` anchors: 0 of 18.**
+- **Eases: 18 `smooth`, 0 `linear`, 0 `step`.** The HEAD list had no ease (the default), and the storyboard writes `"ease": "smooth"` on every key so it is visible.
+- **Rule used (generator script, kept in the scratchpad, not in the project):** for each HEAD key time, find the caption-word edge (any word's start or end) nearest to it; ties go to the earlier time; if that edge is within 0.3 s it becomes a word anchor `{word, occ, edge, offset}` with `offset = time - edge` (omitted when 0). The anchor is then resolved with the page's own resolver, and the result must be `Object.is` the HEAD time, or the generator stops.
+- **Gaps:** from 0 s (keys 15.36 s and 34.84 s, which sit exactly on a word edge) to 0.08 s (key 40.4 s, `antenna` end). Exact doubles are kept because the offsets are the exact differences, and the resolver adds them back to the same word time.
+- **The switch points:** 38.405 s is `red.` end + 0.005 s (value 1.0). 42.505 s is `color.` (occurrence 2) end - 0.035 s (value 0.9, the last key). Both resolve exactly to the HEAD times and values (tested).
+- **Caption words:** all 165 caption words are single-token (no spaces, no dash-only words), so no anchor needed a phrase.
+
+### 15.4 The wavelength track's readers (checked one by one)
+
+| Reader | How it reads the track | Change |
+|---|---|---|
+| `sWL(t)` in `chameleon_legacy.js` | `KIT.tracks.value('wavelength', t)` | none (the definition moved; the reader did not) |
+| `updL` (set L lattice) | `sp = lerp(.52, 1.18, s)` for the cube spacing, and the cube, link and glow colours through `wlColor(s)` | none |
+| light rays (the photons in `updL`) | `lam = lerp(.3, .95, s)` for the outgoing photon wavelength | none |
+| `applyLights` (physics tint 15.2 s to 45.5 s) | `wlColor(sWL(t), tmpC)` | none |
+| `meter_gadget` (antenna) | `tracks.value(P.track, t)`, with `P.track = "wavelength"`; the scene refuses the build if no track has that name | none (the track is defined before the timeline builds it) |
+| `character_pair`, `layer_stack` | their own tracks, compiled from their own params | none |
+
+**Missing track (review round 1).** If the storyboard has no `wavelength` track, the page stops with a message box before the first frame. The legacy scene checks at build time (`KIT.tracks.has("wavelength")`, first line of the build function) and throws "no number track named "wavelength" is defined"; `core.js` shows that message in the box under the heading "The scene could not be built." Nothing changes for the chameleon storyboard, which has the track. Tested: the legacy check in a sandbox (node only, `wavelength-track.test.cjs`), and `core.js` calls the build inside the try block (source check). The message box itself was not seen in a browser.
+
+### 15.5 Data-shape and creation-order notes
+
+1. **Definition before build.** `defineAll` runs in `core.js` after the renderer, scene and camera are made, and before `K.scenes.chameleon(...)` and `K.timeline.build(...)`. A test checks the order in the source text.
+2. **Object creation order is unchanged.** Defining a track creates no objects. The legacy scene still builds in the same order, and the scene modules are built by the timeline as before.
+3. **Order irrelevant to consumers.** Any scene that reads `"wavelength"` only reads it in `update` (or in `build` through `has()`), and the track exists before either runs.
+4. **Registry.** The tracks registry now has no prototype (`Object.create(null)`), so a track named `__proto__` cannot clash with the object's prototype.
+
+### 15.6 What I did not move, and why
+
+- **The set L photon windows still hold the number 34.84.** `updL` has five lines (`winEnv(t, 34.84, 38.4, ...)` and `seg(t, 34.84, 35.29)`, plus the comment) that start the photons at the "Bigger gaps" word. That is light-beam timing that happens to equal a key time, not a copy of the track's key. Set L is the next group, so these stay in `chameleon_legacy.js`. The test `wavelength-track.test.cjs` allows exactly these five lines and nothing else.
+- **The literal `61.1`** (`core.js` clamp and the camera) is unchanged, as in groups D to F.
+
+### 15.7 Tests
+
+**The bit-for-bit test:** `tests/wavelength-track.test.cjs` (new, 11 tests after review round 2, 15.13). It holds a copy of the HEAD `WAVE_KEYS` and tail (commit `eeb4183`; the copy was checked against the committed text, ignoring whitespace: equal). It compiles that copy with the same tracks module, builds the storyboard track through `plan` and `defineAll` (as `core.js` does), and compares every sample with `Object.is`:
+- 2,001 evenly spaced times in [0, 61.03] (step 0.030515), plus at each of the 18 key times the values -1e-9, +1e-9, -0.001 and +0.001 (5 per key x 18 keys = 90 times: the key time itself plus its four offsets), plus 10 points from 42.5 s to 61.03 s (the first, 42.5 s, is just before the last key; the rest are after it). Total: 2,101 times in the list (2,099 distinct; the test asserts more than 2,000).
+- The storyboard key times and values are `Object.is` the HEAD times and values, and every key uses the `smooth` ease.
+
+**Other tests (in `tests/tracks.test.cjs`, now 27):** `plan()` and `defineAll()` errors name the track and the key (unknown ease, keys out of order, missing `v` or `at`, an anchor that does not resolve, a bad tail, an unknown track field, an empty name); `defineAll` is all-or-nothing; the schema file equals the module schema; the chameleon section passes both the schema and `plan()`; **schema against validation:** 26 broken sections, `plan()` refuses every one, and the schema refuses 22 of them (the other 4 are the ones a schema cannot express: keys out of order, a word not in the captions, a word with no letters, an empty track name); `tools/storyboard.cjs` refuses a bad section with the same message.
+
+**Bug the tests found and I fixed:** a tail with an extra field (for example `"phase": 1`) was accepted by `plan()` but refused by the schema. `compile` now refuses any tail field other than `kind`, `base`, `amp` and `rate`. A second test-only mistake (an anchored regex that did not match Node's `Error: ...` text) was corrected in the test.
+
+### 15.8 Test results (each file run on its own)
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `kit/render/stage2-logs/groupG-test-anchors.txt` |
+| tracks | 27 | 27 | 0 | `groupG-test-tracks.txt` |
+| wavelength-track (new; 10 after review round 1, see 15.12) | 10 | 10 | 0 | `groupG-fix1-test-wavelength-track.txt` (first run, 7 tests: `groupG-test-wavelength-track.txt`) |
+| colors | 31 | 31 | 0 | `groupG-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file) | 13 | 13 | 0 | `groupG-test-storyboard.txt` |
+| build | 20 | 20 | 0 | `groupG-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupG-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupG-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupG-test-render.txt` |
+| prop-bust | 16 | 16 | 0 | `groupG-test-prop-bust.txt` |
+| timeline | 14 | 14 | 0 | `groupG-test-timeline.txt` |
+| meter-gadget | 15 | 15 | 0 | `groupG-test-meter-gadget.txt` |
+| interaction | 15 | 15 | 0 | `groupG-test-interaction.txt` |
+| character-stage | 17 | 17 | 0 | `groupG-test-character-stage.txt` |
+| layer-stack | 16 | 16 | 0 | `groupG-test-layer-stack.txt` |
+| character-pair | 18 | 18 | 0 | `groupG-test-character-pair.txt` |
+
+Total: **287 tests in 16 files** (226 without a browser, 61 with one), after review round 2 (section 15.13; round 1 was 286). `package.json` lists `tests/wavelength-track.test.cjs`.
+
+### 15.9 Regression (strict: zero differing pixels, tolerance 0)
+
+Command: `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json` (default), and with `--times` for the sweep. Both runs (main, tag-code) each time. Free memory was checked by PowerShell before every browser job: 2.81 GB (build test), 2.65 (chapter-tags), 2.75 (regress test), 2.86 (render test), 2.85 (default regress), 2.85 (sweep part 1), 2.83 (part 2), 2.90 (part 3) and 2.89 GB (built page). All were above the 2 GB stop line. No process was killed.
+
+| Check | Frames | Result | Log |
+|---|---|---|---|
+| (1) Default timestamps, main run | 22 | **PASS 22 of 22** | `kit/render/stage2-logs/groupG-regress-default.txt` |
+| (1) Default timestamps, tag-code run | 73 | **PASS 73 of 73** | (same log) |
+| (2a) Sweep part 1: 0 to 24 s every 0.5 s, plus 0.01 s either side of the key times 15.36 to 24 s | 53 per run | **PASS** (main 53 of 53, tag-code 53 of 53) | `groupG-regress-sweep-part1.txt` |
+| (2b) Sweep part 2: 24.5 to 39.42 s | 53 per run | **PASS** (53 of 53 both) | `groupG-regress-sweep-part2.txt` |
+| (2c) Sweep part 3: 39.44 to 61 s | 53 per run | **PASS** (53 of 53 both) | `groupG-regress-sweep-part3.txt` |
+| (3) Rebuilt page `kit/build/chameleon.html` (build log), main run, default timestamps | 22 | **PASS 22 of 22** | `groupG-regress-built-main.txt` (build: `groupG-build.txt`) |
+
+The sweep is 159 timestamps: the 123 values 0, 0.5, ..., 61 plus 36 values (0.01 s before and after each of the 18 key times), split into three runs. Each run's own report is in `kit/render/stage2-logs/groupG-sweep-p{1,2,3}-out/`.
+
+No frame differed in any run, so no allowed exception was used and no fix was needed.
+
+### 15.10 Files changed in this group
+
+Modified: `kit/storyboards/chameleon/storyboard.json` (new top-level `tracks`), `kit/template/engine/tracks.js` (`plan`, `defineAll`, `schema`, tail fields, clearer messages, no prototype registry), `kit/template/engine/core.js` (`defineAll` before the scenes), `kit/template/scenes/chameleon_legacy.js` (`WAVE_KEYS` and its define removed; header sentence and comments), `kit/tools/storyboard.cjs` (checks `tracks` with `plan`), `kit/tests/tracks.test.cjs` (storyboard source instead of the legacy file; new checks), `kit/tests/schema-check.cjs` (`additionalProperties` as a schema), `kit/package.json` (test list), `kit/README.md`, `kit/reports/stage2-report.md` (this section).
+
+New: `kit/schema/storyboard-tracks.schema.json`, `kit/tests/wavelength-track.test.cjs`.
+
+`kit/build/chameleon.html` was rebuilt (ignored by git). Nothing committed, nothing pushed.
+
+### 15.11 Not checked, or unsure
+
+- **The data shape** is my decision (15.2), not the handoff's exact shape. Jacob should confirm it.
+- **The full 1080 by 1920 render** through `tools/render.cjs` was not run (the brief asked for the regression).
+- **`npm test` was not run as one command.** Each file was run on its own, as the brief asked, so the 287 total (226 without a browser, 61 with one) is the sum of the per-file counts.
+- **The 34.84 photon literals** (15.6) stay in set L's code until the next group.
+- **The skeptic review loop** was not run here (the main conversation runs it).
+- **Named-shot and other stage 2 items** are outside this group.
+
+### 15.12 Review round 1 fixes (the coordinator's list, fixed in full)
+
+1. **Test hole for copies of key values (fixed).** The template-copy test skipped the value 34.84 in every file, so a copy anywhere else would pass. The scan is now one helper (`copyViolations`) over every template file. The only exemption is the five set L photon lines in `chameleon_legacy.js`; every other line that holds a key value is a violation, in any file. The test checks the real template (no violations, exactly five exempt lines, 34.84 in one file only). A second test plants a copy of each of the 18 key values in another file, plus a non-photon 34.84 in the legacy file, a photon-looking 34.84 in another file, `WAVE_KEYS`, and a `define('wavelength')`; each planted copy is caught, and the photon line in the legacy file is allowed. Paths are compared with forward slashes on every system (the first version used Windows separators in one place and failed the planted test, which is how the check was verified).
+2. **Missing track gave a silent per-frame failure (fixed).** The legacy scene now checks at build time that `wavelength` exists (first line of its build function) and throws a named error (`no number track named "wavelength" is defined`, with the storyboard hint). `core.js` builds the legacy scene inside a try that shows a message box under the heading "The scene could not be built." with the original message (review round 2 changed the heading from "Scene data is invalid.", which was wrong for a non-data failure). For the chameleon storyboard nothing changes: the check passes before any object is made. Tests: "the legacy scene refuses to build without a wavelength track..." (runs the legacy file in a sandbox with a stub tracks module, node only) and "core.js builds the legacy scene inside a try..." (source check). The message box itself was not seen in a browser; that path is stated as unchecked in the test note and in README "Number tracks".
+3. **README storyboard table row (fixed).** The row for `storyboards/chameleon/storyboard.json` now names the `tracks` section (one track, `wavelength`, 18 word-anchored `smooth` keys and a cosine tail).
+4. **Arithmetic in 15.7 (fixed).** "90 times" is now stated as 5 per key x 18 keys: the key time itself plus its four offsets (-1e-9, +1e-9, -0.001, +0.001).
+
+Test results after review round 1 (each file on its own; logs in `kit/render/stage2-logs/`):
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| wavelength-track | 10 | 10 | 0 | `groupG-fix1-test-wavelength-track.txt` |
+| tracks | 27 | 27 | 0 | `groupG-fix1-test-tracks.txt` |
+| storyboard (caption-text rule included) | 13 | 13 | 0 | `groupG-fix1-test-storyboard.txt` |
+| timeline | 14 | 14 | 0 | `groupG-fix1-test-timeline.txt` |
+| meter-gadget | 15 | 15 | 0 | `groupG-fix1-test-meter-gadget.txt` |
+
+Regression after review round 1 (free memory before the browser jobs: 3.55 GB and 3.52 GB, both above 2 GB; zero differing pixels, tolerance 0):
+- `--times 15.2,34.84,38.405,42.505,47`, both runs: main 5 of 5, tag-code 5 of 5. Log: `groupG-fix1-regress-times.txt`.
+- The single-file page was rebuilt (`groupG-fix1-build.txt`), since `core.js` changed; its main run on default timestamps: 22 of 22. Log: `groupG-fix1-regress-built-main.txt`.
+
+Totals after this round: three tests were added (the planted-copy test and the two legacy checks), so 286 tests in 16 files (225 without a browser, 61 with one). The README and this report now say so.
+
+### 15.13 Review round 2 fixes (the coordinator's list, fixed in full)
+
+1. **Wrong total in 15.11 (fixed).** The third bullet said the total was 283; it now says 287 (226 without a browser, 61 with one). The README and this report were grepped for 283: no other mention is left. The round-1 section (15.12) keeps its historical total of 286, marked as round 1.
+2. **Escaping in the copy-scan pattern (fixed).** `keyPattern` wrote `replace('.', '\.')`, which in JavaScript is just `.`, so the key's dot was not escaped and matched any character (for example `15x36`). It now uses `replace(/\./g, '\\.')`. A new test, "the key pattern matches the literal number only", checks that `15.36` does not match `15x36` or `115.36`, and that `38.405` does not match `38.4051`. The planted-copy and real-template tests still pass.
+3. **Wording of the tail points in 15.7 (fixed).** The list is 42.5, 42.506, 42.6, 44.25, 47.1, 50, 55.5, 58.75, 60.9, 61.03. The report now says "10 points from 42.5 s to 61.03 s (the first, 42.5 s, is just before the last key; the rest are after it)".
+4. **Infinity shown as null (fixed).** `compile` used `JSON.stringify(k.v)`, which turns Infinity and NaN into `null`. It now uses `String(k.v)`. Tests in `tests/tracks.test.cjs` (bad-key table) check "you gave NaN", "you gave Infinity" and "you gave -Infinity".
+5. **The legacy build error said "Scene data is invalid" (fixed).** The catch around the legacy scene build in `engine/core.js` now shows "The scene could not be built." followed by the original message. The missing-track text is unchanged and is still rethrown. The timeline's catch keeps its heading "Scene data is invalid.", since that one checks data. Test: the source check in `wavelength-track.test.cjs` now looks for the new heading and the original message, rethrows, and confirms the legacy catch no longer uses the data heading. README "Number tracks" and report 15.12 and 15.5 say the same.
+6. **README description of chameleon_legacy.js (fixed).** The row now reads "set L, the stars, the lights and the camera", matching the file header and the row at line 28.
+
+Test output after round 2 (one file at a time; logs in `kit/render/stage2-logs/`):
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| wavelength-track (11, up from 10 with the key-pattern test) | 11 | 11 | 0 | `groupG-fix2-test-wavelength-track.txt` |
+| tracks | 27 | 27 | 0 | `groupG-fix2-test-tracks.txt` |
+| storyboard (caption-text rule included) | 13 | 13 | 0 | `groupG-fix2-test-storyboard.txt` |
+
+Totals after round 2: 287 tests in 16 files (226 without a browser, 61 with one).
+
+Build and regression after round 2 (free memory before the browser jobs: 4.56 GB and 4.67 GB, both above 2 GB; tolerance 0; zero differing pixels):
+- `kit/build/chameleon.html` rebuilt (`groupG-fix2-build.txt`). Its main run on `--times 12,38.5,60.9`: 3 of 3 pass. Log: `groupG-fix2-regress-built-times.txt`.
+- `tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --times 0.1,15.2,34.84,38.405,42.505,60.9`, both runs: main 6 of 6, tag-code 6 of 6. Log: `groupG-fix2-regress-times.txt`.

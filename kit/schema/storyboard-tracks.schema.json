@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Storyboard number tracks",
+  "description": "The storyboard's top-level \"tracks\" section: each field is a track name, and its value holds the keys and an optional tail.",
+  "type": "object",
+  "additionalProperties": {
+    "$ref": "#/$defs/track"
+  },
+  "$defs": {
+    "track": {
+      "type": "object",
+      "required": [
+        "keys"
+      ],
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/tail"
+        }
+      },
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "at",
+        "v"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/anchor"
+        },
+        "v": {
+          "type": "number"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "linear",
+            "step"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "anchor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/wordAnchor"
+        },
+        {
+          "$ref": "#/$defs/timeAnchor"
+        }
+      ]
+    },
+    "wordAnchor": {
+      "type": "object",
+      "required": [
+        "word"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occ": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeAnchor": {
+      "type": "object",
+      "required": [
+        "time"
+      ],
+      "properties": {
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tail": {
+      "type": "object",
+      "required": [
+        "kind",
+        "base",
+        "amp",
+        "rate"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "cos"
+          ]
+        },
+        "base": {
+          "type": "number"
+        },
+        "amp": {
+          "type": "number"
+        },
+        "rate": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

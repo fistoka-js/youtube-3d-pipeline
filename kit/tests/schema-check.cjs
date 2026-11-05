@@ -1,6 +1,6 @@
 // A small JSON Schema checker for the keywords the scene schema files use: $ref (to #/$defs/...), type (object, array, number,
-// integer, string, boolean), required, properties, additionalProperties (false), items, minItems, maxItems, minimum, maximum, minLength,
-// pattern, enum, oneOf. Returns a list of problems (empty = the value passes). No schema package is installed in the kit,
+// integer, string, boolean), required, properties, additionalProperties (false, or a schema for every other field), items,
+// minItems, maxItems, minimum, maximum, minLength, pattern, enum, oneOf. Returns a list of problems (empty = the value passes). No schema package is installed in the kit,
 // so this covers exactly the keywords the kit's schema files use. A helper file, not a test file.
 'use strict';
 
@@ -22,6 +22,9 @@ function check(schema, value, where = '$', root = schema) {
     for (const k of Object.keys(value)) {
       if (schema.properties && k in schema.properties) out.push(...check(schema.properties[k], value[k], `${where}.${k}`, root));
       else if (schema.additionalProperties === false) out.push(`${where}: unknown field "${k}"`);
+      else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+        out.push(...check(schema.additionalProperties, value[k], `${where}.${k}`, root));
+      }
     }
     return out;
   }

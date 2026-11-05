@@ -8,7 +8,7 @@ pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks
 the antenna, colour strip, broadcast rings and glowing tip) and group C (the `interaction` scene: the red X and the yellow
 question icon of set A), group D (the `character_stage` scene: the chameleon on its branch, its backdrop, its leaves and
 the finale) and group E (the `layer_stack` scene: the skin slabs of set S) and group F (the `character_pair` scene: the two chameleons of set P) are built and driven by the storyboard's `scenes` list. The set
-positions now come from the storyboard's `sets`. The rest of the chameleon scene (set L, the lights, the camera and the stars) is still in the legacy scene file (see
+positions now come from the storyboard's `sets`. Stage 2, group G: the chameleon's wavelength number track is now the storyboard's `tracks` section (no longer in the legacy scene file; see "Number tracks"). The rest of the chameleon scene (set L, the lights, the camera and the stars) is still in the legacy scene file (see
 "Scene catalogue" and `reports/stage2-report.md`).
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
 (no internet needed), and the regression check finds no
@@ -25,7 +25,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 |---|---|
 | `template/index.html` | The page's shell: markup, styles, and the list of script files in the order they load. |
 | `template/engine/` | The engine: plain scripts for the data check, maths, word anchors, number tracks, colours, captions, chapter tags and the core (start-up, frame drawing, audio clock, play controls). See "How the page is put together". |
-| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (set L, lights and camera; sets A, P, S and T and the icons are now scene modules), copied from the stage 1 page. Later groups turn each part into scene modules. |
+| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (set L, the stars, lights and camera; sets A, P, S and T and the icons are now scene modules, and the wavelength track is the storyboard's `tracks` section), copied from the stage 1 page. Later groups move the rest into scene modules, one at a time. |
 | `template/scenes/prop_bust.js` | The scene type `prop_bust` (paint can, dye flask, X marks, atom). A scene module: it registers itself, and the storyboard's `scenes` list drives it. See "Scene catalogue". |
 | `template/scenes/meter_gadget.js` | The scene type `meter_gadget` (the antenna, colour strip, broadcast rings and glowing tip). Stage 2, group B. A scene module, like `prop_bust.js`. |
 | `template/scenes/interaction.js` | The scene type `interaction` (the red X and the yellow question icon of set A: pop-in, fades, bob and pulse). Stage 2, group C. A scene module, like `prop_bust.js`. |
@@ -41,7 +41,8 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `schema/scenes/character_stage.schema.json` | JSON Schema of the `character_stage` params (the same object as in `character_stage.js`; a test checks they match). |
 | `schema/scenes/layer_stack.schema.json` | JSON Schema of the `layer_stack` params (the same object as in `layer_stack.js`; a test checks they match). |
 | `schema/scenes/character_pair.schema.json` | JSON Schema of the `character_pair` params (the same object as in `character_pair.js`; a test checks they match). |
-| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), and the `scenes` list (a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
+| `schema/storyboard-tracks.schema.json` | JSON Schema of the storyboard's `tracks` section (the same object as `schema` in `engine/tracks.js`; a test checks they match). See "Number tracks". |
+| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), the `tracks` section (one number track, `wavelength`: 18 word-anchored keys, all `smooth`, and a cosine tail after the last key; see "Number tracks"), and the `scenes` list (a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
 | `vendor/THREE-LICENSE.txt` | The three.js license (MIT), copied from the same release. |
@@ -50,7 +51,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
-| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
+| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser (`tracks.test.cjs` also checks the storyboard `tracks` section against its schema); `wavelength-track.test.cjs` compares the chameleon's storyboard track with the old list, bit for bit; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
 | `package.json`, `package-lock.json` | The Node packages the tools need and the npm scripts (`test`, `render`, `build`, `regress`). Installed by `npm install`. |
 | `handoffs/` | The stage instructions (overview and stages 1 to 5). |
 | `reports/` | Stage reports. `reports/stage1-report.md` is the stage 1 report. |
@@ -320,11 +321,11 @@ last camera key, and the camera offset). They are not the duration, so this rule
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 265 tests in fifteen files: `tests/anchors.test.cjs` (33),
-`tests/tracks.test.cjs` (16), `tests/colors.test.cjs` (31), `tests/timeline.test.cjs` (14), `tests/prop-bust.test.cjs` (16),
+From the `kit` folder, run `npm test`. There are 287 tests in sixteen files: `tests/anchors.test.cjs` (33),
+`tests/tracks.test.cjs` (27), `tests/wavelength-track.test.cjs` (11), `tests/colors.test.cjs` (31), `tests/timeline.test.cjs` (14), `tests/prop-bust.test.cjs` (16),
 `tests/meter-gadget.test.cjs` (15), `tests/interaction.test.cjs` (15), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
-`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (13), `tests/character-stage.test.cjs` (17), `tests/layer-stack.test.cjs` (16) and `tests/character-pair.test.cjs` (18). That is 204 tests without a
-browser (anchors, tracks, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard) and 61 with one (build,
+`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (13), `tests/character-stage.test.cjs` (17), `tests/layer-stack.test.cjs` (16) and `tests/character-pair.test.cjs` (18). That is 226 tests without a
+browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard) and 61 with one (build,
 chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
@@ -382,7 +383,7 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `engine/data.js` | Reads the storyboard (`window.STORYBOARD`), checks the fields the page needs, and shows the error box if one is wrong. |
 | `engine/math.js` | `clamp`, `sstep`, `lerp`, `seg`, `lin`, `kf` (eased keyframes), `hash`. Moved unchanged. `popE` (the pop-in curve) was added in group A, moved from the chameleon scene. |
 | `engine/anchors.js` | Word anchors: turns an anchor into a time in seconds (see "Word anchors"). |
-| `engine/tracks.js` | Named number tracks: keys, easing, holds, a step mode, and `value(name, t)` (see "Number tracks"). |
+| `engine/tracks.js` | Named number tracks: keys, easing, holds, a step mode, the cosine tail, `value(name, t)`, and the storyboard `tracks` section (`plan`, `defineAll`, the schema) (see "Number tracks"). |
 | `engine/colors.js` | The wavelength colour rule (`wlHue`, `wlColor`), reading colours written as text, numbers or common colour names (`parseColor`), the name table (`NAMED`), and palettes (`makePalette`, `buildPalettes`). |
 | `engine/captions.js` | Groups the words into caption lines and highlights the spoken word. Moved unchanged. |
 | `engine/chapters.js` | The chapter tag line. It shows only when `chapter_tags` is true. Moved unchanged. |
@@ -396,10 +397,11 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `scenes/character_stage.js` | The `character_stage` scene module (stage 2, group D): the chameleon on its branch (set A), its backdrop, leaves and finale. |
 | `scenes/layer_stack.js` | The `layer_stack` scene module (stage 2, group E): the skin slabs of set S, their labels, granules, swatch and glows. |
 | `scenes/character_pair.js` | The `character_pair` scene module (stage 2, group F): the two chameleons of set P, their skin colours, the hearts, bolts, sun and grey pictures. |
-| `scenes/chameleon_legacy.js` | The chameleon video's scene code (set L, the lights and the camera), as it was in stage 1, minus the `character_stage`, `prop_bust`, `meter_gadget`, `interaction`, `layer_stack` and `character_pair` parts (set A is `character_stage`, set S is `layer_stack`, set P is `character_pair`). |
+| `scenes/chameleon_legacy.js` | The chameleon video's scene code (set L, the stars, the lights and the camera), as it was in stage 1, minus the `character_stage`, `prop_bust`, `meter_gadget`, `interaction`, `layer_stack` and `character_pair` parts (set A is `character_stage`, set S is `layer_stack`, set P is `character_pair`). |
 
-The last script tag runs `KIT.core.boot()`. Start-up order is the same as before the split: data check, then three.js, then
-renderer, scene and camera, then the captions and tags, then the first frame.
+The last script tag runs `KIT.core.boot()`. Start-up order: data check, then three.js, then renderer, scene and camera, then
+the storyboard's number tracks (group G: `KIT.tracks.defineAll`, before any scene is built), then the scenes (the legacy scene,
+then the timeline's scene list), then the captions and tags, then the first frame.
 
 **Why plain scripts.** Chrome does not import an ES module (a file with `import` and `export`) that is opened from disk: the
 browser blocks it under `file://` (tested in stage 1). Plain scripts do load from disk, and the renderer and the regression
@@ -502,14 +504,42 @@ A track is a named list of keys. `value(name, t)` gives the number at time `t` (
   - `"step"`: holds the previous value, then jumps at this key's time. This is the step mode.
 - Before the first key the value is held at the first key's value. After the last key it is held at the last value, unless the
   track has a tail.
-- **Tail** (JavaScript only, for now): `{"kind": "cos", "base": b, "amp": a, "rate": r}` makes the value after the last key
-  `b + a * cos((t - last key time) * r)`. The chameleon's wavelength track uses it after 42.505 s. The storyboard does not
-  have this field yet. It can be added when a scene that needs it is converted (group C or later).
-- Keys must go strictly forward in time. A repeated time, a bad ease name, or a bad number throws an error with the track
-  name and the key number.
-- The chameleon's wavelength track is one list (`WAVE_KEYS` in `scenes/chameleon_legacy.js`). It was two lists before, joined
-  at 38.405 s (both 1.0 there), and the tests show the joined list gives the same numbers as the old two-list function at
-  every checked time, including both switch points.
+- **Tail** (optional): `{"kind": "cos", "base": b, "amp": a, "rate": r}` makes the value after the last key
+  `b + a * cos((t - last key time) * r)`. Only `kind`, `base`, `amp` and `rate` are allowed; `kind` must be `"cos"`. The
+  chameleon's wavelength track uses it after its last key (42.505 s).
+- Keys must go strictly forward in time. A repeated time, a bad ease name, a missing `v` or `at`, or a bad number throws an
+  error that names the track and the key number, for example `tracks.wavelength, key 3: "v" is missing (a key needs "at" and "v")`.
+
+### The storyboard's `tracks` section (group G)
+
+The storyboard has an optional top-level `tracks` section. Each field is a track name, and its value is an object with
+`keys` (the list above, at least one key) and an optional `tail`:
+
+```
+"tracks": {
+  "wavelength": {
+    "keys": [ {"at": {"word": "but", "occ": 1, "edge": "start"}, "v": 0.1, "ease": "smooth"}, ... ],
+    "tail": {"kind": "cos", "base": 0.5, "amp": 0.4, "rate": 1.4}
+  }
+}
+```
+
+- Left out = no tracks. Each track is defined by the engine (`K.tracks.defineAll`, in `engine/core.js`) **before any scene is
+  built**, so a scene that reads a track (for example `meter_gadget`, which names `"wavelength"`) finds it whatever the order
+  of the scenes. A scene that names a track that is not defined stops with a message that names it.
+- A name can be defined once per page. The engine checks the whole section first; if one track is wrong, none is defined.
+- If the storyboard has no `wavelength` track, the page stops with a message box (under the heading "The scene could not be built.") before the first frame: the legacy scene checks at build time (`chameleon_legacy.js`, named error "no number track named "wavelength" is defined"), and `meter_gadget` checks its own track name. Both are tested in `tests/wavelength-track.test.cjs` (the legacy check in a sandbox; the message box itself is a browser behaviour, checked by reading `engine/core.js`).
+- The checks are `plan(section, words)` in `engine/tracks.js`, the same code the page runs, and `tools/storyboard.cjs` runs it
+  too, so `kit/tools/render.cjs` and the regression tools refuse a bad section with the same message.
+- The JSON Schema is `schema/storyboard-tracks.schema.json` (the same object as `T.schema` in `engine/tracks.js`; a test
+  checks they match). Validation is at least as strict as the schema: every section the schema refuses is refused by `plan()`
+  too (a test checks this with a list of broken sections). `plan()` also refuses what a schema cannot say: keys out of time
+  order, a word that is not in the caption words, and a word with no letters or digits.
+
+The chameleon storyboard's `wavelength` track has 18 keys, all word anchors (none is a plain `{"time": ...}`), and all use
+the `smooth` ease. The old list (`WAVE_KEYS` in `scenes/chameleon_legacy.js`) is gone from the template: the template defines
+no chameleon track. A test (`tests/wavelength-track.test.cjs`) compares the storyboard track with a copy of the old list,
+through the same module, at more than 2,000 times, with `Object.is`.
 
 The chameleon's number lists are all tracks now. `kf()` in `engine/math.js` is no longer used by any scene; the tracks module uses the same curve (`"smooth"`).
 `s1Keys` and `s2Keys` (set P) are gone: group F moved them to the storyboard as `scenes[5].params.first.skin.keys` and
@@ -668,7 +698,7 @@ window and set are on the scene itself (`window`, `set`):
 
 | Param | Meaning |
 |---|---|
-| `track` | the name of a number track that drives the gadget (text). The chameleon uses `"wavelength"`, the track the legacy scene defines. The scene refuses a name that is not defined when it is built. |
+| `track` | the name of a number track that drives the gadget (text). The chameleon uses `"wavelength"`, the track in the storyboard's `tracks` section (group G). The scene refuses a name that is not defined when it is built. |
 | `rings` | how many broadcast rings travel up the antenna (a whole number, 1 to 12). The chameleon uses 7. |
 | `radio` | the colour of the radio box (hex such as `"#20242c"`, or a colour name). |
 | `rings_in` | window `{from, to}`: the rings fade in (their opacity rises from 0 to full). |
@@ -743,7 +773,7 @@ anchor's offset is the time minus the word's time, chosen so the resolved time i
 made with the same resolver the page uses). Otherwise the time is `{"time": ...}`.
 
 Stage 2 turns the chameleon scene code (`template/scenes/chameleon_legacy.js`) into scene types one group at a time
-(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`), group B (`meter_gadget`), group C (`interaction`), group D (`character_stage`), group E (`layer_stack`) and group F (`character_pair`) are done.
+(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`), group B (`meter_gadget`), group C (`interaction`), group D (`character_stage`), group E (`layer_stack`) and group F (`character_pair`) are done. Group G (the wavelength track moved into the storyboard's `tracks` section) is done too.
 
 ## How three.js gets into the page
 
@@ -775,4 +805,5 @@ The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load
 | `chapters` | page: chapter tag text and when it shows. Regression: the tag probe times (tag-code run). |
 | `chapters[].anchor_hint` | a note for stage 2 (not used by the page or the tools) |
 | `sets` | page: the five set positions (x in the world), read by the legacy scene (the camera keys and the stars) and by `engine/timeline.js` (a scene's `set` name sets its position). Checker: all five must be numbers. |
+| `tracks` | page: the named number tracks (see "Number tracks"). Defined by `engine/core.js` before any scene is built. Left out = none. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
 | `scenes` | page: the scene list (see "Scene catalogue"). Each entry's `type`, `window` and `set` are read by `engine/timeline.js`; each scene's `params` by its module. Checker: the shape of each entry, and `set` must be one of the five set names. |

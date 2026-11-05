@@ -4,6 +4,8 @@
 
 const fs = require('fs');
 const path = require('path');
+// The same track check the page runs (engine/tracks.js plan), so a bad "tracks" section fails here too.
+const tracks = require('../template/engine/tracks.js');
 
 const SCHEMA_VERSION = 1;
 
@@ -116,6 +118,17 @@ function validateStoryboard(sb) {
         }
       });
     }
+  }
+  // Optional "tracks" section (group G): the page's own check (engine/tracks.js plan) decides, and its message names the track.
+  // It needs the caption words for the word anchors, so it runs only when the words are a list.
+  if (sb.tracks !== undefined && Array.isArray(sb.words)) {
+    try {
+      tracks.plan(sb.tracks, sb.words);
+    } catch (e) {
+      errs.push(e.message);
+    }
+  } else if (sb.tracks !== undefined) {
+    errs.push('tracks: not checked, because "words" is not a list (see the words problem above)');
   }
   return errs;
 }

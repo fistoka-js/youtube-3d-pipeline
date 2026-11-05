@@ -1,9 +1,11 @@
 // Scene: what is left of the chameleon video's own scene code. It holds set L (the lattice), the stars, the lights, the camera
-// and the wavelength track. Sets A, P, S and T and the icons were moved into scene modules that the storyboard drives (see
-// the list below). The wavelength track is defined here (WAVE_KEYS) and read through the tracks module, the wavelength colour
-// comes from the colours module, and the renderer is made by engine/core.js.
-// Later groups turn each part into a scene module that the storyboard drives. Until then this file holds the values
-// of this one video (see kit/README.md, "Scene catalogue"). Stage 2, group A: the paint can, dye flask, X marks and atom
+// and the camera. The wavelength track is no longer here: it is the storyboard's "tracks" section (group G), defined by
+// engine/core.js before any scene is built, and read through the tracks module. Sets A, P, S and T and the icons were
+// moved into scene modules that the storyboard drives (see the list below). The wavelength colour comes from the colours
+// module, and the renderer is made by engine/core.js.
+// The parts still in this file (set L, the stars, the lights and the camera) are not yet scene modules. Later groups move
+// them, one at a time; until then this file holds their values for this one video (see kit/README.md, "Scene catalogue").
+// Stage 2, group A: the paint can, dye flask, X marks and atom
 // (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
 // glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C: the x and question icons of set A are now
 // scenes/interaction.js. Stage 2, group D: the chameleon on its branch (set A, its backdrop, leaves and finale) is now
@@ -18,6 +20,12 @@
 
   KIT.scenes = KIT.scenes || {};
   KIT.scenes.chameleon = function (THREE, env) {
+    // Build-time check (group G): the lattice, the photons and the physics tint read the "wavelength" track every frame, so it
+    // must be defined before this scene is built. Checked here, before anything else, so the page stops with a message.
+    if (!KIT.tracks.has('wavelength')) {
+      throw new Error('legacy scene (chameleon_legacy.js): no number track named "wavelength" is defined; the lattice, the photons and the ' +
+        'physics tint read it. Add "wavelength" to the storyboard\'s "tracks" section.');
+    }
     const { scene, cam, W, H } = env;
     const wlColor = (s, c = new THREE.Color()) => KIT.colors.wlColor(s, c);   // by_wavelength colour rule (engine/colors.js)
 
@@ -83,19 +91,9 @@ for (let i = 0; i < WN; i++) {
 }
 const latGlow = new THREE.PointLight(0x4aa8ff, 1.2 * PI, 9, 2); gL.add(latGlow);
 const bgCh = makeChameleon2(THREE); bgCh.group.scale.setScalar(.72); bgCh.group.position.set(-.9, 3.5, -7.5); bgCh.group.rotation.y = -.4; gL.add(bgCh.group);
-  // The chameleon's wavelength track: the number the physics scenes share (0 short/blue ... 1 long/red).
-  // It was two lists before: the keys up to 38.405 s, then the keys from 38.405 s to 42.505 s. The two lists meet at
-  // 38.405 s with the same value (1.0) there, so one list gives the same numbers, and the switch is no longer needed.
-  // After the last key (42.505 s) the track follows its tail: .5 + .4 * cos((t - 42.505) * 1.4), as before.
-  const WAVE_KEYS = [
-    { at: { time: 15.36 }, v: .1 }, { at: { time: 22.495 }, v: .1 }, { at: { time: 26.537 }, v: .12 },
-    { at: { time: 27.375 }, v: .06 }, { at: { time: 28.461 }, v: .3 }, { at: { time: 30.153 }, v: .3 },
-    { at: { time: 33.09 }, v: .3 }, { at: { time: 34.84 }, v: .46 }, { at: { time: 36.168 }, v: .5 },
-    { at: { time: 36.965 }, v: .55 }, { at: { time: 37.215 }, v: .56 }, { at: { time: 37.83 }, v: .78 },
-    { at: { time: 38.405 }, v: 1.0 }, { at: { time: 39.43 }, v: .6 }, { at: { time: 40.4 }, v: .25 },
-    { at: { time: 41.21 }, v: .7 }, { at: { time: 42.2 }, v: .4 }, { at: { time: 42.505 }, v: .9 },
-  ];
-  KIT.tracks.define('wavelength', WAVE_KEYS, { where: 'chameleon wavelength track', tail: { kind: 'cos', base: .5, amp: .4, rate: 1.4 } });
+  // The chameleon's wavelength track (0 short/blue ... 1 long/red) is no longer defined here. It is the storyboard's
+  // "tracks.wavelength" (its keys and its cosine tail), defined by engine/core.js before this scene is built. This
+  // scene and the others read it by name through the tracks module.
   function sWL(t) { return KIT.tracks.value('wavelength', t); }   // spacing / wavelength parameter for the whole physics story
 const winEnv = (t, a, b, fi, fo) => seg(t, a, a + fi) * (1 - seg(t, b - fo, b));   // on/off window with eased fades (0..1)
 function updL(t) {

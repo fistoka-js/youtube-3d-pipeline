@@ -190,6 +190,31 @@
     {"text":"Elegant light tricks","start":55.2,"end":57.77,"anchor_hint":"starts at the first word at or after this time: word 146 \"It's\" (start 55.32 s)"},
     {"text":"Comment below","start":57.77,"end":61.2,"anchor_hint":"starts at the first word at or after this time: word 157 \"other\" (start 58.06 s)"}
   ],
+  "tracks": {
+    "wavelength": {
+      "keys": [
+        {"at": {"word": "but", "occ": 1, "edge": "start"}, "v": 0.1, "ease": "smooth"},
+        {"at": {"word": "when", "occ": 1, "edge": "start", "offset": 0.03500000000000014}, "v": 0.1, "ease": "smooth"},
+        {"at": {"word": "reflect", "occ": 1, "edge": "end", "offset": 0.036999999999999034}, "v": 0.12, "ease": "smooth"},
+        {"at": {"word": "wavelengths", "occ": 1, "edge": "end", "offset": 0.015000000000000568}, "v": 0.06, "ease": "smooth"},
+        {"at": {"word": "and", "occ": 2, "edge": "end", "offset": 0.0009999999999976694}, "v": 0.3, "ease": "smooth"},
+        {"at": {"word": "chameleon", "occ": 2, "edge": "end", "offset": 0.05299999999999727}, "v": 0.3, "ease": "smooth"},
+        {"at": {"word": "up", "occ": 1, "edge": "end", "offset": 0.030000000000001137}, "v": 0.3, "ease": "smooth"},
+        {"at": {"word": "bigger", "occ": 1, "edge": "start"}, "v": 0.46, "ease": "smooth"},
+        {"at": {"word": "longer", "occ": 1, "edge": "end", "offset": 0.06799999999999784}, "v": 0.5, "ease": "smooth"},
+        {"at": {"word": "yellow", "occ": 1, "edge": "start", "offset": 0.005000000000002558}, "v": 0.55, "ease": "smooth"},
+        {"at": {"word": "yellow", "occ": 1, "edge": "end", "offset": -0.0049999999999954525}, "v": 0.56, "ease": "smooth"},
+        {"at": {"word": "orange", "occ": 1, "edge": "end", "offset": -0.030000000000001137}, "v": 0.78, "ease": "smooth"},
+        {"at": {"word": "red", "occ": 1, "edge": "end", "offset": 0.005000000000002558}, "v": 1.0, "ease": "smooth"},
+        {"at": {"word": "tuning", "occ": 1, "edge": "end", "offset": 0.04999999999999716}, "v": 0.6, "ease": "smooth"},
+        {"at": {"word": "antenna", "occ": 1, "edge": "end", "offset": -0.0799999999999983}, "v": 0.25, "ease": "smooth"},
+        {"at": {"word": "broadcast", "occ": 1, "edge": "end", "offset": 0.05000000000000426}, "v": 0.7, "ease": "smooth"},
+        {"at": {"word": "different", "occ": 1, "edge": "end", "offset": -0.01999999999999602}, "v": 0.4, "ease": "smooth"},
+        {"at": {"word": "color", "occ": 2, "edge": "end", "offset": -0.03499999999999659}, "v": 0.9, "ease": "smooth"}
+      ],
+      "tail": {"kind": "cos", "base": 0.5, "amp": 0.4, "rate": 1.4}
+    }
+  },
   "scenes": [
     {
       "type": "character_stage",
