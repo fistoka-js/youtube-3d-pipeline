@@ -656,3 +656,130 @@ Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyb
 New: `kit/template/scenes/meter_gadget.js`, `kit/schema/scenes/meter_gadget.schema.json`, `kit/tests/meter-gadget.test.cjs`, `kit/tests/schema-check.cjs` (a shared helper, not a test file).
 
 `kit/tools/build.cjs` has no code change: it inlines every `<script src>` in `index.html`, so the new scene file needed only its script tag there.
+
+## 11. Group C: interaction (the red X and the yellow question icon of set A)
+
+Status: built and checked. Nothing is committed and nothing is pushed. Every regression run in this group shows zero differing pixels (main and tag-code), with no allowed exception used. The skeptic review loop has not been run; the main conversation runs it.
+
+### 11.1 What was built (plain language)
+
+- **The two icons moved out of the chameleon scene.** The red X (`spX`) and the yellow question icon (`spQ`) now live in `template/scenes/interaction.js`. The X pops in at 3.22 s and fades out between 5.1 s and 5.5 s. The question icon fades in between 5.35 s and 5.7 s, fades out between 6.4 s and 6.75 s, bobs up and down, and pulses in size. It comes back at the finale (58 s to 58.4 s). That second use is kept in this scene as one band, for group E to review.
+- **Every value is in the storyboard.** The storyboard's `scenes` list has a third entry, `interaction`, with its window, its set (`"A"`, which is x = 0, the same place as the legacy group `gA`), and the full params for both icons. Each time is an anchor: 10 word anchors and 2 plain times (the window ends, see 11.4).
+- **The legacy scene keeps the set.** `chameleon_legacy.js` still holds the group `gA`, its backdrop, its sparkles and its visibility test (`show = t < 7.8 || t > 54.8`). Only the two icons and their per-frame lines were removed.
+- **Schema.** `kit/schema/scenes/interaction.schema.json` is the same object the module exports (a test checks they match).
+
+### 11.2 Choices I made (ambiguity rule, flagged)
+
+- **Opacity as bands.** An icon's opacity is the SUM of its bands. A band is a product of ramps: `{"in": w}` rises from 0 to 1 over the window `w`, and `{"out": w}` is 1 minus that rise. This lets the question icon's two uses (the first blink and the finale) sit in one list. The sum equals the old `fin ? finale : blink` switch exactly, because the two uses never overlap in time (the blink's ramps are 0 by 55.2 s, and the finale ramp is 0 before 58 s). Checked bit for bit (see 11.5).
+- **`on` and `pop_to`.** `on` is the switch-on time: the icon is off at it and before, and on strictly after. `pop_to` is the end of the pop-in, which grows the icon from `on` to `pop_to` with the `popE` curve. Both are optional and checked by the module.
+- **One size per icon.** The legacy code created each icon at one size (2.6 and 2.3) and then set `userData.size` to another (1.6 and 1.5). Every visible frame uses `userData.size`, because the sprite stays hidden until `setSprite` sets its scale. So the storyboard has one `size` per icon (1.6 and 1.5). Flag: the creation sizes 2.6 and 2.3 are not stored, since they are never drawn.
+- **Bob centre.** The storyboard `position` for the question icon is `[1.1, 3.5, 2.4]`. The old code set the height to 3.5 plus the bob on each frame; its first height (3.0) was overwritten before any draw.
+- **Window ends.** `window` is `{time: 0}` to `{time: 62}`. The icons are off outside their bands, so the window only needs to cover the video. The question icon's last ramp holds at 1 to the end, as the legacy code did. Flag: these two ends are my choice, not a legacy value.
+- **Word anchor rule.** For each literal time, the caption word edge (start or end) nearest to it is used if it is within 0.3 s (ties to the earlier edge). The resolved double must equal the original exactly. All 10 icon times qualified. The window ends were checked too: 0 is 0.434 s from the nearest edge (the first word's start), and 62 is 1.36 s from the last edge (the last word's end), so both stay plain `{time}`.
+
+### 11.3 Scene catalogue row
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `interaction` | Two icons of set A. A red X pops in above the chameleon's head, then fades out. A yellow question mark fades in, bobs up and down with its size pulsing, fades out, and comes back later (the finale use is a band of its own). | `x`, `q`: each has `sprite`, `color`, `position`, `size`, `bob`, `pulse`, `on`, `pop_to`, `opacity` | 12 anchors: 10 word anchors (the icon times); the 2 window ends are plain `{time}` |
+
+The full params table is in `kit/README.md`, "Scene catalogue".
+
+### 11.4 Word anchors: counts
+
+- Literal times in the scene: **12 anchors** (2 window ends and 10 icon times, 10 distinct times).
+- Word anchors: **10 of 12**. Plain `{time}` anchors: **2 of 12**, both window ends (0 and 62).
+- Each word anchor resolves through `engine/anchors.js` to exactly the legacy number. Checked in `tests/interaction.test.cjs` ("plan gives the legacy chameleon times exactly (bit for bit)") and by a separate script before the tests.
+
+| Literal (s) | Word anchor used | Offset | Gap to the word edge |
+|---|---|---|---|
+| 3.22 (x `on`) | "That's" start, occ 1 | -0.1599999999999997 | 0.16 s |
+| 3.55 (x `pop_to`) | "That's" end, occ 1 | -0.010000000000000231 | 0.01 s |
+| 5.1 (x fade-out from) | "don't." end, occ 1 | 0.019999999999999574 | 0.02 s |
+| 5.5 (x fade-out to) | "So" end, occ 1 | -0.05999999999999961 | 0.06 s |
+| 5.35 (q fade-in from) | "So" start, occ 1 | 0.009999999999999787 | 0.01 s |
+| 5.7 (q fade-in to) | "why" end, occ 1 | -0.019999999999999574 | 0.02 s |
+| 6.4 (q fade-out from) | "it" end, occ 1 | -0.040000000000000036 | 0.04 s |
+| 6.75 (q fade-out to) | "Inside" start, occ 1 | -0.08999999999999986 | 0.09 s |
+| 58 (q finale from) | "What" end, occ 2 | -0.060000000000002274 | 0.06 s |
+| 58.4 (q finale to) | "other" end, occ 1 | 0.11999999999999744 | 0.12 s |
+
+### 11.5 Regression (strict: zero differing pixels, tolerance 0)
+
+Each run uses the default pass rule (tolerance 0, max 0% pixels). Logs are in `kit/render/stage2-logs/`.
+
+| Check | Result | Log |
+|---|---|---|
+| (1) Default timestamps, both runs (main 22 frames; tag-code 73 frames, including the tag probes) | **PASS**: main 22 of 22; tag-code 73 of 73 | `groupC-regress-default.txt` |
+| (2) Sweep: every 0.5 s from 3 to 8 s, plus 3.21, 3.23, 5.09, 5.51, 6.39, 6.76, 7.79, 7.81 (19 frames), both runs | **PASS**: main 19 of 19; tag-code 19 of 19 | `groupC-regress-sweep-3-8.txt` |
+| (3) Finale icon use: every 0.5 s from 54.5 to 59 (10 frames), plus 54.79, 54.81, 57.99, 58.01, 58.39, 58.41 (16 frames in all), both runs | **PASS**: main 16 of 16; tag-code 16 of 16 | `groupC-regress-finale-icon.txt` |
+| (4) Rebuilt single-file page `build/chameleon.html`, main run, default timestamps | **PASS**: 22 of 22 | `groupC-regress-built-main.txt` (build: `groupC-build.txt`) |
+
+Allowed exceptions used: none. No frame differed, so no creation-order fix was needed.
+
+Bit-for-bit check of the module against the HEAD formulas (in the test file): 30 times (each edge and middle of every ramp, the switch-on, the finale switch at 55.2, and 0 and 61.1), for x opacity and pop, q opacity, q pulse and q bob. All were compared with `Object.is` (the same double), and all were equal.
+
+### 11.6 Test results
+
+Each file was run on its own. Logs in `kit/render/stage2-logs/`:
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupC-test-anchors.txt` |
+| tracks | 16 | 16 | 0 | `groupC-test-tracks.txt` |
+| colors | 31 | 31 | 0 | `groupC-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file, now including `scenes/interaction.js`) | 13 | 13 | 0 | `groupC-test-storyboard.txt` |
+| prop-bust | 16 | 16 | 0 | `groupC-test-prop-bust.txt` |
+| timeline | 13 | 13 | 0 | `groupC-test-timeline.txt` |
+| meter-gadget | 15 | 15 | 0 | `groupC-test-meter-gadget.txt` |
+| interaction (new) | 15 | 15 | 0 | `groupC-test-interaction.txt` |
+| build | 20 | 20 | 0 | `groupC-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupC-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupC-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupC-test-render.txt` |
+
+Total: **213 tests** in 12 files (152 without a browser, 61 with one). `package.json` lists `tests/interaction.test.cjs`.
+
+### 11.7 Creation-order notes
+
+1. **Sprite creation order: no pixel change.** The icons are now created after the whole legacy scene (the timeline builds after `chameleon_legacy.js`). Before, they were created in the middle of it. So the sprites' object ids changed. No pixel changed in any run. I did not prove that id order can never matter; the regression is the evidence.
+2. **Parent group: no pixel change.** The icons used to be children of `gA`. They are now in their own group, placed at the set A x position (0), which is where `gA` sits. The group's visibility follows the storyboard window (0 to 62 s). The legacy `gA` visibility still applies to the rest of set A. Sprites sort by render order and depth, not by parent, so the parent change does not change the picture.
+3. **Update order.** The legacy code set the icons inside `updA`, after the early return for hidden `gA`. Now the icons update in the timeline, after the legacy update. Each icon's opacity and position depend only on t and on the icon's own state, so the order does not change any value.
+4. **Storyboard list order.** `interaction` is last in the list. It uses no material from another scene, so no order is needed.
+
+### 11.8 Internal look (kept in `scenes/interaction.js`, one line each)
+
+These are not per-video values. Every video would use the same look for these icons.
+
+- `BOB_SPEED = 3` and `BOB_SIZE = .12`: how fast and how far the question icon bobs (the chameleon's old values; a different video would want the same look).
+- `PULSE_SPEED = 5` and `PULSE_SIZE = .06`: how fast and how far the question icon's size pulses.
+- The pop-in curve `popE` (in `engine/math.js`, 28% overshoot): the look of every icon pop-in. The same curve `prop_bust` uses.
+- The list of picture names `KINDS = ['q','x','heart','sun','bolt']`: the pictures the sprite helper can draw (asset names, not values).
+- The icon textures and the sprite on/off helper (`assets/sprites.js`, including the hiding threshold 0.01): assets, shared by all sprite scenes.
+- The rule that an icon with `on` is off at and before `on`, and the sum-of-bands opacity rule: the meaning of the params (documented in the schema and the README), not a number.
+
+### 11.9 Chameleon-specific leftovers (still in `chameleon_legacy.js`, for later groups)
+
+- **The finale use of the question icon** is now a band in this scene's storyboard entry (58 s to 58.4 s). Group E (finale) should decide whether it moves there.
+- **Set A's remaining literals**: the myth backdrop colour table `BK` (its times 0 to 8 s), the myth fade (1.3 to 1.9 s and 3.22 to 3.5 s), the skin colour fade (5.3 to 6.2 s), and the finale times (55.2 s, 55.3 to 56.2 s for the sparkles, 56 s and 58 s in the camera). These are still in the legacy file.
+- **`gA` visibility** (`show = t < 7.8 || t > 54.8`) and the early return it causes are still in the legacy file.
+- **Sets S, L and P**: the layer labels and their times, `WAVE_KEYS` and the cosine tail, the lattice size, the hearts, bolts and ghost icons with their times (49.3 s, 51.9 s, 53.4 s and so on), and the characters.
+- **The camera keys** (the `ck(...)` list) and the light table `SC` with its special cases.
+- **The `61.1` clamp** in `engine/core.js` (already on the list for group E).
+- **The icon textures** in `assets/sprites.js` are shared. They are assets, allowed.
+
+### 11.10 Not checked, or unsure
+
+- The skeptic review loop: not run here. It belongs to the main conversation. Nothing is committed or pushed.
+- The sum-of-bands rule relies on the blink and the finale never overlapping. This holds for the chameleon values (checked bit for bit). A later storyboard that overlaps them would need its own check; the schema does not stop that.
+- The window ends (0 and 62) and the 2.6 and 2.3 creation sizes are my choices (see 11.2).
+- Memory: free memory was checked by hand before each long run and was above 2 GB each time, but the exact readings are not recorded in a log. No run was stopped.
+- The 1080x1920 render through `tools/render.cjs` was not run in this group.
+
+### 11.11 Files changed in this group
+
+Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyboard.json`, `kit/template/index.html`, `kit/template/scenes/chameleon_legacy.js`, `kit/tests/schema-check.cjs` (a helper: boolean type), `kit/tests/storyboard.test.cjs` (the caption-rule list now includes `scenes/interaction.js`), `kit/reports/stage2-report.md`.
+
+New: `kit/template/scenes/interaction.js`, `kit/schema/scenes/interaction.schema.json`, `kit/tests/interaction.test.cjs`.
+
+`kit/tools/build.cjs` has no code change (the new script tag in `index.html` is inlined like the others). `kit/build/chameleon.html` was rebuilt (ignored by git).

@@ -47,7 +47,7 @@ test('Caption-text rule: every file under kit/template has no chapter text, no r
   const files = templateFiles(path.join(KIT, 'template')).map(f => f.rel);
   for (const must of ['index.html', 'engine/data.js', 'engine/core.js', 'engine/anchors.js', 'engine/tracks.js',
     'engine/colors.js', 'engine/captions.js', 'engine/chapters.js', 'engine/math.js', 'engine/timeline.js',
-    'assets/sprites.js', 'scenes/meter_gadget.js', 'scenes/prop_bust.js', 'scenes/chameleon_legacy.js']) {
+    'assets/sprites.js', 'scenes/meter_gadget.js', 'scenes/prop_bust.js', 'scenes/interaction.js', 'scenes/chameleon_legacy.js']) {
     assert.ok(files.includes(must), `the rule scan must cover ${must}`);
   }
   const problems = findTemplateViolations(path.join(KIT, 'template'), sbs);

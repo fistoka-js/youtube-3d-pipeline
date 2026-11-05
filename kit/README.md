@@ -4,8 +4,9 @@ This folder turns a storyboard (a JSON data file) into a 3D explainer video, or 
 Everything here is run from the `kit` folder. Stage 1 is committed (commit `195f8c1`). Stage 2 foundation is in progress
 and nothing is pushed (see the stage 1 report and `reports/stage2-report.md`).
 Stage 2, group 0 (the engine split) is built but not yet committed: the page is now several plain script files, and it still renders the same
-pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks and atom) and group B (the `meter_gadget` scene:
-the antenna, colour strip, broadcast rings and glowing tip) are built and driven by the storyboard's `scenes` list. The set
+pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks and atom), group B (the `meter_gadget` scene:
+the antenna, colour strip, broadcast rings and glowing tip) and group C (the `interaction` scene: the red X and the yellow
+question icon of set A) are built and driven by the storyboard's `scenes` list. The set
 positions now come from the storyboard's `sets`. The rest of the chameleon scene is still in the legacy scene file (see
 "Scene catalogue" and `reports/stage2-report.md`).
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
@@ -26,11 +27,13 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera, without the antenna and the paint and dye props, which are now scene modules), copied from the stage 1 page. Later groups turn each part into scene modules. |
 | `template/scenes/prop_bust.js` | The scene type `prop_bust` (paint can, dye flask, X marks, atom). A scene module: it registers itself, and the storyboard's `scenes` list drives it. See "Scene catalogue". |
 | `template/scenes/meter_gadget.js` | The scene type `meter_gadget` (the antenna, colour strip, broadcast rings and glowing tip). Stage 2, group B. A scene module, like `prop_bust.js`. |
+| `template/scenes/interaction.js` | The scene type `interaction` (the red X and the yellow question icon of set A: pop-in, fades, bob and pulse). Stage 2, group C. A scene module, like `prop_bust.js`. |
 | `template/engine/timeline.js` | Reads the storyboard's `scenes` list, builds each scene with its module, places it at its set, and shows or hides it by its time window. |
 | `template/assets/sprites.js` | Shared icon and sprite helpers (the X, glow and other icon textures; the sprite on/off helper). |
 | `schema/scenes/prop_bust.schema.json` | JSON Schema of the `prop_bust` params (the same object as in `prop_bust.js`; a test checks they match). |
 | `schema/scenes/meter_gadget.schema.json` | JSON Schema of the `meter_gadget` params (the same object as in `meter_gadget.js`; a test checks they match). |
-| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), and the `scenes` list (a `meter_gadget` scene, then a `prop_bust` scene). |
+| `schema/scenes/interaction.schema.json` | JSON Schema of the `interaction` params (the same object as in `interaction.js`; a test checks they match). |
+| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), and the `scenes` list (a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene). |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
 | `vendor/THREE-LICENSE.txt` | The three.js license (MIT), copied from the same release. |
@@ -39,7 +42,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
-| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser; `timeline.test.cjs`, `prop-bust.test.cjs` and `meter-gadget.test.cjs` do the same for the timeline and the `prop_bust` and `meter_gadget` scenes. `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
+| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs` and `interaction.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget` and `interaction` scenes. `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
 | `package.json`, `package-lock.json` | The Node packages the tools need and the npm scripts (`test`, `render`, `build`, `regress`). Installed by `npm install`. |
 | `handoffs/` | The stage instructions (overview and stages 1 to 5). |
 | `reports/` | Stage reports. `reports/stage1-report.md` is the stage 1 report. |
@@ -310,11 +313,12 @@ for group E (they must come from the storyboard).
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 198 tests in eleven files: `tests/anchors.test.cjs` (33),
+From the `kit` folder, run `npm test`. There are 213 tests in twelve files: `tests/anchors.test.cjs` (33),
 `tests/tracks.test.cjs` (16), `tests/colors.test.cjs` (31), `tests/timeline.test.cjs` (13), `tests/prop-bust.test.cjs` (16),
-`tests/meter-gadget.test.cjs` (15), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10), `tests/regress.test.cjs` (21),
-`tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (13). That is 137 tests without a browser (anchors, tracks, colors,
-timeline, prop-bust, meter-gadget, storyboard) and 61 with one (build, chapter-tags, regress, render). The test script lists
+`tests/meter-gadget.test.cjs` (15), `tests/interaction.test.cjs` (15), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
+`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (13). That is 152 tests without a
+browser (anchors, tracks, colors, timeline, prop-bust, meter-gadget, interaction, storyboard) and 61 with one (build,
+chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
 time. The times below are from the latest logs: the build test took 7.9 s (`browser-build-fix7.txt`, 7.86 s, the last
@@ -380,7 +384,8 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `assets/sprites.js` | Icon textures and sprite helpers, made once per page (`KIT.assets.sprites(THREE)`). Moved unchanged from the chameleon scene. |
 | `scenes/meter_gadget.js` | The `meter_gadget` scene module (stage 2, group B). |
 | `scenes/prop_bust.js` | The `prop_bust` scene module (stage 2, group A). |
-| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the four sets A, S, L and P, the lights and the camera), as it was in stage 1, minus the `prop_bust` and `meter_gadget` parts. |
+| `scenes/interaction.js` | The `interaction` scene module (stage 2, group C): the red X and the yellow question icon. |
+| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the four sets A, S, L and P, the lights and the camera), as it was in stage 1, minus the `prop_bust`, `meter_gadget` and `interaction` parts. |
 
 The last script tag runs `KIT.core.boot()`. Start-up order is the same as before the split: data check, then three.js, then
 renderer, scene and camera, then the captions and tags, then the first frame.
@@ -584,6 +589,7 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
 |---|---|---|---|
 | `meter_gadget` | An antenna on a dark radio box. A colour strip (the wavelength colours) and a white cursor and knob on the box follow a number track. Seven broadcast rings travel up the antenna and fade in, and the tip glows and flashes. | `track`, `rings`, `radio`, `rings_in`, `glow_flash`, `glow_fade`, `glow_shrink` (see below) | all 10 time values (9 different times) |
 | `prop_bust` | A paint can (red) and a dye flask (purple), each with a red X mark above it. They pop in one after the other, wobble, then fade away together. Then a white atom (three orbit rings and an electron on each) pops in. | `fade_out`, `can`, `flask`, `atom` (see below) | all 22 time values (16 different times) |
+| `interaction` | Two icons of set A. A red X pops in above the chameleon's head, then fades out. A yellow question mark fades in, bobs up and down with its size pulsing, fades out, and comes back later (the finale use is a band of its own). | `x`, `q`: each has `sprite`, `color`, `position`, `size`, `bob`, `pulse`, `on`, `pop_to`, `opacity` (see below) | 12 anchors: 10 word anchors (the icon times), and the 2 window ends are plain `{time}` (no caption edge within 0.3 s) |
 
 **`meter_gadget` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[0]`). The scene's
 window and set are on the scene itself (`window`, `set`):
@@ -634,12 +640,38 @@ three.js draw order of opaque objects. If `ctx.materials.metal` is missing (no `
 `prop_bust.js` makes a separate material, which may render differently. The chameleon storyboard lists `meter_gadget` first.
 See the stage 2 reports, Group A and Group B (the "Creation-order dependencies" list).
 
+**`interaction` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[2]`). The scene's window
+and set are on the scene itself. Each icon (`x` and `q`) has:
+
+| Param | Meaning |
+|---|---|
+| `sprite` | the picture: `"q"`, `"x"`, `"heart"`, `"sun"` or `"bolt"`. |
+| `color` | the picture's colour (hex such as `"#ff3b3b"`, or a colour name). |
+| `position` | `[x, y, z]` in the scene's group (the set's x is added by the timeline). |
+| `size` | the picture's size (a number of 0 or more). The pop-in grows it from nothing to this size. |
+| `bob` | true or false: the icon bobs up and down around its `position` height. |
+| `pulse` | true or false: the icon's size pulses around its normal size. |
+| `on` | optional anchor: the icon switches on at this time. Before it (and at it) the opacity is 0. Left out = on from the start. |
+| `pop_to` | optional anchor: the pop-in ends here (the icon grows from `on` to `pop_to`). Needs `on`, and must be after it. |
+| `opacity` | a list of bands. The icon's opacity is the sum of the bands. A band is a list of ramps, multiplied together. A ramp is `{"in": window}` (rises from 0 to 1 over the window) or `{"out": window}` (falls from 1 to 0). |
+
+The `x` icon in the chameleon storyboard: `on` at 3.22 s, `pop_to` at 3.55 s, one band that fades out from 5.1 s to 5.5 s.
+The `q` icon: two bands. The first fades in from 5.35 s to 5.7 s and then out from 6.4 s to 6.75 s. The second fades in from
+58 s to 58.4 s (the finale use). The `q` icon has no `on`, so its opacity is its bands at every time (they are 0 before 5.35 s).
+Its `bob` centre is `position[1]` (3.5); the chameleon's old code set the height to 3.5 plus the bob on the first frame, so the
+icon's first height (3.0 in the old code) was never drawn.
+
+**Internal look of `interaction`** (in `scenes/interaction.js`, not in the storyboard): the bob speed (3) and size (0.12), the
+pulse speed (5) and size (0.06), the pop-in curve (`popE` in `engine/math.js`, the same one `prop_bust` uses), and the list of
+picture names. The icon textures, the hiding threshold (0.01) and the sprite helpers are in `assets/sprites.js`. The full list
+with reasons is in `reports/stage2-report.md`, Group C.
+
 **Word anchors in scenes.** A time is written as a word anchor when a caption word starts or ends within 0.3 s of it. The
 anchor's offset is the time minus the word's time, chosen so the resolved time is exactly the same number (the check is
 made with the same resolver the page uses). Otherwise the time is `{"time": ...}`.
 
 Stage 2 turns the chameleon scene code (`template/scenes/chameleon_legacy.js`) into scene types one group at a time
-(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`) and group B (`meter_gadget`) are done.
+(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`), group B (`meter_gadget`) and group C (`interaction`) are done.
 
 ## How three.js gets into the page
 

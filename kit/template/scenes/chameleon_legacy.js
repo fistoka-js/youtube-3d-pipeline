@@ -5,7 +5,8 @@
 // Later groups turn each part into a scene module that the storyboard drives. Until then this file holds the values
 // of this one video (see kit/README.md, "Scene catalogue"). Stage 2, group A: the paint can, dye flask, X marks and atom
 // (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
-// glow (the rest of set T) are now scenes/meter_gadget.js. The set positions (OFF) come from the storyboard's "sets".
+// glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C: the x and question icons of set A are now
+// scenes/interaction.js. The set positions (OFF) come from the storyboard's "sets".
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
@@ -259,8 +260,7 @@ function bkColor(t, out) {
   }
   return out.copy(BK[BK.length - 1][1]);
 }
-const spX = makeSprite('x', 0xff3b3b, 2.6), spQ = makeSprite('q', 0xffe14d, 2.3);
-spX.position.set(-1.0, 2.3, 2.6); spQ.position.set(1.1, 3.0, 2.4); spX.userData.size = 1.6; spQ.userData.size = 1.5; gA.add(spX, spQ);
+// The x and question icons are drawn by scenes/interaction.js (stage 2, group C); their timing is in the storyboard.
 const sparkN = 70, sparkPos = new Float32Array(sparkN * 3);
 const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
 const sparkles = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .3, map: iconTex('glow'), transparent: true, opacity: .9,
@@ -289,10 +289,6 @@ function updA(t) {
   }
   hero.look(t);
   hero.group.scale.y = 1 + .012 * Math.sin(t * 2.2);
-  setSprite(spX, t > 3.22 ? (1 - seg(t, 5.1, 5.5)) : 0, popE(lin(t, 3.22, 3.55)));
-  const bob = Math.sin(t * 3) * .12;
-  const qOp = fin ? seg(t, 58, 58.4) : seg(t, 5.35, 5.7) * (1 - seg(t, 6.4, 6.75));
-  spQ.position.y = 3.5 + bob; setSprite(spQ, qOp, 1 + .06 * Math.sin(t * 5));
   sparkles.visible = fin;
   if (fin) {
     const k = seg(t, 55.3, 56.2);
