@@ -3,7 +3,9 @@
 //
 // A scene entry in the storyboard (see kit/README.md, "Scene catalogue"):
 //   {"type": "prop_bust",
-//    "window": {"from": <anchor>, "to": <anchor>},     shown only when from < t < to (both are anchors, see anchors.js)
+//    "window": {"from": <anchor>, "to": <anchor>},     shown only when from < t < to (both are anchors, see anchors.js).
+//                                                      Stage 2, group D: a window whose from anchor resolves to 0 is also shown at t = 0
+//                                                      (the first frame), because no time is before 0 to start from.
 //    "set": "T",                                       optional: the storyboard's set name; the group sits at sets.T along x
 //    "params": { ... }                                 the scene module's own parameters (checked by the module)}
 // The storyboard's "sets" (one object: A, S, L, T, P, each an x position) is given in ctx.sets.
@@ -86,7 +88,8 @@
       // Shows or hides each scene for time t, and updates the visible ones. local is 0 at window.from and 1 at window.to.
       update(t) {
         for (const b of built) {
-          const on = t > b.from && t < b.to;
+          // A window whose from anchor resolves to 0 is shown from the first frame (t = 0 itself); any other window starts strictly after from.
+          const on = (t > b.from || (b.from === 0 && t >= 0)) && t < b.to;
           b.group.visible = on;
           if (on) b.update(t, M.lin(t, b.from, b.to));
         }

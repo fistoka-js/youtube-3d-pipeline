@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type character_stage: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hero",
+    "backdrop",
+    "leaves",
+    "myth",
+    "pulse",
+    "shown",
+    "finale"
+  ],
+  "properties": {
+    "hero": {
+      "$ref": "#/$defs/hero"
+    },
+    "backdrop": {
+      "$ref": "#/$defs/backdrop"
+    },
+    "leaves": {
+      "$ref": "#/$defs/leaves"
+    },
+    "myth": {
+      "$ref": "#/$defs/myth"
+    },
+    "pulse": {
+      "$ref": "#/$defs/pulse"
+    },
+    "shown": {
+      "$ref": "#/$defs/shown"
+    },
+    "finale": {
+      "$ref": "#/$defs/finale"
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "hero": {
+      "type": "object",
+      "required": [
+        "position",
+        "tilt",
+        "yaw",
+        "skin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "tilt": {
+          "type": "number"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "skin": {
+          "$ref": "#/$defs/colour"
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "at",
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/anchor"
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        }
+      }
+    },
+    "backdrop": {
+      "type": "object",
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      }
+    },
+    "leaves": {
+      "type": "object",
+      "required": [
+        "count",
+        "spread_x",
+        "spread_y",
+        "depth_near",
+        "depth"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spread_x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spread_y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "depth_near": {
+          "type": "number"
+        },
+        "depth": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "myth": {
+      "type": "object",
+      "required": [
+        "fade_in",
+        "fade_out",
+        "skin_lag",
+        "skin_lift"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fade_in": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_out": {
+          "$ref": "#/$defs/window"
+        },
+        "skin_lag": {
+          "type": "number",
+          "minimum": 0
+        },
+        "skin_lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "pulse": {
+      "type": "object",
+      "required": [
+        "window",
+        "amount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "shown": {
+      "type": "object",
+      "required": [
+        "myth_until",
+        "finale_from"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "myth_until": {
+          "$ref": "#/$defs/anchor"
+        },
+        "finale_from": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "finale": {
+      "type": "object",
+      "required": [
+        "from",
+        "colour_speed",
+        "colour_phase",
+        "emissive",
+        "yaw_amp",
+        "sparkles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "colour_speed": {
+          "type": "number"
+        },
+        "colour_phase": {
+          "type": "number"
+        },
+        "emissive": {
+          "type": "number",
+          "minimum": 0
+        },
+        "yaw_amp": {
+          "type": "number"
+        },
+        "sparkles": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    }
+  }
+}

@@ -142,7 +142,7 @@ test('a bad anchor is refused, and the message names the scene and the field', (
   p.can.pop_in.from = { word: 'zebra' };
   assert.throws(() => mod.plan(p, SB.words, LABEL), err => {
     assert.ok(err instanceof AnchorError, 'an anchor error');
-    assert.match(err.message, /^scene "prop_bust" \(scenes\[1\]\) can\.pop_in\.from: /);
+    assert.match(err.message, /^scene "prop_bust" \(scenes\[\d+\]\) can\.pop_in\.from: /);
     assert.match(err.message, /no caption word matches "zebra"/);
     return true;
   });
@@ -151,26 +151,26 @@ test('a bad anchor is refused, and the message names the scene and the field', (
 test('an anchor that resolves before 0 is refused, naming the scene', () => {
   const p = clone(SCENE.params);
   p.atom.appear.from = { word: 'What', edge: 'start', offset: -1 };
-  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) atom\.appear\.from: .*before the start of the video/);
+  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[\d+\]\) atom\.appear\.from: .*before the start of the video/);
 });
 
 test('a window whose "from" is not before "to" is refused, naming the scene', () => {
   const p = clone(SCENE.params);
   p.fade_out = { from: { time: 44.7 }, to: { time: 44.35 } };
-  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) fade_out: "from" \(44\.7 s\) must be before "to" \(44\.35 s\)/);
+  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[\d+\]\) fade_out: "from" \(44\.7 s\) must be before "to" \(44\.35 s\)/);
 });
 
 test('a bad colour is refused, naming the scene and the field', () => {
   const p = clone(SCENE.params);
   p.flask.color = 'mauve';
-  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) flask\.color: /);
+  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[\d+\]\) flask\.color: /);
 });
 
 test('an unknown field or a missing part is refused, naming the scene', () => {
   const extra = clone(SCENE.params); extra.can.speed = 2;
-  assert.throws(() => mod.plan(extra, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) can: unknown field "speed"/);
+  assert.throws(() => mod.plan(extra, SB.words, LABEL), /scene "prop_bust" \(scenes\[\d+\]\) can: unknown field "speed"/);
   const missing = clone(SCENE.params); delete missing.atom;
-  assert.throws(() => mod.plan(missing, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) params: missing "atom"/);
+  assert.throws(() => mod.plan(missing, SB.words, LABEL), /scene "prop_bust" \(scenes\[\d+\]\) params: missing "atom"/);
 });
 
 test('plan is a pure function: the same input gives the same output', () => {

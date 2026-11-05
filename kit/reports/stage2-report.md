@@ -783,3 +783,148 @@ Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyb
 New: `kit/template/scenes/interaction.js`, `kit/schema/scenes/interaction.schema.json`, `kit/tests/interaction.test.cjs`.
 
 `kit/tools/build.cjs` has no code change (the new script tag in `index.html` is inlined like the others). `kit/build/chameleon.html` was rebuilt (ignored by git).
+
+## 12. Group D: character_stage (the chameleon on its branch, set A)
+
+Status: built and checked. Nothing is committed and nothing is pushed. The skeptic review loop has not been run here; the main conversation runs it.
+
+### 12.1 What was built (plain language)
+
+- **Set A moved out of the chameleon scene.** The chameleon on its branch, its leafy backdrop, the leaves, the skin pulse, the head sway, the breathing, the visibility rule and the finale part (the colour cycle and the sparkles) now live in `template/scenes/character_stage.js`. The legacy file keeps sets S, L and P, the lights and the camera.
+- **The chameleon model moved, unchanged.** `makeChameleon2` and its shared scale texture moved verbatim to `template/assets/chameleon.js`. A check compared the moved text with the committed text line by line: identical. The legacy file keeps one alias line with the old name, for sets L and P.
+- **One scene entry.** `scenes[0]` of the storyboard is `character_stage`, with its window (0 s to 62 s), its set (`"A"`) and every value written out.
+- **Schema.** `kit/schema/scenes/character_stage.schema.json` is the same object the module exports (a test checks they match).
+
+### 12.2 Choices I made (ambiguity rule, flagged)
+
+- **Finale kept in the same module, as a second part.** The timeline gives each scene one window, and the hero, the backdrop and the leaves belong to set A's one group. Leaving the finale in the legacy file would split one hero's update across two owners. So the finale values sit in the module's `finale` block (colour cycle, emissive, yaw amplitude, sparkle window). **Group E should review this block first.**
+- **One window, the set's own visibility rule inside the module.** The set is shown while t is before `shown.myth_until` (7.8 s) or after `shown.finale_from` (54.8 s), as before. The backdrop and leaves are shown only before 7.8 s.
+- **Engine change (outside the module, flagged): a window whose `from` anchor resolves to 0 is shown at t = 0.** The timeline shows a scene only when `from < t`. Set A is visible on the first frame, and no time is before 0, so a window from 0 would miss frame 0. The rule is now: a window whose `from` anchor resolves to 0 is also shown at t = 0 (the condition is `(t > from || (from === 0 && t >= 0)) && t < to`); any other window is strictly after its start, as before. Only `interaction` also resolves to 0, and its icons are at zero opacity at t = 0, so its frame does not change (the regression confirms it). `engine/timeline.js` and `tests/timeline.test.cjs` changed.
+- **Leaves.** The count (20), the spread (11 and 14) and the depth (near -1.5, depth 4.5) are params, because a different video could want a denser or wider canopy. The positions inside those limits come from the seeded hash, as before: the same seed gives the same leaves. The leaf shape and the motion are internal look.
+- **Skin lag and lift (.12 and .12) and the pulse amount (.14)** are params. A different chameleon colour or glow could plausibly be wanted.
+- **Skin base colour** (`hero.skin`, #4faa4a) is a param, because it is the colour the opening part starts from.
+- **Leaf colours at creation are not written.** The old code gave the leaf materials two starting colours that were overwritten on every frame before anything was drawn. The module leaves them to the per-frame write. No pixel changed.
+- **Sparkles stay white** (internal look of the scene type). The colour that changes is the skin's.
+- **Scene order.** `character_stage` is first in the list, then `meter_gadget` (which must come before `prop_bust` for the lid's metal), `prop_bust`, `interaction`.
+- **Test change, not module change:** `tests/prop-bust.test.cjs` named the prop's position in the list as `scenes[1]`. It moved to `scenes[2]` when `character_stage` was added at the front. The six assertions now accept any index (`scenes[\d+]`). Their check of the scene name is unchanged.
+
+### 12.3 Scene catalogue row
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `character_stage` | The chameleon on its branch (set A). In the opening part (up to 7.8 s) a leafy backdrop changes colour through its keys, the skin follows it for a moment and then pulses with a glow, and the leaves move. The set is hidden from 7.8 s to 54.8 s. In the finale part the skin's colour cycles and sparkles grow around it. | `hero`, `backdrop`, `leaves`, `myth`, `pulse`, `shown`, `finale` (README, "Scene catalogue") | 20 word anchors; 3 plain times (window 0 s and 62 s, and the first backdrop key at 0 s) |
+
+### 12.4 Word anchors: counts
+
+- Literal times in the scene: **23** (window 0 s and 62 s; the 10 backdrop keys; 4 myth fade ends; 2 pulse ends; 2 visibility times; 1 finale start; 2 sparkle ends).
+- Word anchors: **20 of 23**. Plain `{time}`: **3 of 23** (window 0 s, window 62 s, backdrop key at 0 s; the nearest caption edge is 0.434 s away for 0 s, and 1.36 s away for 62 s).
+- Every word anchor resolves through `engine/anchors.js` to exactly the legacy number (checked in `tests/character-stage.test.cjs`, "the word anchors resolve to exactly the legacy times (Object.is), one by one").
+
+| Literal (s) | Word anchor used | Gap to the edge |
+|---|---|---|
+| 1.2 (backdrop key) | "chameleons" end, occ 1 | 0.08 s |
+| 1.3 (myth fade-in start) | "chameleons" end, occ 1 | 0.18 s |
+| 1.9 (backdrop key and myth fade-in end) | "to" end, occ 1 | 0.08 s |
+| 2.5 (backdrop key) | "their" end, occ 1 | 0.10 s |
+| 3.1 (backdrop key) | "That's" start, occ 1 | 0.28 s |
+| 3.22 (myth fade-out start) | "That's" start, occ 1 | 0.16 s |
+| 3.5 (myth fade-out end) | "That's" end, occ 1 | 0.06 s |
+| 3.6 (backdrop key) | "That's" end, occ 1 | 0.04 s |
+| 4.1 (backdrop key) | "they" start, occ 1 | 0.20 s |
+| 4.9 (backdrop key) | "don't." end, occ 1 | 0.18 s |
+| 5.3 (pulse start) | "So" start, occ 1 | 0.04 s |
+| 5.5 (backdrop key) | "So" end, occ 1 | 0.06 s |
+| 6.2 (pulse end) | "do" end, occ 2 | 0.06 s |
+| 7.8 (visibility: opening part ends) | "skin" end, occ 1 | 0.10 s |
+| 8 (backdrop key) | "skin" end, occ 1 | 0.10 s |
+| 54.8 (visibility: finale part starts) | "language." end, occ 1 | 0 s |
+| 55.2 (finale start) | "It's" start, occ 2 | 0.12 s |
+| 55.3 (sparkles start) | "It's" start, occ 2 | 0.02 s |
+| 56.2 (sparkles end) | "most" end, occ 1 | 0.20 s |
+
+(The offsets are in `kit/storyboards/chameleon/storyboard.json`, `scenes[0]`. Each one was chosen so the resolved double equals the legacy number.)
+
+### 12.5 Regression (strict: zero differing pixels, tolerance 0)
+
+| Check | Result | Log |
+|---|---|---|
+| (1) Default timestamps, both runs (main 22 frames; tag-code 73 frames, with tag probes) | **PASS**: main 22 of 22; tag-code 73 of 73 | `kit/render/stage2-logs/groupD-regress-default.txt` |
+| (2) Sweep, both runs: 0 and 0.1, every 0.5 s from 0.5 to 8, the 13 edges 1.29 to 7.81, the visibility edges 54.79, 54.81, 55.19, 55.21, and every 0.5 s from 54.5 to 61 (49 timestamps) | **PASS**: main 49 of 49; tag-code 49 of 49 | `kit/render/stage2-logs/groupD-regress-sweep-0-8-and-54.5-61.txt` |
+| (3) Rebuilt single-file page `build/chameleon.html`, main run, default timestamps | **PASS**: 22 of 22 | `kit/render/stage2-logs/groupD-regress-built-main.txt` (build log: `groupD-build.txt`) |
+
+No frame differed in any run, so no allowed exception was used and no creation-order fix was needed.
+
+### 12.6 Test results
+
+Each file was run on its own. Logs in `kit/render/stage2-logs/`. The five files marked "final" were run once more at the end, after the last edits.
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupD-test-anchors.txt` |
+| tracks | 16 | 16 | 0 | `groupD-test-tracks.txt` |
+| colors | 31 | 31 | 0 | `groupD-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file, now including `assets/chameleon.js` and `scenes/character_stage.js`) | 13 | 13 | 0 | `groupD-test-storyboard.txt` |
+| build | 20 | 20 | 0 | `groupD-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupD-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupD-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupD-test-render.txt` |
+| prop-bust (final) | 16 | 16 | 0 | `groupD-final-prop-bust.txt` |
+| timeline (final; new test for the window at 0) | 14 | 14 | 0 | `groupD-final-timeline.txt` |
+| meter-gadget (final) | 15 | 15 | 0 | `groupD-final-meter-gadget.txt` |
+| interaction (final) | 15 | 15 | 0 | `groupD-final-interaction.txt` |
+| character-stage (final, new) | 17 | 17 | 0 | `groupD-final-character-stage.txt` |
+
+Total: **231 tests** in 13 files (170 without a browser, 61 with one). `package.json` lists `tests/character-stage.test.cjs`.
+
+The character-stage test rebuilds the legacy set-A formulas inside the test and compares each part with the module's objects, bit for bit (`Object.is`), at 29 times from 0 to 61.1 s. It uses the real three.js and the real chameleon model; only the canvas is a stand-in for the scale texture.
+
+### 12.7 Internal look (kept in `scenes/character_stage.js` and `assets/chameleon.js`, one line each)
+
+These are not per-video values. Every video would use the same look for this scene type.
+
+- `SWAY_SPEED = .5`, `SWAY_SIZE = .1`: how the head sways from side to side (the opening part); the finale uses the same speed.
+- `BREATH_SPEED = 2.2`, `BREATH_SIZE = .012`: the body stretches a little up and down.
+- `PULSE_SPEED = 9`: how fast the skin glow pulses (the amount is a param).
+- `SKIN_TINT = 1.4`, `SKIN_SHADE = .55`: the two leaf shades, as multiples of the backdrop colour.
+- `BACKDROP_SIZE = 48`, `BACKDROP_Z = -7`: the backdrop is a square far behind the leaves.
+- `LEAF_BOB_SPEED = .8`, `LEAF_BOB = .25`: how the leaves rise and fall.
+- `LEAF_TURN_SPEED = .5`, `LEAF_TURN = .4`: how the leaves turn.
+- Leaf shape (`scale .9 + hash*.9`, `.12`, `.45 + hash*.3`), the leaf geometry (sphere 12 by 9), and the seeded leaf offsets (hash numbers 3, 7, 11, 17, 23, 29): the leaf look, and the seeded layout the storyboard limits.
+- `SPARKLE_COUNT = 70`, `SPARKLE_SIZE = .3`, `SPARKLE_OPACITY = .9`: how many sparkles, how big, how bright.
+- `SPARKLE_WHITE = 0xffffff`: the sparkle colour is the look of this scene.
+- The sparkle motion (speeds .25 and .35, radius 2 plus up to 3.2, a height spread of 8, and a sine of .3): how the sparkles drift.
+- The chameleon model and its scale texture (`assets/chameleon.js`, geometry and materials, unchanged): asset geometry, allowed.
+
+### 12.8 Chameleon-specific leftovers (still in `chameleon_legacy.js` or in this module, for later groups)
+
+- **The finale block** of `character_stage` (colour cycle, emissive, yaw amplitude, sparkle window) is in this module now, for group E to review (see 12.2).
+- **The `shown` and `myth` names.** The storyboard keys `myth` (for the opening part), `shown.myth_until` and `finale_from` come from this video's story. A new video could want other names; stage 3 should decide.
+- **The camera** (the `ck(...)` list and the finale orbit, which uses `OFF.A`) and the **light table** (the finale rim from 55.2 s in `applyLights`) are still in the legacy file.
+- **The literal `61.1`** in `engine/core.js` (frame clamp) and in the legacy camera: unchanged, already on the group E list.
+- **Sets L and P** still use the legacy names `WHITE`, `tmpC2` and `GREY`, and the legacy alias `makeChameleon2`.
+- **The leaf count, spread and depth** and the backdrop keys are this video's values (the storyboard states them).
+
+### 12.9 Creation-order notes (updated)
+
+1. **Object creation order.** The hero, backdrop, leaves and sparkles are now made by the timeline, after the legacy scene, instead of before sets S, L and P. No pixel changed in any run. Groups B and C also moved their objects this way.
+2. **Leaf colours not written at creation.** Their starting colours were overwritten on every frame before the first draw. No pixel changed.
+3. **Shared working colours.** Set A now uses its own working colours (the legacy shared `tmpC` is no longer written by set A). Set A's update now runs after the legacy update, not before set S. Set A shares no object with other sets, and every value is written before it is read, so no pixel changed.
+4. **One scale texture per page.** The chameleon's scale texture is still shared by every chameleon on the page (the legacy and the module use the same cache).
+5. **List order.** `character_stage` is first, then `meter_gadget` (the lid's metal rule, see the stage 2 report Group B, 10.7), then `prop_bust`, then `interaction`.
+6. **Hero materials are not freed by `dispose()`.** The page is never torn down, so this does not matter now. A later group that tears scenes down should free them.
+
+### 12.10 Not checked, or unsure
+
+- The 1080x1920 full render through `tools/render.cjs` was not run in this group.
+- The skeptic review loop was not run here.
+- Free memory was checked by PowerShell before each long run: 4.21, 4.24, 4.05, 4.21, 3.93 and 3.89 GB (the readings are real, not estimates). No run was stopped.
+- The engine change (the window at t = 0) is outside this scene's module. It is small and tested, but it is a change to the engine that Jacob should know about.
+- The chapter tag line: unchanged; the chameleon storyboard keeps `chapter_tags` false.
+
+### 12.11 Files changed in this group
+
+Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyboard.json`, `kit/template/engine/timeline.js`, `kit/template/index.html`, `kit/template/scenes/chameleon_legacy.js`, `kit/tests/prop-bust.test.cjs` (index loosened, see 12.2), `kit/tests/storyboard.test.cjs` (caption-rule list), `kit/tests/timeline.test.cjs` (new test for the window at 0), `kit/reports/stage2-report.md`.
+
+New: `kit/template/scenes/character_stage.js`, `kit/template/assets/chameleon.js`, `kit/schema/scenes/character_stage.schema.json`, `kit/tests/character-stage.test.cjs`.
+
+`kit/build/chameleon.html` was rebuilt (ignored by git).

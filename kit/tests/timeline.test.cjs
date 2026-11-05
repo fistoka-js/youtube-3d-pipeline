@@ -119,6 +119,19 @@ test('a scene is shown only strictly between its window ends, and gets its progr
   assert.equal(log.updates.length, 1, 'update runs only while the scene is shown');
 });
 
+test('a window that starts at 0 is shown at t = 0 (the first frame); a window that starts later is not shown at its own start', () => {
+  const log = newLog();
+  const mod = fakeModule(log);
+  const list = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } } }, { type: mod.type, window: { from: { time: 1 }, to: { time: 5 } } }];
+  const tl = timeline.build(list, { THREE: {}, scene: fakeScene(), words: WORDS });
+  tl.update(0);
+  assert.equal(log.updates.length, 1, 'the window from 0 is updated at t = 0');
+  assert.deepEqual(log.updates[0], { t: 0, local: 0 }, 'its progress is 0 at its start');
+  assert.equal(tl.scenes[1].from, 1);
+  tl.update(1);
+  assert.equal(log.updates.length, 2, 'only the window from 0 is updated at t = 1 (the other is still strictly after its start)');
+});
+
 test('update is a pure function of t: the same t gives the same result, in any order', () => {
   const log = newLog();
   const mod = fakeModule(log);

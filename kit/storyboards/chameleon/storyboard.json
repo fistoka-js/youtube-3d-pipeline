@@ -192,6 +192,32 @@
   ],
   "scenes": [
     {
+      "type": "character_stage",
+      "window": {"from": {"time": 0}, "to": {"time": 62}},
+      "set": "A",
+      "params": {
+        "hero": {"position": [-0.25, 0.1, 0], "tilt": 1, "yaw": -0.6, "skin": "#4faa4a"},
+        "backdrop": {"keys": [
+        {"at": {"time": 0}, "color": "#2f7d3a"},
+        {"at": {"word": "chameleons", "occ": 1, "edge": "end", "offset": 0.07999999999999985}, "color": "#2f7d3a"},
+        {"at": {"word": "to", "occ": 1, "edge": "end", "offset": -0.08}, "color": "#d9722a"},
+        {"at": {"word": "their", "occ": 1, "edge": "end", "offset": 0.1}, "color": "#d9722a"},
+        {"at": {"word": "thats", "occ": 1, "edge": "start", "offset": -0.2799999999999998}, "color": "#6a3fb0"},
+        {"at": {"word": "thats", "occ": 1, "edge": "end", "offset": 0.04}, "color": "#6a3fb0"},
+        {"at": {"word": "they", "occ": 1, "edge": "start", "offset": -0.2}, "color": "#d9722a"},
+        {"at": {"word": "dont", "occ": 1, "edge": "end", "offset": -0.18}, "color": "#d9722a"},
+        {"at": {"word": "so", "occ": 1, "edge": "end", "offset": -0.06}, "color": "#2f7d3a"},
+        {"at": {"word": "skin", "occ": 1, "edge": "end", "offset": 0.1}, "color": "#2f7d3a"}
+        ]},
+        "leaves": {"count": 20, "spread_x": 11, "spread_y": 14, "depth_near": -1.5, "depth": 4.5},
+        "myth": {"fade_in": {"from": {"word": "chameleons", "occ": 1, "edge": "end", "offset": 0.18}, "to": {"word": "to", "occ": 1, "edge": "end", "offset": -0.08}}, "fade_out": {"from": {"word": "thats", "occ": 1, "edge": "start", "offset": -0.1599999999999997}, "to": {"word": "thats", "occ": 1, "edge": "end", "offset": -0.06}}, "skin_lag": 0.12, "skin_lift": 0.12},
+        "pulse": {"window": {"from": {"word": "so", "occ": 1, "edge": "start", "offset": -0.04}, "to": {"word": "do", "occ": 2, "edge": "end", "offset": -0.06}}, "amount": 0.14},
+        "shown": {"myth_until": {"word": "skin", "occ": 1, "edge": "end", "offset": -0.10000000000000053}, "finale_from": {"word": "language", "occ": 1, "edge": "end", "offset": 0}},
+        "finale": {"from": {"word": "its", "occ": 2, "edge": "start", "offset": -0.12}, "colour_speed": 0.85, "colour_phase": -1.2, "emissive": 0.2, "yaw_amp": 0.15,
+          "sparkles": {"from": {"word": "its", "occ": 2, "edge": "start", "offset": -0.02}, "to": {"word": "most", "occ": 1, "edge": "end", "offset": 0.2}}}
+      }
+    },
+    {
       "type": "meter_gadget",
       "window": {"from": {"word":"red","occ":1,"edge":"start","offset":-0.09999999999999432}, "to": {"word":"to","occ":4,"edge":"end","offset":0.04}},
       "set": "T",
