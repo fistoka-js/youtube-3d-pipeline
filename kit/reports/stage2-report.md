@@ -505,11 +505,11 @@ These are not per-video values. Every video would use the same look for this pro
 - Set A (the chameleon on its branch) and its backdrop colour table, the myth and finale times (3.22, 5.1, 55.2, 56, 58 s), the "?" and "X" icon times, and the sparkle code.
 - Set S (layers): SUPERSEDED by section 13. Group E moved set S out of the legacy file: the four layer labels, their times and the `grnKeys` list are now in `storyboards/chameleon/storyboard.json` (`scenes[4]`) and `scenes/layer_stack.js`.
 - Set L (lattice): `NN = 4` lattice size, the wave-photon time windows, and the chameleon near the lattice.
-- Set P (social): the two characters, hearts, bolts, sun and ghost-icon times, `s1Keys` and `s2Keys`.
+- Set P (social): SUPERSEDED by section 14. Group F moved the two characters, hearts, bolts, sun and grey-picture times, and `s1Keys` and `s2Keys`, into `storyboards/chameleon/storyboard.json` (`scenes[5]`) and `scenes/character_pair.js`.
 - The wavelength track `WAVE_KEYS` (its literal times and values) and its cosine tail `.5 + .4 cos(1.4 t)`.
 - The camera path `CAM` (all `ck(...)` keys, the `OFF` set positions 0, 40, 80, 120, 160) and the finale orbit.
 - The light table `SC` and its special cases (physics tint 15.2–45 s, red flash at 49.3 s, finale rim from 55.2 s).
-- Set P's `makeChameleon2` character geometry and the scale texture (assets, allowed).
+- Set P's `makeChameleon2` character geometry and the scale texture (assets, allowed). SUPERSEDED by section 14: set P's characters are made by `assets/chameleon.js`, the same model as before.
 - The literal `61.1` in `engine/core.js` (frame clamp) and in the legacy camera stays for the final camera and lights pass (group E did not change it).
 
 ### 9.9 Not checked, or unsure
@@ -901,7 +901,7 @@ These are not per-video values. Every video would use the same look for this sce
 - **The `shown` and `myth` names.** The storyboard keys `myth` (for the opening part), `shown.myth_until` and `finale_from` come from this video's story. A new video could want other names; stage 3 should decide.
 - **The camera** (the `ck(...)` list and the finale orbit, which uses `OFF.A`) and the **light table** (the finale rim from 55.2 s in `applyLights`) are still in the legacy file.
 - **The literal `61.1`** in `engine/core.js` (frame clamp) and in the legacy camera: unchanged; it stays for the final camera and lights pass.
-- **Sets L and P** still use the legacy names `WHITE`, `tmpC2` and `GREY`, and the legacy alias `makeChameleon2`.
+- **Sets L and P** still use the legacy names `WHITE`, `tmpC2` and `GREY`, and the legacy alias `makeChameleon2`. *Historical (as of group D): group F removed set P's `tmpC2` and `GREY` (section 14.10); `WHITE` and `makeChameleon2` remain for set L.*
 - **The leaf count, spread and depth** and the backdrop keys are this video's values (the storyboard states them).
 
 ### 12.9 Creation-order notes (updated)
@@ -952,7 +952,7 @@ Status: this section describes the state after review round 2 fixes. The skeptic
 - **Limits (fix 1 of the review round).** `plan()` enforces every limit the schema states: slide distance 0 to 50; both staggers 0 or more; each darken key only `at` and `v`, with `v` from 0 (light) to 1 (dark); layer names with at least one non-space character. The schema has the same limits, and a test checks each refused case in both.
 - **Glow amounts (.28 and .3) and the flicker (.7, .3, speed 5) stay internal.** They are the look of the glow. The glow windows and colours are parameters.
 - **The slide distance (7) is a parameter.** A different video could want slabs to come in from further or nearer.
-- **Scene order.** `layer_stack` is last in the list. Its objects are made after the legacy scene and after the other scenes, so the creation order of set S is now later than sets L and P. No pixel changed in any run (see 13.10).
+- **Scene order.** *Historical (as of group E): `layer_stack` was last in the list; group F added `character_pair` after it.* `layer_stack` was last in the list. Its objects are made after the legacy scene and after the other scenes, so the creation order of set S is now later than sets L and P. No pixel changed in any run (see 13.10).
 
 ### 13.3 Scene catalogue row
 
@@ -1121,3 +1121,171 @@ Output of this round:
 
 Test, run in the foreground:
 - `node --test tests/storyboard.test.cjs`: ℹ tests 13, ℹ pass 13, ℹ fail 0 (log: `kit/render/stage2-logs/groupE-fix5-test-storyboard.txt`)
+
+## 14. Group F: character_pair (set P, the two chameleons, hearts, bolts, sun, grey pictures)
+
+Status: the fixer's work is done. Every regression frame passed on the first full run (no frame differed). The layer-stack test failed once on its first run (an assertion about the scene order, see 14.7) and passed after that assertion was corrected. Review round 1 fixes are listed in 14.13. The skeptic review loop has NOT been run here; the main conversation runs it. Nothing is committed and nothing is pushed.
+
+### 14.1 What was built (plain language)
+
+- **Set P moved out of the chameleon scene.** The two small chameleons, the six hearts, the two bolts, the sun (its core and eight rays), the three grey pictures, and the colour changes of both chameleons now live in `template/scenes/character_pair.js`. The legacy file keeps set L, the lights and the camera.
+- **One scene entry.** `scenes[5]` of the storyboard is `character_pair`, window 44.6 s to 56.6 s, set `"P"`, with every value written out.
+- **Schema.** `kit/schema/scenes/character_pair.schema.json` is the same object the module exports (a test checks they match).
+- **Engine change: none.** `engine/timeline.js` and `engine/tracks.js` are used as they were. Each character's skin colour track is a private track of this scene (like `darken` in set S), so no new global track name was added.
+
+### 14.2 Choices I made (ambiguity rule, flagged)
+
+- **Type name: `character_pair`.** The set is two characters plus effect pictures (hearts, bolts, a sun, grey pictures). "Pair" says what the scene is. "social" is this video's topic label, so I did not use it in the type name, and a second video with two characters should be able to use the type. Stage 3 may want to rename it if a second topic needs something else; no name in the code is tied to the chameleon.
+- **Window: 44.6 s to 56.6 s, from the code.** The brief said "roughly 45.5 to 55.2 s". The legacy code shows the set on from 44.6 s and off after 56.6 s, so I used the code.
+- **The dimming belongs to the first character only.** The legacy code tinted chameleon 1 toward olive (#2c3a22) and did not tint chameleon 2. So `dim` is an optional field of `first` only, and the chameleon storyboard leaves it out of `second`. The schema and plan refuse `dim` on `second` by name (review round 1, fix 1).
+- **The red flash and the camera shake are not in set P.** The brief placed them in `updP(t)`. They are not: the red flash is in `applyLights` and the shake is in `placeCamera`, both in `chameleon_legacy.js`. As the brief asked for camera and light literals, they stay where they are (see 14.9).
+- **Icon kinds are "heart", "bolt" and "sun" only.** These are the three pictures set P uses. `assets/sprites.js` also has "x", "q" and "glow"; they are not offered to this scene.
+- **Numeric colours are refused** (text only, as the schema says). This follows the group-wide note in section 13.14. The other scene modules still accept numbers; that is not changed here (see 14.11).
+- **Caption and word anchors.** The 47 times are word anchors (see 14.4). Where the same moment appears in several places (for example 51.9 s starts the dimming's out ramp, the grey window, the sun's out ramp and the grey pictures' fade in), each is its own anchor in the storyboard, copied from the legacy literal, as group E did for 15.2 s. Within the module, the hearts' phase origin uses the hearts' own in-window start (one value, not a second copy).
+
+### 14.3 Scene catalogue row
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `character_pair` | Two chameleons side by side (set P). Hearts drift from the first to the second, two bolts flicker between them, a sun shines over the first, and three grey pictures fade out one after another. The first character is dimmed in its window, and both turn grey together. | `first`, `second`, `grey`, `hearts`, `bolts`, `sun`, `icons` (README, "Scene catalogue") | all 47 time values are word anchors (none is a plain time) |
+
+### 14.4 Word anchors: counts
+
+- Literal times in set P (one per place the legacy code wrote them): **47**. Window 2; skin keys 21 (11 for chameleon 1, 10 for chameleon 2); dim 4; grey 2; hearts 4; bolts 6; sun 4; grey pictures 4.
+- Word anchors: **47 of 47**. Plain `{time}`: **0 of 47**.
+- Nearest caption word edge within 0.3 s, ties to the earlier edge (picked by a scratch script). Gaps are between 0 and 0.2 s; the largest (0.2 s) is the first character's key at 47.6 s.
+- Each anchor was checked by the anchor resolver with `Object.is` against the legacy double (`anchors.test` for this scene: "the anchors resolve to exactly the legacy times", all 47).
+- The time 54.8 s is exactly a word edge (offset 0).
+
+### 14.5 Regression (strict: zero differing pixels, tolerance 0)
+
+**The code these logs cover: the final code, after the review round 1 fixes (section 14.13) and the round 2 comment-only edits to `chameleon_legacy.js`.** The full set below was run again on that code, one browser job at a time, in the foreground.
+
+| Check | Result | Log |
+|---|---|---|
+| (1) Default timestamps, both runs | **PASS**: main 22 of 22; tag-code 73 of 73 | `kit/render/stage2-logs/groupF-final-regress-default.txt` |
+| (2) Sweep, both runs: 81 timestamps (every 0.5 s from 44.5 to 56.5, plus 0.01 s before and after each of the 47 anchored times; the list in 14.6) | **PASS**: main 81 of 81; tag-code 81 of 81 | `kit/render/stage2-logs/groupF-final-regress-sweep.txt` |
+| (3) Rebuilt single-file page `kit/build/chameleon.html` (build log `groupF-final-build.txt`), main run, default timestamps | **PASS**: 22 of 22 | `kit/render/stage2-logs/groupF-final-regress-built-main.txt` |
+
+No frame differed in any final run, so no allowed exception was used and no creation-order fix was needed.
+
+Free memory checked by PowerShell before each final long run: 3.59 GB (default), 3.48 GB (sweep), 2.76 GB (build), 2.89 GB (built main). Each reading was above the 2 GB stop line. No process was killed.
+
+**Older logs (pre-round-1 code, kept for history, not the final result):** the first full set ran before the round 1 fixes (the `dim` restriction and the ray-step expression). Its logs are `groupF-regress-default.txt`, `groupF-regress-sweep.txt`, `groupF-regress-built-main.txt` and `groupF-build.txt`. They all passed (22 of 22, 73 of 73, 81 of 81, 81 of 81, 22 of 22). The four-timestamp run after round 1 is `groupF-fix1-regress-times.txt` (4 of 4 in both runs). Free memory before the older runs: 5.09 GB (build test), 5.01 GB (chapter-tags), 4.88 GB (regress test), 4.77 GB (render test), 4.83 GB (default regress), 4.82 GB (sweep), 4.94 GB (build), 4.93 GB (built main).
+
+### 14.6 The sweep timestamps
+
+The list was built by a scratch script (not in the project) from the legacy numbers: 44.5 to 56.5 in steps of 0.5, and each of the 47 anchored times minus and plus 0.01 s (rounded to 3 decimals). Result: 81 times. The two window edges (44.6 and 56.6) are in the list as their own times; the scene is hidden at 44.5 and 56.5.
+
+### 14.7 Test results
+
+Each file was run on its own, in its own command. Logs in `kit/render/stage2-logs/`.
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupF-test-anchors.txt` |
+| tracks | 16 | 16 | 0 | `groupF-test-tracks.txt` |
+| colors | 31 | 31 | 0 | `groupF-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file, now including `scenes/character_pair.js`) | 13 | 13 | 0 | `groupF-test-storyboard.txt` |
+| build | 20 | 20 | 0 | `groupF-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupF-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupF-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupF-test-render.txt` |
+| prop-bust | 16 | 16 | 0 | `groupF-test-prop-bust.txt` |
+| timeline | 14 | 14 | 0 | `groupF-test-timeline.txt` |
+| meter-gadget | 15 | 15 | 0 | `groupF-test-meter-gadget.txt` |
+| interaction | 15 | 15 | 0 | `groupF-test-interaction.txt` |
+| character-stage | 17 | 17 | 0 | `groupF-test-character-stage.txt` |
+| layer-stack | 16 | 16 | 0 | `groupF-test-layer-stack.txt`. The first run (log `groupF-test-layer-stack-run1-failed.txt`) failed one test: it asserted that layer_stack is the LAST scene in the storyboard, and group F had appended character_pair after it. The assertion was changed to "layer_stack is scenes[4] and character_pair follows it"; the module and the numbers were not changed. |
+| character-pair (new) | 18 | 18 | 0 | `groupF-test-character-pair.txt` (after review round 1: `groupF-fix1-test-character-pair.txt`) |
+
+Totals: 265 tests in 15 files (204 without a browser, 61 with one). The README now says so.
+
+### 14.8 Internal look (kept in `scenes/character_pair.js`, one line each)
+
+Completeness: every numeric literal in the module's look section (the constants above `build`) and in `build()` is listed below, except 0, 1 and 2, which are used as indices, identities and the unit sphere's radius (for example `[0]`, `1 - ds`, `SphereGeometry(1, ...)`). The `plan()` and `schema` numbers are limits (the same ones the schema states), not look, and are not listed. The audit: a script read `build()`; the only literals left in it are 0, 1 and 2 (the 2 is in the ray step, a full turn over RAY_COUNT, and in the half turn `PI / 2`), and each module-level constant was checked against this list by hand.
+
+These are not per-video values. Every video would use the same look for this scene type.
+
+- `GLOW = .1`: the glow a character gets as it turns grey, scaled by how grey it is.
+- `EYE_PHASE_FIRST = 0`, `EYE_PHASE_SECOND = 2`: the two characters' eyes look about out of step (the phase passed to `look`).
+- `SWAY_SIZE = .03`, `SWAY_SPEED_FIRST = 1.3`, `SWAY_SPEED_SECOND = 1.1`, `SWAY_PHASE_SECOND = 1`: each body rocks a little (how far, how fast, and the second body's phase).
+- `HEART_SPEED = 1.1`: how fast the hearts travel along their path (cycles per second).
+- `HEART_WOBBLE = .35`, `HEART_WOBBLE_FREQ = 9`: the hearts' sideways wobble (how far, and how often along the path).
+- `HEART_BASE = .6`, `HEART_GROW = .5`, `HEART_FLICKER = .12`, `HEART_FLICKER_SPEED = 12`: the heart's size (its base, its swell) and its flicker.
+- `BOLT_BASE = .75`, `BOLT_FLICKER = .25`, `BOLT_FLICKER_SPEED = 30`, `BOLT_PHASE = 2`: the bolt's brightness flicker, with a phase step of 2 per bolt.
+- `BOLT_PULSE = .08`, `BOLT_PULSE_SPEED = 25`: the bolt's size pulse.
+- `SUN_SPIN = .6`: how fast the sun turns about its axis.
+- `SUN_CORE = .5`, `SUN_SEGMENTS_W = 28`, `SUN_SEGMENTS_H = 20`: the sun's core is a smooth ball of radius .5 (the sun's overall size is a parameter).
+- `RAY_COUNT = 8`, `RAY_RING = .85`, `RAY_RADIUS = .1`, `RAY_LENGTH = .45`, `RAY_SEGMENTS = 8`: eight cone rays around the core (their ring radius, cone size and sides). The step between rays is one full turn (`2 * PI`) divided by RAY_COUNT; for 8 rays it is bit-identical to the old `i * PI / 4` (test: "the eight sun rays sit at the legacy angles").
+- `SHOW_ABOVE = .01`: a sun below this size is hidden, the same rule the sprites use.
+- `GHOST_OPACITY = .75`, `GHOST_PULSE = .06`, `GHOST_PULSE_SPEED = 3`: the grey pictures' strength and their pulse.
+
+Moved to the storyboard (not internal): every time, every colour, every position, turn, scale and size of the characters, the skin tracks, the counts of hearts and bolts, the list of pictures and their kinds, the hearts' path, the sun's position and both its colours, and the fade-out stagger.
+
+### 14.9 Chameleon-specific leftovers (still in `chameleon_legacy.js` or in this module, for stage 3)
+
+- **Two characters, named "first" and "second".** The scene assumes exactly two characters; only the first can be dimmed.
+- **Icon kinds and what they mean.** The three kinds (heart, bolt, sun) and their roles (the hearts travel from one character to the other, the bolts sit between them, the sun sits over the first) are this video's picture set. The module does not know their meaning, but the layout (`hearts.from`/`to`, the bolts' positions) is written for this video.
+- **Grey as the end state.** Both characters and the grey pictures go grey together; the grey colour and window are parameters, but the idea that the characters "turn grey" is this video's.
+- **Camera (legacy file, not moved).** The camera keys use `OFF.P` six times (`ck(46.2, OFF.P, ...)`, 48.1, 49.3, 50.5, 51.9, 55.0). Their times are camera times, not set P values; 49.3, 50.5 and 51.9 happen to equal set P times, which is a coincidence of the old code, not a link.
+- **Camera shake (legacy file, not moved).** `placeCamera` shakes the camera from 49.3 s to 50.5 s (`seg(t, 49.3, 49.5) * (1 - seg(t, 50.3, 50.5)) * .1`). The same shake in the old code is not linked to the bolts.
+- **Red flash (legacy file, not moved).** `applyLights` flashes the rim and background red from 49.3 s to 50.8 s, with the colour `0xff2a2a` and strengths .8 and .12. The same times are used by the bolts but are not linked.
+- **Lights (legacy file, not moved).** The light table `SC` has rows at 45.47 s and 51.88 s that belong to the same beats as set P, and `applyLights` has the physics tint from 15.2 s to 45.5 s and the finale rim from 55.2 s. None of them read set P objects.
+- **The stars (legacy file, not moved).** The drifting dust uses `OFF.P` for its spread (`OFF.P + 45`). It reads the set position, not set P's objects.
+- **The literal `61.1`** in `engine/core.js` and in the legacy camera: unchanged, as in group D and E.
+
+### 14.10 Creation-order notes
+
+1. **Object creation order.** The set P objects are now made by the timeline, after the legacy scene (which still holds set L) and after the scenes for sets A, S and T (the storyboard lists `character_pair` last). Before, they were made inside the legacy scene, before the other scenes. Within set P the order is the legacy order: the first character, the second character, the six hearts, the two bolts, the sun group (core, then rays), the three grey pictures. The regression (every sampled frame) found no pixel difference from the change.
+2. **Shared working colours.** Set P no longer uses the legacy `tmpC2` or `GREY`; it uses its own colour objects. `tmpC` is still used by set L and the lights, which always write it before reading it. The removed `darkOlive` and `GREY` values are now parameters.
+3. **Geometry and material sharing.** The eight sun rays share one cone geometry and one material (the legacy made eight of each). Opaque objects are sorted by depth; all eight rays have the same colour, so no pixel changed (checked by the regression).
+4. **Dispose.** The module frees its own geometries, materials and sprite materials in `dispose()`. The two characters' materials are made by `assets/chameleon.js` and are not freed (the same as `character_stage`).
+5. **Legacy call removed.** `chameleon_legacy.js` no longer calls `updP(t)`. The draw of the set P objects now comes from the timeline, after the legacy update, as the other sets do.
+
+### 14.11 Not checked, or unsure
+
+- The full 1080 by 1920 render through `tools/render.cjs` was not run in this group (the brief asked for the regression, not a full render).
+- The skeptic review loop has not been run (the main conversation runs it).
+- The other scene modules (`prop_bust`, `meter_gadget`, `interaction`, `character_stage`) still accept numeric colours. This is the group-wide note in section 13.14, which said it is to be aligned in a later pass. It is still open; no other module was changed here.
+- The two characters' materials are not freed in `dispose()` (see 14.10 item 4).
+- The sun's ray geometry and material are shared (see 14.10 item 3). This is checked by the regression for the chameleon values only.
+- Node 18 and Node 20 were not run for the new test file (Node 24.14.1 was used).
+
+### 14.12 Files changed in this group
+
+Modified: `kit/README.md` (folder layout, storyboard row, test list, page table, the number-list paragraph, the scene catalogue row, the `character_pair` params and internal look, the stage status line, the test counts), `kit/package.json` (the test list), `kit/storyboards/chameleon/storyboard.json` (`scenes[5]` appended; the rest unchanged), `kit/template/index.html` (one script tag, after `layer_stack.js`), `kit/template/scenes/chameleon_legacy.js` (complete list: the set P block removed (the two characters, hearts, bolts, sun, grey pictures, the s1Keys and s2Keys lists, darkOlive, the updP function); the helper declarations that only set P used removed (sphG, tmpC2, GREY); the shared helper names it no longer reads removed (kf and popE from the math destructuring, makeSprite and setSprite from the sprite destructuring; iconTex is kept for the stars); the updP call removed from update(); the header comments changed (round 2, comments only); the file has no imports, it reads the shared objects from window.KIT), `kit/tests/storyboard.test.cjs` (caption-rule file list), `kit/tests/layer-stack.test.cjs` (the "scene is listed last" assertion became "scene is 4 and character_pair follows it"), `kit/reports/stage2-report.md` (this section).
+
+New: `kit/template/scenes/character_pair.js`, `kit/schema/scenes/character_pair.schema.json`, `kit/tests/character-pair.test.cjs`.
+
+`kit/build/chameleon.html` was rebuilt (ignored by git). Logs: `kit/render/stage2-logs/groupF-*.txt`.
+
+### 14.13 Review round 1 fixes (the coordinator's list, fixed in full)
+
+1. **`dim` is first-character only (bug).** The schema and `plan()` allowed `dim` on both characters, but `build()` read only `first.dim`, so a `second.dim` would have passed and been ignored. Choice (ambiguity rule): restrict, not extend. The schema now has `firstCharacter` (with `dim`) for `first` and `character` (without `dim`) for `second`; `plan()` refuses `second.dim` by name ("only the first character can be dimmed"). Chameleon output is unchanged because the chameleon storyboard never set `second.dim`. Test: "dim is allowed on the first character only". Schema file regenerated from the module (deep-equal test still passes).
+2. **Stale docs (bug).** README line 11 said sets L and P were in the legacy file, and the status line named groups A to E. Both now say set L (and the lights, the camera and the stars) stays in the legacy file, and group F is listed. README "number lists" paragraph no longer says the old `kf()` is in use (no scene calls it now). README `sets` row says the legacy scene reads the camera keys and the stars. Report: the historical lines for "Sets L and P still use WHITE, tmpC2 and GREY" (12.8) and "layer_stack is last in the list" (13.2) are marked historical; section 14.10 item 1 now says the legacy scene (which still holds set L) and the scenes for sets A, S and T.
+3. **Colour message (nitpick).** An unknown colour name used to get parseColor's text, which mentioned whole numbers. The message now says it is not a colour this module knows, and lists "#rgb" or "#rrggbb" text and the names the module accepts. Test: "an unknown colour name is refused with the names this module accepts".
+4. **Ray step from RAY_COUNT (nitpick).** The step is now `i * (2 * PI / RAY_COUNT)`. Checked with `Object.is` for i = 0 to 7 against the legacy `i * PI / 4` (all equal, script run before the change). Test: "the eight sun rays sit at the legacy angles, bit for bit". The `build()` literal audit now finds only 0, 1 and 2.
+5. **Wording (nitpick).** Section 14's status line no longer says "every check passed on the first full run" without qualification; it says the layer-stack test failed once on its first run and was corrected. Section 14.10 item 1 is fixed as in item 2 above.
+
+Test and regression output for this round:
+- `character-pair`: 18 of 18 (up from 15: new tests for item 1, item 3 and item 4). Log: `groupF-fix1-test-character-pair.txt`.
+- `storyboard`: 13 of 13. Log: `groupF-fix1-test-storyboard.txt`.
+- `timeline`: 14 of 14. Log: `groupF-fix1-test-timeline.txt`.
+- `layer-stack`: 16 of 16. Log: `groupF-fix1-test-layer-stack.txt`.
+- Regression at 44.61, 49.3, 53.4 and 56.59: main 4 of 4, tag-code 4 of 4, zero differing pixels. Log: `groupF-fix1-regress-times.txt`. Free memory before the run: 4.69 GB.
+- `kit/build/chameleon.html` rebuilt after this round (log `groupF-fix1-build.txt`).
+
+Counts changed with this round: `character-pair` has 18 tests, so the whole kit has 265 tests in 15 files (204 without a browser, 61 with one). README and the 14.7 table are updated to match.
+
+Note on earlier regression runs: the full default, sweep and rebuilt-page runs in 14.5 were made before this round's code changes (the `dim` restriction and the ray-step expression). The round's own regression is the four-timestamp run above, which is the one the coordinator asked for. The ray step is bit-identical for all eight rays (checked), and the `dim` restriction does not change the chameleon's values, but the full sweep was not re-run after this round. (Superseded: the full default, sweep and built-page runs were repeated on the final code; see 14.5 and 14.14.)
+
+### 14.14 Review round 2 (documentation items and the full re-run)
+
+1. **Legacy header and two comments (comments only, no code change).** The file header now says what is left (set L, the stars, the lights, the camera and the wavelength track) and lists the sets that moved out. The sprite comment names only `iconTex`, the one helper still read. The stale `popE` comment was removed. `node --check` passes on the file.
+2. **Full re-run on the final code.** Default timestamps (main 22 of 22, tag-code 73 of 73), the 81-time sweep (main 81 of 81, tag-code 81 of 81) and the rebuilt single-file page (main 22 of 22). Logs `groupF-final-*.txt`; see 14.5. The page `kit/build/chameleon.html` was rebuilt on the final code and re-tested. Section 14.5 now says which code the logs cover, and marks the older logs as pre-round-1.
+3. **Layer-stack explanation.** Section 14.7 now states the reason for the first failed run in its table row.
+4. **Section 9.8.** The two set P bullets are marked SUPERSEDED by section 14, like the set S bullet.
+5. **Section 14.12.** The file list for `chameleon_legacy.js` is complete (see that section).
+
+Tests on the final code: `character-pair` 18 of 18 (`groupF-final-test-character-pair.txt`); `storyboard` 13 of 13 (`groupF-final-test-storyboard.txt`).

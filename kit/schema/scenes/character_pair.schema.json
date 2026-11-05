@@ -1,0 +1,427 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type character_pair: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "first",
+    "second",
+    "grey",
+    "hearts",
+    "bolts",
+    "sun",
+    "icons"
+  ],
+  "properties": {
+    "first": {
+      "$ref": "#/$defs/firstCharacter"
+    },
+    "second": {
+      "$ref": "#/$defs/character"
+    },
+    "grey": {
+      "type": "object",
+      "required": [
+        "colour",
+        "window"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "hearts": {
+      "type": "object",
+      "required": [
+        "count",
+        "colour",
+        "size",
+        "from",
+        "to",
+        "z",
+        "in",
+        "out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "from": {
+          "$ref": "#/$defs/vec2"
+        },
+        "to": {
+          "$ref": "#/$defs/vec2"
+        },
+        "z": {
+          "type": "number"
+        },
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "bolts": {
+      "type": "object",
+      "required": [
+        "colour",
+        "size",
+        "positions",
+        "in",
+        "out",
+        "pop"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/vec3"
+          }
+        },
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        },
+        "pop": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "sun": {
+      "type": "object",
+      "required": [
+        "position",
+        "colour",
+        "ray_colour",
+        "size",
+        "in",
+        "out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "ray_colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "required": [
+        "colour",
+        "size",
+        "z",
+        "fade_in",
+        "fade_out",
+        "list"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "z": {
+          "type": "number"
+        },
+        "fade_in": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_out": {
+          "$ref": "#/$defs/staggered"
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/icon"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "staggered": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "stagger"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        },
+        "stagger": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "vec2": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      }
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "at",
+        "v"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/anchor"
+        },
+        "v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "skin": {
+      "type": "object",
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      }
+    },
+    "dim": {
+      "type": "object",
+      "required": [
+        "colour",
+        "in",
+        "out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "in": {
+          "$ref": "#/$defs/window"
+        },
+        "out": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": [
+        "position",
+        "yaw",
+        "scale",
+        "skin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "skin": {
+          "$ref": "#/$defs/skin"
+        }
+      }
+    },
+    "firstCharacter": {
+      "type": "object",
+      "required": [
+        "position",
+        "yaw",
+        "scale",
+        "skin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "skin": {
+          "$ref": "#/$defs/skin"
+        },
+        "dim": {
+          "$ref": "#/$defs/dim"
+        }
+      }
+    },
+    "icon": {
+      "type": "object",
+      "required": [
+        "kind",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "heart",
+            "bolt",
+            "sun"
+          ]
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

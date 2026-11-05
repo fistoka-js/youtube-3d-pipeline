@@ -1,20 +1,20 @@
-// Scene: the chameleon video as it was before the stage 2 split (the five sets, the lights and the camera).
-// What remains here is the original chameleon page, after sets A, S and T (the antenna, props, icons and skin slabs) were
-// moved into scene modules that the storyboard drives. The rest (sets L and P, the lights, the camera and the wavelength
-// track) is still this file's own code: the wavelength track is defined here (WAVE_KEYS) and read through the tracks module,
-// the wavelength colour comes from the colours module, and the renderer is made by engine/core.js.
+// Scene: what is left of the chameleon video's own scene code. It holds set L (the lattice), the stars, the lights, the camera
+// and the wavelength track. Sets A, P, S and T and the icons were moved into scene modules that the storyboard drives (see
+// the list below). The wavelength track is defined here (WAVE_KEYS) and read through the tracks module, the wavelength colour
+// comes from the colours module, and the renderer is made by engine/core.js.
 // Later groups turn each part into a scene module that the storyboard drives. Until then this file holds the values
 // of this one video (see kit/README.md, "Scene catalogue"). Stage 2, group A: the paint can, dye flask, X marks and atom
 // (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
 // glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C: the x and question icons of set A are now
 // scenes/interaction.js. Stage 2, group D: the chameleon on its branch (set A, its backdrop, leaves and finale) is now
 // scenes/character_stage.js, and the chameleon model is assets/chameleon.js. Stage 2, group E: the skin slabs (set S)
-// are now scenes/layer_stack.js. The set positions (OFF) come from the storyboard's "sets".
+// are now scenes/layer_stack.js. Stage 2, group F: the two small chameleons, hearts, bolts, sun and grey pictures (set P)
+// are now scenes/character_pair.js. The set positions (OFF) come from the storyboard's "sets".
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
   const KIT = window.KIT;
-  const { clamp, sstep, lerp, seg, lin, kf, hash, popE } = KIT.math;
+  const { clamp, sstep, lerp, seg, lin, hash } = KIT.math;
 
   KIT.scenes = KIT.scenes || {};
   KIT.scenes.chameleon = function (THREE, env) {
@@ -29,11 +29,10 @@ scene.add(ambient, keyL, rimL);
 /* world offsets of the five "sets": the storyboard's "sets" (one copy, read here; the scenes name their set) */
 const OFF = env.sets;
 
-// Texture and sprite helpers (iconTex, makeSprite, setSprite): assets/sprites.js, shared with the prop module.
-const { iconTex, makeSprite, setSprite } = env.sprites;
+// Texture helper (iconTex, used by the stars): assets/sprites.js, shared with the scene modules.
+const { iconTex } = env.sprites;
 
 /* ---------- chameleon built from simple primitives ---------- */
-const sphG = new THREE.SphereGeometry(1, 28, 20);
 const sphLo = new THREE.SphereGeometry(1, 12, 9);
 // The chameleon character is made by assets/chameleon.js (stage 2, group D). This alias keeps the old name.
 const makeChameleon2 = KIT.assets.chameleon.makeChameleon2;
@@ -41,9 +40,7 @@ const makeChameleon2 = KIT.assets.chameleon.makeChameleon2;
    SETS  (each narration beat has its own 3D set, placed far apart on X
    so the camera can fly between them)
    ===================================================================== */
-const tmpC = new THREE.Color(), tmpC2 = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
-const GREY = new THREE.Color(0x8c9298);
-// popE (the pop-in curve) is KIT.math.popE, see engine/math.js.
+const tmpC = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
 
 /* drifting dust / stars across the whole flight path */
 {
@@ -148,44 +145,8 @@ function updL(t) {
    Set T is no longer in this file. Its antenna (and the metal, the strip, the rings and the glow) is scenes/meter_gadget.js,
    and the paint can, flask and atom are scenes/prop_bust.js. Both sit at OFF.T, the position from the storyboard's "sets". */
 
-/* ---------------- SET P : social signals ---------------- */
-const gP = new THREE.Group(); gP.position.x = OFF.P; scene.add(gP);
-const B1 = makeChameleon2(THREE), B2 = makeChameleon2(THREE);
-B1.group.scale.setScalar(.72); B1.group.position.set(-.4, 2.9, 0); B1.group.rotation.y = -.3; gP.add(B1.group);
-B2.group.scale.setScalar(.72); B2.group.position.set(.4, -2.3, 0); B2.group.rotation.y = PI + .3; gP.add(B2.group);
-const hearts = [], bolts = [], ghosts = [];
-for (let i = 0; i < 6; i++) { const h = makeSprite('heart', 0xff5f8f, 1.0); gP.add(h); hearts.push(h); }
-for (let i = 0; i < 2; i++) { const b = makeSprite('bolt', 0xffe040, 2.3); b.position.set(i ? .5 : -.5, .2, 1.2); gP.add(b); bolts.push(b); }
-const sunG = new THREE.Group(); sunG.position.set(-1.8, 4.1, .4); gP.add(sunG);
-const sunCore = new THREE.Mesh(sphG, new THREE.MeshBasicMaterial({ color: 0xffc640, fog: false })); sunCore.scale.setScalar(.5); sunG.add(sunCore);
-for (let i = 0; i < 8; i++) { const r = new THREE.Mesh(new THREE.ConeGeometry(.1, .45, 8), new THREE.MeshBasicMaterial({ color: 0xffa020, fog: false }));
-  const a = i * PI / 4; r.position.set(Math.cos(a) * .85, Math.sin(a) * .85, 0); r.rotation.z = a - PI / 2; sunG.add(r); }
-[['heart', -1.0, .7], ['bolt', 0, -.2], ['sun', 1.0, .9]].forEach(([k, x, y]) => { const s = makeSprite(k, 0x9aa0a6, 1.5); s.position.set(x, y, 1.4); gP.add(s); ghosts.push(s); });
-const s1Keys = [[45.5, .18], [46.2, .6], [46.9, .3], [47.6, .75], [48.2, .5], [48.4, .55], [49.3, .55], [49.6, 1], [50.4, 1], [51.2, .4], [51.9, .4]];
-const s2Keys = [[45.5, .3], [46.5, .15], [47.5, .4], [48.2, .4], [49.0, .65], [49.3, .7], [49.7, 1], [50.4, .95], [51.2, .35], [51.9, .3]];
-const darkOlive = new THREE.Color(0x2c3a22);
-function updP(t) {
-  const show = t > 44.6 && t < 56.6; gP.visible = show; if (!show) return;
-  const dk = seg(t, 50.5, 51.2) * (1 - seg(t, 51.9, 52.4)), ds = seg(t, 51.9, 52.9);
-  wlColor(kf(s1Keys, t), tmpC).lerp(darkOlive, dk).lerp(GREY, ds); B1.setColor(tmpC, .1 * (1 - ds));
-  wlColor(kf(s2Keys, t), tmpC2).lerp(GREY, ds); B2.setColor(tmpC2, .1 * (1 - ds));
-  B1.look(t, 0); B2.look(t, 2); B1.group.rotation.z = Math.sin(t * 1.3) * .03; B2.group.rotation.z = Math.sin(t * 1.1 + 1) * .03;
-  // hearts drift from chameleon 1 to chameleon 2
-  const hv = seg(t, 48.2, 48.5) * (1 - seg(t, 49.3, 49.8));
-  hearts.forEach((h, i) => {
-    const ph = ((t - 48.2) * 1.1 + i / 6) % 1, x = lerp(1.0, -1.0, ph) + Math.sin(ph * 9 + i) * .35, y = lerp(3.2, -1.8, ph);
-    h.position.set(x, y, 1.0);
-    setSprite(h, hv * Math.sin(ph * PI), (.6 + .5 * Math.sin(ph * PI)) * (1 + .12 * Math.sin(t * 12 + i)));
-  });
-  // lightning between the two characters
-  const bv = seg(t, 49.3, 49.55) * (1 - seg(t, 50.3, 50.55));
-  bolts.forEach((b, i) => setSprite(b, bv * (.75 + .25 * Math.sin(t * 30 + i * 2)), popE(lin(t, 49.3, 49.6)) * (1 + .08 * Math.sin(t * 25 + i))));
-  // temperature: sun shines on chameleon 1
-  const sv = seg(t, 50.5, 51.0) * (1 - seg(t, 51.9, 52.4));
-  sunG.visible = sv > .01; sunG.scale.setScalar(sv * .7); sunG.rotation.z = t * .6;
-  // the lost language: grey symbols fade out
-  ghosts.forEach((s, i) => setSprite(s, .75 * seg(t, 51.9, 52.4) * (1 - seg(t, 53.4 + i * .3, 54.8 + i * .3)), 1 + .06 * Math.sin(t * 3 + i)));
-}
+/* ---------------- SET P : social signals (the two small chameleons, hearts, bolts, sun, grey pictures) ----------------
+   Set P is no longer in this file. It is scenes/character_pair.js, driven by the storyboard's "scenes" list, at OFF.P. */
 
 /* =====================================================================
    LIGHTING per beat (blended over 0.9 s at each scene change)
@@ -287,12 +248,12 @@ function placeCamera(t) {
   cam.setViewOffset(W, H * 1.14, 0, H * .14, W, H);             // lifts the subject above the caption zone
 }
     // The per-frame part, in the order the page always used: camera, lights, then the sets that are still here.
-    // Sets A, S and T and the icons are drawn by their own scene modules after this, through the timeline.
+    // Sets A, P, S and T and the icons are drawn by their own scene modules after this, through the timeline.
     return {
       update(t) {
         placeCamera(t);
         applyLights(t, camT);
-        updL(t); updP(t);
+        updL(t);
       },
     };
   };

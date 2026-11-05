@@ -89,8 +89,9 @@ test('kit/schema/scenes/layer_stack.schema.json is the same object as the module
   assert.deepEqual(file, mod.schema);
 });
 
-test('the chameleon storyboard layer_stack params pass the schema, and the scene is listed last, in set S', () => {
-  assert.equal(SCENE_INDEX, SB.scenes.length - 1);
+test('the chameleon storyboard layer_stack params pass the schema, and the scene is in set S (character_pair is listed after it, from stage 2 group F)', () => {
+  assert.equal(SCENE_INDEX, 4, 'layer_stack is scenes[4]');
+  assert.equal(SB.scenes[5].type, 'character_pair', 'character_pair follows it in the list');
   assert.deepEqual(check(mod.schema, SCENE.params), []);
   assert.equal(SCENE.set, 'S');
   assert.equal(SB.sets.S, 40);
