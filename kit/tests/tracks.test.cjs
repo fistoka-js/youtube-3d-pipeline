@@ -9,6 +9,13 @@ const fs = require('fs');
 const path = require('path');
 const T = require('../template/engine/tracks.js');
 
+test('has() says whether a track is defined, without throwing', () => {
+  assert.equal(T.has('no-such-track-for-has-test'), false);
+  T.define('has-test-track', [{ at: { time: 1 }, v: 0.5 }]);
+  assert.equal(T.has('has-test-track'), true);
+  assert.equal(T.has('constructor'), false, 'object keys such as constructor are not tracks');
+});
+
 const KIT = path.resolve(__dirname, '..');
 const REF = path.resolve(KIT, '..', 'render_test', 'index.html');
 const LEGACY = path.join(KIT, 'template', 'scenes', 'chameleon_legacy.js');

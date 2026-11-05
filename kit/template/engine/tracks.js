@@ -93,5 +93,10 @@
     return evaluate(registry[name], t);
   }
 
-  return { compile, define, value, evaluate, TrackError, EASES };
+  // True if a track with that name has been defined (no error). Scene modules use it to check their track name when built.
+  function has(name) {
+    return Object.prototype.hasOwnProperty.call(registry, name);
+  }
+
+  return { compile, define, value, evaluate, has, TrackError, EASES };
 });

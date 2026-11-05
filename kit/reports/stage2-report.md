@@ -526,3 +526,133 @@ These are not per-video values. Every video would use the same look for this pro
 Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyboard.json`, `kit/template/engine/core.js`, `kit/template/engine/math.js`, `kit/template/index.html`, `kit/template/scenes/chameleon_legacy.js`, `kit/tests/storyboard.test.cjs`, `kit/tools/build.cjs` (comment only), `kit/tools/storyboard.cjs`, `kit/reports/stage2-report.md`.
 
 New: `kit/template/scenes/prop_bust.js`, `kit/template/engine/timeline.js`, `kit/template/assets/sprites.js`, `kit/schema/scenes/prop_bust.schema.json`, `kit/tests/prop-bust.test.cjs`, `kit/tests/timeline.test.cjs`.
+
+## 10. Group B: meter_gadget (antenna, colour strip, rings, glowing tip)
+
+Status: built and checked. Nothing is committed and nothing is pushed. The default timestamps (both runs), the 38 to 47 s sweep (both runs), the extra frames at 44.285, 44.4 and 44.6 s (both runs) and the rebuilt single-file page (main run) all show zero differing pixels. The skeptic review loop has not been run; the main conversation runs it.
+
+### 10.1 What was built (plain language)
+
+- **The antenna moved out of the chameleon scene.** The mast, cross bars, radio box, colour strip, cursor, knob, seven broadcast rings, glowing tip and tip light now live in `template/scenes/meter_gadget.js`. The code is the old code line for line, except that the per-video values are parameters.
+- **One copy of the set positions.** The storyboard has a top-level `sets` object: `{"A": 0, "S": 40, "L": 80, "T": 120, "P": 160}`. The legacy scene (for the camera and the other sets) and the timeline both read it. A scene names its set with `"set": "T"`. The old `position` field is refused. All five sets moved, not only T, so the set table is never half in code and half in data.
+- **The T window is now only in the storyboard.** The legacy `t > 38.2 && t < 47` test is gone. `meter_gadget` and `prop_bust` each list their own window (38.2 s to 47 s) in the storyboard.
+- **The wavelength track is unchanged.** It is still defined in `chameleon_legacy.js`, with the same numbers and the same tail. The gadget reads it by name (`"track": "wavelength"`).
+- **The lid metal moved.** `meter_gadget` makes the antenna's metal and publishes it in a shared `materials` object. `prop_bust`'s lid takes it from there. So the storyboard lists `meter_gadget` before `prop_bust` (see 10.7).
+- **Schema.** `kit/schema/scenes/meter_gadget.schema.json` is the same object as the module's schema (a test checks it).
+
+### 10.2 Choices I made (ambiguity rule, flagged)
+
+- **Sets as one storyboard table, all five.** The camera keys need all five at build time, and a half-moved table would be harder to follow. Flag: this goes a little beyond "move OFF.T".
+- **`set` replaces `position`.** So that 120 is written once. A scene that needs a free position later would need a new field; the chameleon does not.
+- **Shared materials object, list order decides.** Chosen over a built-in metal because it keeps the lid's pixels identical (Group A's fix) and changes no picture. The cost is the ordering rule in 10.7.
+- **Track name checked at build time.** `tracks.has(name)` was added to `engine/tracks.js`, so a missing track is reported with the scene's name, not as a later crash during drawing.
+- **Parameters I chose.** `track` (text), `rings` (whole number 1 to 12, required: it has no default; the chameleon's storyboard sets 7), `radio` (colour, `#20242c`). The radio colour is a parameter because another video could plausibly want a different box colour. The metal stays internal, because the prop lid shares it.
+- **Word anchors.** Each literal time uses the caption word edge nearest to it (ties to the earlier edge), within 0.3 s, and the resolver gives the exact same double. All nine distinct times qualified. Two of them (38.2 and 47) use the same anchors as the `prop_bust` window.
+
+### 10.3 Scene catalogue row
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `meter_gadget` | An antenna on a dark radio box. A colour strip (the wavelength colours) and a white cursor and knob on the box follow a number track. Seven broadcast rings travel up the antenna and fade in; the tip glows and flashes. | `track`, `rings`, `radio`, `rings_in`, `glow_flash`, `glow_fade`, `glow_shrink` | all 10 time values (9 different times) |
+
+The full params table is in `kit/README.md`, "Scene catalogue". The `prop_bust` row is unchanged.
+
+### 10.4 Word anchors: counts
+
+- Literal time values in the meter scene: **10** (9 different values; 38.2 and 47 are the window). Word anchors: **10 of 10**. Plain `{time}` anchors: **0 of 10**.
+- Each resolves through `engine/anchors.js` to exactly the original number (`tests/meter-gadget.test.cjs`, "plan gives the legacy chameleon times exactly (bit for bit)").
+- Not converted, by design: the wavelength track's 18 keys (`WAVE_KEYS` in the legacy file) are still plain `{time}` values. The task said not to change the track. They are a leftover for a later group.
+
+| Literal (s) | Word anchor used | Offset | Gap to the word edge |
+|---|---|---|---|
+| 38.2 (window from) | "red" start, occ 1 | -0.09999999999999432 | 0.10 s |
+| 47 (window to) | "to" end, occ 4 | 0.04 | 0.04 s |
+| 38.9 (rings_in from) | "It's" start, occ 1 | 0.04 | 0.04 s |
+| 39.5 (rings_in to) | "a" end, occ 4 | -0.02 | 0.02 s |
+| 44.4 (glow_flash from) | "Just" start, occ 1 | -0.12000000000000455 | 0.12 s |
+| 44.5 (glow_flash to) | "Just" start, occ 1 | -0.02 | 0.02 s |
+| 44.45 (glow_fade and glow_shrink from) | "Just" start, occ 1 | -0.07 | 0.07 s |
+| 45.2 (glow_fade to) | "physics." end, occ 1 | 0.1 | 0.10 s |
+| 45.4 (glow_shrink to) | "Chameleons" start, occ 3 | -0.28 | 0.28 s |
+
+### 10.5 Regression (strict: zero differing pixels, tolerance 0)
+
+| Check | Result | Log (in `kit/render/`) |
+|---|---|---|
+| (1) Default timestamps, both runs (includes the tag probe at 44.285 s, the frame that failed in Group A) | **PASS**: main 22 of 22; tag-code 73 of 73 | `stage2-logs/groupB-regress-default.txt` |
+| (2) Sweep 38, 38.5, ..., 47 s every 0.5 s, plus 38.19, 38.21, 46.99, 47.01 (23 frames), both runs | **PASS**: main 23 of 23; tag-code 23 of 23 | `stage2-logs/groupB-regress-sweep-38-47.txt` |
+| (3) Extra frames 44.285, 44.4, 44.6 s, both runs | **PASS**: main 3 of 3; tag-code 3 of 3 | `stage2-logs/groupB-regress-extra-44.txt` |
+| (4) Rebuilt single-file page `build/chameleon.html`, main run, default timestamps | **PASS**: 22 of 22 | `stage2-logs/groupB-regress-built-main.txt` (build: `stage2-logs/groupB-build.txt`) |
+
+Allowed exceptions used: none. No frame differed. The sweep and extra runs used `--times`, so the tag probes were not added in those runs (as the tool documents).
+
+### 10.6 Test results
+
+Each file was run on its own. Logs in `kit/render/stage2-logs/`:
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupB-test-anchors.txt` |
+| tracks (one new test: `has`) | 16 | 16 | 0 | `groupB-test-tracks.txt` |
+| colors | 31 | 31 | 0 | `groupB-test-colors.txt` |
+| storyboard (includes the Caption-text rule; the new scene file is scanned) | 13 | 13 | 0 | `groupB-test-storyboard.txt` |
+| prop-bust (updated for the new storyboard order and the set rule) | 16 | 16 | 0 | `groupB-test-prop-bust.txt` |
+| timeline (updated: `set` instead of `position`) | 13 | 13 | 0 | `groupB-test-timeline.txt` |
+| meter-gadget (new; includes real three.js builds and the legacy formulas) | 15 | 15 | 0 | `groupB-test-meter-gadget.txt` |
+| build | 20 | 20 | 0 | `groupB-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupB-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupB-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupB-test-render.txt` |
+
+Total: **198 tests** in 11 files (137 without a browser, 61 with one). `package.json` lists `tests/meter-gadget.test.cjs`. The Caption-text rule passes over every template file, including the new one. One caption-run problem was found and fixed during the work: a timeline error message contained "one of the" (three caption words in a row).
+
+### 10.7 Creation-order dependencies
+
+Every fix or behaviour here that depends on the order in which objects or materials are created or used. Each is also checked by a test or by the regression.
+
+1. **The lid metal (the main one).** `prop_bust`'s lid must use the same material object as `meter_gadget`'s mast. `meter_gadget` publishes it in `ctx.materials.metal`, so the storyboard must list `meter_gadget` first. If it does not, the lid falls back to a separate material, which gave 33 differing pixels at 44.285 s in Group A. Checked: `prop-bust.test.cjs` ("meter_gadget is listed before prop_bust"); the 44.285 s frame gives 0 differing pixels (default tag-code run and the extra run).
+2. **The wavelength track must exist before the gadget is built.** The legacy scene defines the track while it is created, and the timeline builds the scenes after it. `meter_gadget` refuses a missing track at build time. Checked: `meter-gadget.test.cjs` ("build refuses a track that is not defined").
+3. **Point-light order in the scene graph.** The tip light moved from the set-T group to the gadget's group, which is added after set P. The point lights still come in the same order (key, rim, lattice glow, tip light), so the lighting sums are unchanged. Checked by the regression (zero pixels in every run).
+4. **Update order.** The legacy `update` used to run the T-set code between the lattice and the P set. The gadget now runs after the whole legacy update. The two groups share no object, and the shared colour helper object is always fully written before it is read, so the order does not change any value. Checked by the regression.
+5. **Object creation order (ids).** The gadget's meshes are created after set P's meshes instead of before them. Draw order of opaque objects can depend on object ids when depths tie. No pixel changed in any run.
+
+### 10.8 Internal look (kept in `scenes/meter_gadget.js`, one line each)
+
+These are not per-video values. Every video would use the same look for this gadget.
+
+- Part shapes and sizes (mast, cross bars, radio box, cursor, knob, knob pointer, tip sphere, strip plane, ring torus): asset geometry, like the chameleon's shape. Changing them changes the gadget type, not a video.
+- Metal material (colour `#b8c0cc`, metalness .8, roughness .3): the antenna's look. Shared with the prop lid; see 10.9.
+- Tip material (white, emissive, intensity 1.3) and tip light (intensity 5 times pi, distance 8, decay 2): the glow's look.
+- Knob pointer colour `#111111` and the cursor's white: plain parts of the gadget.
+- `RING_SPEED = .9`: how fast the rings travel up the antenna.
+- `RING_OPACITY = .9`: how see-through the rings are at most.
+- `RING_SCALE_MIN = .15` and `RING_SCALE_GROW = 2.9`: how small a ring starts and how much it grows.
+- `GLOW_BASE = .55`, `GLOW_PULSE = .35`, `GLOW_PULSE_SPEED = 6`: the tip glow's steady pulse.
+- `GLOW_FLASH = .8` and `GLOW_SHRINK = .5`: the size of the flash and of the shrink.
+- `CURSOR_RANGE = 2.2` and `KNOB_TURN = 4`: how far the cursor moves and the knob turns for a track value of 0 to 1.
+- `STRIP_STEPS = 24`: the colour strip's gradient steps (a rendering resolution).
+- Sprite size 3.2 and the additive blend of the glow: the glow's look.
+- The colour rule itself (`wlColor`, in `engine/colors.js`): shared by the whole kit, not per scene.
+
+### 10.9 Chameleon-specific leftovers (still in `chameleon_legacy.js`, for later groups)
+
+- **`OFF.T` in four camera keys** (the `ck(...)` lines for 39.6, 42.9, 43.3 and 45.2 s). These are the only remaining uses of `OFF.T`: the gadget and the prop no longer read it. They move when the camera moves (stage 2, camera).
+- **The wavelength track `WAVE_KEYS`** (18 plain times, and the tail `.5 + .4 cos(1.4 t)`). It is still in the legacy file and still drives the lattice and the lights.
+- **Sets A, S, L and P**: their literal times and content (the myth backdrop, the layer labels, the lattice size, the social set). Their offsets are now in the storyboard `sets`.
+- **The light table `SC` and its special cases** (physics tint 15.2 to 45 s, red flash at 49.3 s, finale rim from 55.2 s). The physics tint still reads the wavelength track.
+- **The metal colour is written twice in code**: once in `meter_gadget.js` and once as the fallback in `prop_bust.js` (the fallback is used only if the gadget is missing). Both are internal look, but a later group should keep one copy.
+
+### 10.10 Not checked, or unsure
+
+- The skeptic review loop: not run here. It belongs to the main conversation. Nothing is committed or pushed.
+- The reason for the lid-metal effect is still a guess (see Group A, 9.5). The fixed result is measured.
+- The 1080x1920 render through `tools/render.cjs`: not run in this group.
+- `chapters[].anchor_hint` strings are plain text that no test checks; they were not touched.
+
+### 10.11 Files changed in this group
+
+Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyboard.json`, `kit/template/index.html`, `kit/template/engine/core.js`, `kit/template/engine/data.js`, `kit/template/engine/timeline.js`, `kit/template/engine/tracks.js`, `kit/template/scenes/chameleon_legacy.js`, `kit/template/scenes/prop_bust.js` (comments only), `kit/tools/storyboard.cjs`, `kit/tests/prop-bust.test.cjs`, `kit/tests/timeline.test.cjs`, `kit/tests/storyboard.test.cjs`, `kit/tests/tracks.test.cjs`, `kit/reports/stage2-report.md`.
+
+New: `kit/template/scenes/meter_gadget.js`, `kit/schema/scenes/meter_gadget.schema.json`, `kit/tests/meter-gadget.test.cjs`, `kit/tests/schema-check.cjs` (a shared helper, not a test file).
+
+`kit/tools/build.cjs` has no code change: it inlines every `<script src>` in `index.html`, so the new scene file needed only its script tag there.

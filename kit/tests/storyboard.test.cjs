@@ -47,7 +47,7 @@ test('Caption-text rule: every file under kit/template has no chapter text, no r
   const files = templateFiles(path.join(KIT, 'template')).map(f => f.rel);
   for (const must of ['index.html', 'engine/data.js', 'engine/core.js', 'engine/anchors.js', 'engine/tracks.js',
     'engine/colors.js', 'engine/captions.js', 'engine/chapters.js', 'engine/math.js', 'engine/timeline.js',
-    'assets/sprites.js', 'scenes/prop_bust.js', 'scenes/chameleon_legacy.js']) {
+    'assets/sprites.js', 'scenes/meter_gadget.js', 'scenes/prop_bust.js', 'scenes/chameleon_legacy.js']) {
     assert.ok(files.includes(must), `the rule scan must cover ${must}`);
   }
   const problems = findTemplateViolations(path.join(KIT, 'template'), sbs);
@@ -146,6 +146,25 @@ test('a missing file and a file that is not JSON give clear errors', () => {
   const file = path.join(tmp, 'bad.json');
   fs.writeFileSync(file, '{ "words": [ ');
   assert.throws(() => loadStoryboard(file), /is not valid JSON/);
+});
+
+test('the five sets are required: A, S, L, T and P, each a number (one copy of the set positions)', () => {
+  const sb = clone(loadStoryboard(SB_FILE).data);
+  assert.deepEqual(sb.sets, { A: 0, S: 40, L: 80, T: 120, P: 160 }, 'the chameleon sets');
+  delete sb.sets.T;
+  assert.ok(validateStoryboard(sb).some(p => p === 'sets.T: missing (expected a number (the set\'s x position))'), 'a missing set is named');
+  sb.sets = { A: 0, S: 40, L: 80, T: 120, P: 160, Z: 5 };
+  assert.ok(validateStoryboard(sb).some(p => /^sets\.Z: unknown set/.test(p)), 'an unknown set name is refused');
+  delete sb.sets;
+  assert.ok(validateStoryboard(sb).some(p => /^sets: missing/.test(p)), 'no sets at all is refused');
+});
+
+test('a scene that names a set must name one of the five sets', () => {
+  const sb = clone(loadStoryboard(SB_FILE).data);
+  sb.scenes[0].set = 'Q';
+  assert.ok(validateStoryboard(sb).some(p => /^scenes\[0\]\.set: wrong value "Q"/.test(p)), 'an unknown set is refused');
+  delete sb.scenes[0].set;
+  assert.deepEqual(validateStoryboard(sb), [], 'a scene with no set is valid');
 });
 
 test('the scenes list is optional, but when it is there each entry needs a type text', () => {

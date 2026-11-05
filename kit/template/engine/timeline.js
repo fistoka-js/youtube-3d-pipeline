@@ -4,8 +4,9 @@
 // A scene entry in the storyboard (see kit/README.md, "Scene catalogue"):
 //   {"type": "prop_bust",
 //    "window": {"from": <anchor>, "to": <anchor>},     shown only when from < t < to (both are anchors, see anchors.js)
-//    "position": [x, y, z],                            optional: where the scene's group sits in the world
+//    "set": "T",                                       optional: the storyboard's set name; the group sits at sets.T along x
 //    "params": { ... }                                 the scene module's own parameters (checked by the module)}
+// The storyboard's "sets" (one object: A, S, L, T, P, each an x position) is given in ctx.sets.
 // A scene module registers itself with register(module). A module has:
 //   type    its name, the same as the storyboard "type"
 //   schema  its JSON Schema for the params (kept beside the module for the docs and the tests)
@@ -13,8 +14,8 @@
 //      ctx: { THREE, words (the storyboard words), label (the scene's name for error messages), sprites (asset helpers),
 //             materials (materials shared with the legacy scene, such as the antenna's metal) }
 //      update(t, local): t is the time in seconds, local is the scene's progress from 0 (at window.from) to 1 (at window.to)
-// Errors (an unknown type, a bad window, a bad anchor) throw a TimelineError or the anchor's own error. The message names the
-// scene, for example: scene "prop_bust" (scenes[0]) window.from: ...
+// Errors (an unknown type, a bad window, a bad anchor, an unknown set) throw a TimelineError or the anchor's own error. The
+// message names the scene, for example: scene "prop_bust" (scenes[1]) window.from: ...
 // Format: a plain script in the browser (window.KIT.timeline) and module.exports in Node (the tests).
 (function (root, factory) {
   const NODE = typeof module !== 'undefined' && !!module.exports;
@@ -26,7 +27,7 @@
 
   class TimelineError extends Error {}
   const types = {};                                  // type name -> scene module (filled by register)
-  const ENTRY_FIELDS = ['type', 'window', 'position', 'params'];
+  const ENTRY_FIELDS = ['type', 'window', 'set', 'params'];
 
   // Adds a scene module. A type can be registered once.
   function register(mod) {
@@ -40,8 +41,11 @@
   }
 
   // Turns the storyboard's scene list into built scenes. ctx: { THREE, scene (the three.js scene the groups are added to),
-  // words, sprites, materials (materials shared with the legacy scene, such as the antenna's metal) }. Returns { update(t), dispose(), scenes: [{type, from, to}] } where scenes lists the windows in list order.
+  // words, sprites, materials (an object the scenes share: a scene may publish a material for a later one, in list order),
+  // sets (the storyboard's set positions, {A, S, L, T, P}: x in the world) }. Returns { update(t), dispose(), scenes: [{type, from, to}] }
+  // where scenes lists the windows in list order.
   function build(list, ctx) {
+    const sets = ctx.sets || {};
     if (!Array.isArray(list)) throw new TimelineError('"scenes" must be a list of scenes (leave it out for none)');
     const built = [];
     list.forEach((entry, i) => {
@@ -62,15 +66,17 @@
       if (!(from < to)) throw new TimelineError(`${label}: window.from (${from} s) must be before window.to (${to} s)`);
       const params = entry.params === undefined ? {} : entry.params;
       if (params === null || typeof params !== 'object' || Array.isArray(params)) throw new TimelineError(`${label}: "params" must be an object`);
+      // The set's x position: a set name from the storyboard's "sets". Left out = the origin.
+      let setX = null;
+      if (entry.set !== undefined) {
+        if (typeof entry.set !== 'string' || !Object.prototype.hasOwnProperty.call(sets, entry.set)) {
+          throw new TimelineError(`${label}: "set" must name a set from the storyboard's "sets" (${Object.keys(sets).join(', ') || 'none defined'}), you gave ${JSON.stringify(entry.set)}`);
+        }
+        setX = sets[entry.set];
+      }
       const made = types[entry.type].build(params, { THREE: ctx.THREE, words: ctx.words, label, sprites: ctx.sprites, materials: ctx.materials });
       if (!made || typeof made.update !== 'function' || !made.group) throw new TimelineError(`${label}: build must return { group, update, dispose }`);
-      if (entry.position !== undefined) {
-        const p = entry.position;
-        if (!Array.isArray(p) || p.length !== 3 || !p.every(v => typeof v === 'number' && Number.isFinite(v))) {
-          throw new TimelineError(`${label}: "position" must be [x, y, z] (three numbers)`);
-        }
-        made.group.position.set(p[0], p[1], p[2]);
-      }
+      if (setX !== null) made.group.position.set(setX, 0, 0);
       made.group.visible = false;
       ctx.scene.add(made.group);
       built.push({ type: entry.type, from, to, group: made.group, update: made.update, dispose: made.dispose });

@@ -17,6 +17,7 @@
     'captions.active_scale': 'number', 'captions.gap_em': 'number', 'captions.bottom_percent': 'number',
     'captions.tag_top_percent': 'number', 'captions.base_color': 'text', 'captions.active_color': 'text',
     'words': 'list', 'chapters': 'list',
+    'sets.A': 'number', 'sets.S': 'number', 'sets.L': 'number', 'sets.T': 'number', 'sets.P': 'number',
   };
   // Every item of those lists needs these fields, of these kinds.
   const SB_ITEMS = {

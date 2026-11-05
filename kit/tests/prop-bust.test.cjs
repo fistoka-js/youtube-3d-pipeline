@@ -10,53 +10,15 @@ const { loadStoryboard } = require('../tools/storyboard.cjs');
 const { resolve, AnchorError } = require('../template/engine/anchors.js');
 const colors = require('../template/engine/colors.js');
 const mod = require('../template/scenes/prop_bust.js');
+const { check } = require('./schema-check.cjs');
 
 const KIT = path.resolve(__dirname, '..');
 const SB = loadStoryboard(path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json')).data;
-const SCENE = SB.scenes[0];
-const LABEL = 'scene "prop_bust" (scenes[0])';
+// The prop_bust entry is found by its type (it is listed after meter_gadget, so its place in the list is not fixed here).
+const SCENE_INDEX = SB.scenes.findIndex(s => s.type === 'prop_bust');
+const SCENE = SB.scenes[SCENE_INDEX];
+const LABEL = `scene "prop_bust" (scenes[${SCENE_INDEX}])`;
 const clone = o => JSON.parse(JSON.stringify(o));
-
-// A small JSON Schema checker for the keywords prop_bust.schema.json uses: $ref (to #/$defs/...), type, required, properties,
-// additionalProperties (false), items, minItems, maxItems, minimum, minLength, pattern, enum, oneOf. Returns a list of problems.
-// (No schema package is installed in the kit; this covers exactly the keywords the schema file uses.)
-function check(schema, value, where = '$', root = schema) {
-  const out = [];
-  if (schema.$ref) {
-    const name = schema.$ref.replace('#/$defs/', '');
-    return check(root.$defs[name], value, where, root);
-  }
-  if (schema.oneOf) {
-    const hits = schema.oneOf.filter(s => check(s, value, where, root).length === 0).length;
-    if (hits !== 1) out.push(`${where}: must match exactly one of the allowed forms (matched ${hits})`);
-    return out;
-  }
-  const kind = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
-  if (schema.type === 'object') {
-    if (kind !== 'object') return [`${where}: must be an object`];
-    for (const k of schema.required || []) if (!(k in value)) out.push(`${where}: missing "${k}"`);
-    for (const k of Object.keys(value)) {
-      if (schema.properties && k in schema.properties) out.push(...check(schema.properties[k], value[k], `${where}.${k}`, root));
-      else if (schema.additionalProperties === false) out.push(`${where}: unknown field "${k}"`);
-    }
-    return out;
-  }
-  if (schema.type === 'array') {
-    if (kind !== 'array') return [`${where}: must be a list`];
-    if (schema.minItems !== undefined && value.length < schema.minItems) out.push(`${where}: needs at least ${schema.minItems} items`);
-    if (schema.maxItems !== undefined && value.length > schema.maxItems) out.push(`${where}: at most ${schema.maxItems} items`);
-    value.forEach((v, i) => { if (schema.items) out.push(...check(schema.items, v, `${where}[${i}]`, root)); });
-    return out;
-  }
-  if (schema.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value))) return [`${where}: must be a number`];
-  if (schema.type === 'integer' && !Number.isInteger(value)) return [`${where}: must be a whole number`];
-  if (schema.type === 'string' && typeof value !== 'string') return [`${where}: must be text`];
-  if (schema.minimum !== undefined && value < schema.minimum) out.push(`${where}: must be at least ${schema.minimum}`);
-  if (schema.minLength !== undefined && String(value).length < schema.minLength) out.push(`${where}: must not be empty`);
-  if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) out.push(`${where}: wrong form ${JSON.stringify(value)}`);
-  if (schema.enum && !schema.enum.includes(value)) out.push(`${where}: must be one of ${schema.enum.join(', ')}`);
-  return out;
-}
 
 // Every anchor in a params object, with the path it sits at.
 function anchorsIn(params) {
@@ -139,6 +101,18 @@ test('the set T window (38.2 s to 47 s) resolves from the storyboard anchors', (
   assert.equal(resolve(SCENE.window.to, SB.words, LABEL), 47);
 });
 
+test('the scene names its set ("T") and the set position comes from the storyboard "sets" (one copy, 120)', () => {
+  assert.equal(SCENE.set, 'T');
+  assert.equal(SB.sets.T, 120);
+  assert.equal(SCENE.position, undefined, 'no position of its own: the set gives it');
+});
+
+test('meter_gadget is listed before prop_bust, because the lid uses the metal that meter_gadget makes', () => {
+  const meterIndex = SB.scenes.findIndex(s => s.type === 'meter_gadget');
+  assert.ok(meterIndex >= 0, 'a meter_gadget scene is in the storyboard');
+  assert.ok(meterIndex < SCENE_INDEX, `meter_gadget (index ${meterIndex}) must come before prop_bust (index ${SCENE_INDEX})`);
+});
+
 test('every time in the chameleon prop_bust scene is a word anchor, and none is a plain time', () => {
   const list = anchorsIn(SCENE.params).concat([['window.from', SCENE.window.from], ['window.to', SCENE.window.to]]);
   const words = list.filter(([, a]) => 'word' in a).length;
@@ -168,7 +142,7 @@ test('a bad anchor is refused, and the message names the scene and the field', (
   p.can.pop_in.from = { word: 'zebra' };
   assert.throws(() => mod.plan(p, SB.words, LABEL), err => {
     assert.ok(err instanceof AnchorError, 'an anchor error');
-    assert.match(err.message, /^scene "prop_bust" \(scenes\[0\]\) can\.pop_in\.from: /);
+    assert.match(err.message, /^scene "prop_bust" \(scenes\[1\]\) can\.pop_in\.from: /);
     assert.match(err.message, /no caption word matches "zebra"/);
     return true;
   });
@@ -177,26 +151,26 @@ test('a bad anchor is refused, and the message names the scene and the field', (
 test('an anchor that resolves before 0 is refused, naming the scene', () => {
   const p = clone(SCENE.params);
   p.atom.appear.from = { word: 'What', edge: 'start', offset: -1 };
-  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[0\]\) atom\.appear\.from: .*before the start of the video/);
+  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) atom\.appear\.from: .*before the start of the video/);
 });
 
 test('a window whose "from" is not before "to" is refused, naming the scene', () => {
   const p = clone(SCENE.params);
   p.fade_out = { from: { time: 44.7 }, to: { time: 44.35 } };
-  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[0\]\) fade_out: "from" \(44\.7 s\) must be before "to" \(44\.35 s\)/);
+  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) fade_out: "from" \(44\.7 s\) must be before "to" \(44\.35 s\)/);
 });
 
 test('a bad colour is refused, naming the scene and the field', () => {
   const p = clone(SCENE.params);
   p.flask.color = 'mauve';
-  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[0\]\) flask\.color: /);
+  assert.throws(() => mod.plan(p, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) flask\.color: /);
 });
 
 test('an unknown field or a missing part is refused, naming the scene', () => {
   const extra = clone(SCENE.params); extra.can.speed = 2;
-  assert.throws(() => mod.plan(extra, SB.words, LABEL), /scene "prop_bust" \(scenes\[0\]\) can: unknown field "speed"/);
+  assert.throws(() => mod.plan(extra, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) can: unknown field "speed"/);
   const missing = clone(SCENE.params); delete missing.atom;
-  assert.throws(() => mod.plan(missing, SB.words, LABEL), /scene "prop_bust" \(scenes\[0\]\) params: missing "atom"/);
+  assert.throws(() => mod.plan(missing, SB.words, LABEL), /scene "prop_bust" \(scenes\[1\]\) params: missing "atom"/);
 });
 
 test('plan is a pure function: the same input gives the same output', () => {

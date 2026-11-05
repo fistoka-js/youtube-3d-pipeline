@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type meter_gadget: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "track",
+    "rings",
+    "radio",
+    "rings_in",
+    "glow_flash",
+    "glow_fade",
+    "glow_shrink"
+  ],
+  "properties": {
+    "track": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rings": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "radio": {
+      "$ref": "#/$defs/colour"
+    },
+    "rings_in": {
+      "$ref": "#/$defs/window"
+    },
+    "glow_flash": {
+      "$ref": "#/$defs/window"
+    },
+    "glow_fade": {
+      "$ref": "#/$defs/window"
+    },
+    "glow_shrink": {
+      "$ref": "#/$defs/window"
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    }
+  }
+}

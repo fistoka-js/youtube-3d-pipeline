@@ -4,7 +4,8 @@
 // colours module, and the renderer and the scene's first objects are made by engine/core.js.
 // Later groups turn each part into a scene module that the storyboard drives. Until then this file holds the values
 // of this one video (see kit/README.md, "Scene catalogue"). Stage 2, group A: the paint can, dye flask, X marks and atom
-// (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list.
+// (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
+// glow (the rest of set T) are now scenes/meter_gadget.js. The set positions (OFF) come from the storyboard's "sets".
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
@@ -21,8 +22,8 @@ const ambient = new THREE.AmbientLight(0xffffff, 0.5 * PI);
 const keyL = new THREE.PointLight(0xffffff, 2 * PI, 0, 0);
 const rimL = new THREE.PointLight(0x66aaff, 1.5 * PI, 0, 0);
 scene.add(ambient, keyL, rimL);
-/* world offsets of the five "sets" */
-const OFF = { A: 0, S: 40, L: 80, T: 120, P: 160 };
+/* world offsets of the five "sets": the storyboard's "sets" (one copy, read here; the scenes name their set) */
+const OFF = env.sets;
 
 // Texture and sprite helpers (canvasTex, iconTex, makeSprite, setSprite): assets/sprites.js, shared with the prop module.
 const { canvasTex, iconTex, makeSprite, setSprite } = env.sprites;
@@ -451,37 +452,9 @@ function updL(t) {
   bgCh.group.position.set(-.9 + shake * .04 * Math.sin(t * 50), 3.5 + shake * .04 * Math.cos(t * 43), -7.5);
 }
 
-/* ---------------- SET T : antenna / paint and dye crossed out ---------------- */
-const gT = new THREE.Group(); gT.position.x = OFF.T; scene.add(gT);
-const metal = new THREE.MeshStandardMaterial({ color: 0xb8c0cc, metalness: .8, roughness: .3 });
-const mast = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, 2.7, 12), metal); mast.position.y = .65; gT.add(mast);
-[[.62, 1.5], [.98, 1.05], [1.3, .7]].forEach(([y, l]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, l, 8), metal); b.rotation.z = PI / 2; b.position.y = y; gT.add(b); });
-const tipMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.3 });
-const tip = new THREE.Mesh(sphG, tipMat); tip.scale.setScalar(.14); tip.position.y = 2.05; gT.add(tip);
-const radio = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, .7), new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: .5 })); radio.position.y = -1.35; gT.add(radio);
-const stripTex = canvasTex(512, 32, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0);
-  for (let i = 0; i <= 24; i++) g.addColorStop(i / 24, '#' + wlColor(i / 24).getHexString()); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-const strip = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .2), new THREE.MeshBasicMaterial({ map: stripTex })); strip.position.set(0, -1.1, .36); gT.add(strip);
-const cursor = new THREE.Mesh(new THREE.BoxGeometry(.05, .38, .02), new THREE.MeshBasicMaterial({ color: 0xffffff })); cursor.position.set(0, -1.1, .38); gT.add(cursor);
-const knob = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .14, 28), metal); knob.rotation.x = PI / 2; knob.position.set(-.6, -1.62, .42); gT.add(knob);
-const knobPtr = new THREE.Mesh(new THREE.BoxGeometry(.04, .2, .02), new THREE.MeshBasicMaterial({ color: 0x111111 })); knobPtr.position.set(0, .12, .08); knobPtr.rotation.x = PI / 2; knob.add(knobPtr);
-const rings = [];
-for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1, .03, 8, 80), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })); r.position.y = 2.05; gT.add(r); rings.push(r); }
-// The paint can, the dye flask, the X marks and the atom are in scenes/prop_bust.js (stage 2, group A).
-const tipGlow = makeSprite('glow', 0xffffff, 3.2, true); tipGlow.position.y = 2.05; gT.add(tipGlow);
-const tipLight = new THREE.PointLight(0xffffff, 5 * PI, 8, 2); tipLight.position.y = 2.05; gT.add(tipLight);
-function updT(t) {
-  const show = t > 38.2 && t < 47; gT.visible = show; if (!show) return;
-  const s = sWL(t); wlColor(s, tmpC);
-  tipMat.color.copy(tmpC); tipMat.emissive.copy(tmpC); tipLight.color.copy(tmpC);
-  cursor.position.x = (s - .5) * 2.2; knob.rotation.y = (s - .5) * 4;
-  for (let i = 0; i < rings.length; i++) {
-    const ph = ((t * .9 + i / rings.length) % 1), r = rings[i];
-    r.scale.setScalar(.15 + ph * 2.9); r.material.color.copy(tmpC); r.material.opacity = (1 - ph) * .9 * seg(t, 38.9, 39.5);
-  }
-  tipGlow.material.color.copy(tmpC);
-  setSprite(tipGlow, .55 + .35 * Math.sin(t * 6) + .8 * (1 - lin(t, 44.45, 45.2)) * seg(t, 44.4, 44.5), 1 + .5 * (1 - lin(t, 44.45, 45.4)));
-}
+/* ---------------- SET T : antenna / paint and dye crossed out ----------------
+   Set T is no longer in this file. Its antenna (and the metal, the strip, the rings and the glow) is scenes/meter_gadget.js,
+   and the paint can, flask and atom are scenes/prop_bust.js. Both sit at OFF.T, the position from the storyboard's "sets". */
 
 /* ---------------- SET P : social signals ---------------- */
 const gP = new THREE.Group(); gP.position.x = OFF.P; scene.add(gP);
@@ -621,16 +594,14 @@ function placeCamera(t) {
   cam.position.copy(camP); cam.lookAt(camT);
   cam.setViewOffset(W, H * 1.14, 0, H * .14, W, H);             // lifts the subject above the caption zone
 }
-    // The per-frame part, in the order the page always used: camera, lights, then the five sets.
+    // The per-frame part, in the order the page always used: camera, lights, then the sets that are still here.
+    // The antenna (set T) is drawn by its own scene module after this, through the timeline.
     return {
       update(t) {
         placeCamera(t);
         applyLights(t, camT);
-        updA(t); updS(t); updL(t); updT(t); updP(t);
+        updA(t); updS(t); updL(t); updP(t);
       },
-      // The antenna's metal, shared with the prop module's lid. The same material object is needed: a separate one
-      // changed one frame by 33 pixels (see kit/reports/stage2-report.md, Group A).
-      materials: { metal },
     };
   };
 })();

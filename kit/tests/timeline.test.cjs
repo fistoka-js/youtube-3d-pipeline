@@ -77,21 +77,31 @@ test('build names the scene and the window field when an anchor is bad', () => {
     new RegExp(`scene "${mod.type}" \\(scenes\\[0\\]\\) window\\.from: .*no caption word matches "zebra"`));
 });
 
-test('build refuses a position that is not three numbers, and a non-list scenes value', () => {
+test('build refuses a set name that is not in the storyboard sets, and a non-list scenes value', () => {
   const mod = fakeModule(newLog());
-  const bad = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, position: [1, 2] }];
-  assert.throws(() => timeline.build(bad, { THREE: {}, scene: fakeScene(), words: WORDS }), /"position" must be \[x, y, z\]/);
+  const sets = { A: 0, S: 40, L: 80, T: 120, P: 160 };
+  const unknown = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, set: 'Q' }];
+  assert.throws(() => timeline.build(unknown, { THREE: {}, scene: fakeScene(), words: WORDS, sets }),
+    new RegExp(`scene "${mod.type}" \\(scenes\\[0\\]\\): "set" must name a set from the storyboard's "sets" \\(A, S, L, T, P\\), you gave "Q"`));
+  const notText = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, set: 120 }];
+  assert.throws(() => timeline.build(notText, { THREE: {}, scene: fakeScene(), words: WORDS, sets }), /you gave 120/);
   assert.throws(() => timeline.build({ type: mod.type }, { THREE: {}, scene: fakeScene(), words: WORDS }), /must be a list of scenes/);
+});
+
+test('an old "position" field is refused: the set name is the only way to place a scene', () => {
+  const mod = fakeModule(newLog());
+  const list = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, position: [120, 0, 0] }];
+  assert.throws(() => timeline.build(list, { THREE: {}, scene: fakeScene(), words: WORDS, sets: {} }), /unknown field "position"/);
 });
 
 test('a scene is shown only strictly between its window ends, and gets its progress from 0 to 1', () => {
   const log = newLog();
   const mod = fakeModule(log);
   const scene = fakeScene();
-  const list = [{ type: mod.type, window: { from: { word: 'one' }, to: { word: 'two', edge: 'end' } }, position: [120, 0, 0] }];
-  const tl = timeline.build(list, { THREE: {}, scene, words: WORDS });
+  const list = [{ type: mod.type, window: { from: { word: 'one' }, to: { word: 'two', edge: 'end' } }, set: 'T' }];
+  const tl = timeline.build(list, { THREE: {}, scene, words: WORDS, sets: { A: 0, S: 40, L: 80, T: 120, P: 160 } });
   assert.equal(scene.children.length, 1, 'the group is added to the scene');
-  assert.deepEqual(scene.children[0].position.at, [120, 0, 0], 'the position is set on the group');
+  assert.deepEqual(scene.children[0].position.at, [120, 0, 0], 'the set T x position (120) is set on the group');
   assert.equal(scene.children[0].visible, false, 'hidden before the first update');
   assert.deepEqual(log.built[0].words, WORDS, 'the module gets the caption words');
   assert.match(log.built[0].label, /^scene "timeline_test_\d+" \(scenes\[0\]\)$/);
@@ -126,6 +136,13 @@ test('dispose calls each module’s dispose once', () => {
   tl.dispose();
   assert.equal(log.disposed, 2);
   assert.deepEqual(tl.scenes.map(s => [s.from, s.to]), [[1, 3], [0, 9]]);
+});
+
+test('a scene with no set is not moved (its group stays at the origin)', () => {
+  const mod = fakeModule(newLog());
+  const scene = fakeScene();
+  timeline.build([{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } } }], { THREE: {}, scene, words: WORDS, sets: { T: 120 } });
+  assert.equal(scene.children[0].position.at, null, 'set() is never called');
 });
 
 test('an empty scene list builds a timeline that shows nothing', () => {

@@ -1,6 +1,6 @@
 // Scene type "prop_bust": a paint can and a dye flask (each with a red X mark), then an atom. Stage 2, group A.
 // Format: a plain script in the browser (it registers itself with window.KIT.timeline) and module.exports in Node (the tests).
-// The storyboard gives: the window the scene is shown in, where the scene sits (position), the position and colour of each
+// The storyboard gives: the window the scene is shown in, the set it sits in ("set"), the position and colour of each
 // prop, and every time as an anchor (see kit/README.md, "Scene catalogue", and kit/schema/scenes/prop_bust.schema.json).
 // This file keeps only the look of this prop type: the shapes, the material roughness and metalness of the parts, the
 // wobble speed and size, the atom's orbit size and tilts, the electron speeds, and the pop-in curve (popE in engine/math.js).
@@ -138,11 +138,12 @@
     const canG = new THREE.Group(); canG.position.set(...P.can.position); root.add(canG);
     canG.add(new THREE.Mesh(geo(new THREE.CylinderGeometry(.3, .3, .52, 24)),
       mat(new THREE.MeshStandardMaterial({ color: P.can.color, roughness: .45 }))));
-    // The lid uses the antenna's metal material (passed in as ctx.materials.metal, not freed here). What is proven: with
-    // that same object the frame at 44.285 s differs by 0 pixels, against 33 pixels with a separate material
-    // (kit/reports/stage2-report.md). Why that is so is NOT proven; the suspected cause is three.js draw order of opaque
-    // objects. If ctx has no materials.metal, the fallback below makes a separate material, which may render differently
-    // (the browser build always passes it, so the fallback is not used there).
+    // The lid uses the antenna's metal material (ctx.materials.metal, published by scenes/meter_gadget.js, which must be
+    // listed before this scene; not freed here). What is proven: with that same object the frame at 44.285 s differs by
+    // 0 pixels, against 33 pixels with a separate material (kit/reports/stage2-report.md). Why that is so is NOT proven;
+    // the suspected cause is three.js draw order of opaque objects. If ctx has no materials.metal (no meter_gadget before
+    // this scene), the fallback below makes a separate material, which may render differently. The browser build always
+    // has it, because the chameleon storyboard lists meter_gadget first.
     const metal = ctx.materials && ctx.materials.metal ? ctx.materials.metal
       : mat(new THREE.MeshStandardMaterial({ color: 0xb8c0cc, metalness: .8, roughness: .3 }));
     const rim = new THREE.Mesh(geo(new THREE.CylinderGeometry(.32, .32, .06, 24)), metal);

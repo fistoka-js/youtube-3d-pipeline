@@ -170,6 +170,7 @@
     {"text":"below.","start":60.34,"end":60.64}
   ],
   "chapter_tags": false,
+  "sets": {"A": 0, "S": 40, "L": 80, "T": 120, "P": 160},
   "chapters": [
     {"text":"The myth","start":0.4,"end":3.2,"anchor_hint":"starts at the first word at or after this time: word 0 \"What\" (start 0.434 s)"},
     {"text":"Not camouflage","start":3.22,"end":6.6,"anchor_hint":"starts at the first word at or after this time: word 9 \"That's\" (start 3.38 s)"},
@@ -191,9 +192,23 @@
   ],
   "scenes": [
     {
+      "type": "meter_gadget",
+      "window": {"from": {"word":"red","occ":1,"edge":"start","offset":-0.09999999999999432}, "to": {"word":"to","occ":4,"edge":"end","offset":0.04}},
+      "set": "T",
+      "params": {
+        "track": "wavelength",
+        "rings": 7,
+        "radio": "#20242c",
+        "rings_in": {"from": {"word":"It's","occ":1,"edge":"start","offset":0.04}, "to": {"word":"a","occ":4,"edge":"end","offset":-0.02}},
+        "glow_flash": {"from": {"word":"Just","occ":1,"edge":"start","offset":-0.12000000000000455}, "to": {"word":"Just","occ":1,"edge":"start","offset":-0.02}},
+        "glow_fade": {"from": {"word":"Just","occ":1,"edge":"start","offset":-0.07}, "to": {"word":"physics.","occ":1,"edge":"end","offset":0.1}},
+        "glow_shrink": {"from": {"word":"Just","occ":1,"edge":"start","offset":-0.07}, "to": {"word":"Chameleons","occ":3,"edge":"start","offset":-0.28}}
+      }
+    },
+    {
       "type": "prop_bust",
       "window": {"from": {"word":"red","occ":1,"edge":"start","offset":-0.09999999999999432}, "to": {"word":"to","occ":4,"edge":"end","offset":0.04}},
-      "position": [120, 0, 0],
+      "set": "T",
       "params": {
         "fade_out": {"from": {"word":"dye","occ":1,"edge":"end","offset":0.17}, "to": {"word":"Just","occ":1,"edge":"end","offset":-0.01999999999999602}},
         "can": {

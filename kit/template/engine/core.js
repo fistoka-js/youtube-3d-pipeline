@@ -65,11 +65,15 @@
 
     // One set of sprite helpers (and one icon cache) for the whole page, as the page had before the split.
     const sprites = K.assets.sprites(THREE);
-    const set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites });
+    // The set positions (x in the world) come from the storyboard's "sets"; the legacy scene and the timeline both read them.
+    const sets = D.sb.sets;
+    const set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets });
+    // A material a scene module shares with a later one (the antenna's metal, used by the prop lid). Filled in list order.
+    const materials = {};
     // The storyboard's scene list (stage 2): each scene is built by its scene module and shown in its own time window.
     let timeline;
     try {
-      timeline = K.timeline.build(D.sb.scenes || [], { THREE, scene, words: D.sb.words, sprites, materials: set.materials });
+      timeline = K.timeline.build(D.sb.scenes || [], { THREE, scene, words: D.sb.words, sprites, materials, sets });
     } catch (err) {
       const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       showMsg('<b>Scene data is invalid.</b><br>' + reason);

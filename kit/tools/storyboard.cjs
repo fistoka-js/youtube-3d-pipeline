@@ -94,6 +94,16 @@ function validateStoryboard(sb) {
       if (c.anchor_hint !== undefined && typeof c.anchor_hint !== 'string') bad(`${p}.anchor_hint`, c.anchor_hint, 'a string (optional)');
     });
   }
+  // The five sets: the x position in the world of each set (A, S, L, T, P). The chameleon scene and the timeline read them.
+  // Every scene that names a set ("set": "T") must name one of these.
+  const SET_NAMES = ['A', 'S', 'L', 'T', 'P'];
+  if (!isObj(sb.sets)) bad('sets', sb.sets, `an object with the sets ${SET_NAMES.join(', ')} (each an x position, a number)`);
+  else {
+    for (const k of Object.keys(sb.sets)) {
+      if (!SET_NAMES.includes(k)) errs.push(`sets.${k}: unknown set (allowed: ${SET_NAMES.join(', ')})`);
+    }
+    for (const k of SET_NAMES) if (!isNum(sb.sets[k])) bad(`sets.${k}`, sb.sets[k], 'a number (the set\'s x position)');
+  }
   // Optional list of scenes (stage 2). Only the shape of each entry is checked here; the page's timeline (engine/timeline.js)
   // and each scene module check the anchors and the params when the page is built.
   if (sb.scenes !== undefined) {
@@ -101,6 +111,9 @@ function validateStoryboard(sb) {
     else {
       sb.scenes.forEach((s, i) => {
         if (!isObj(s) || !isStr(s.type)) bad(`scenes[${i}]`, s, 'an object with a "type" text (for example "prop_bust")');
+        else if (s.set !== undefined && !(isStr(s.set) && SET_NAMES.includes(s.set))) {
+          bad(`scenes[${i}].set`, s.set, `one of the set names ${SET_NAMES.join(', ')}`);
+        }
       });
     }
   }
