@@ -94,6 +94,16 @@ function validateStoryboard(sb) {
       if (c.anchor_hint !== undefined && typeof c.anchor_hint !== 'string') bad(`${p}.anchor_hint`, c.anchor_hint, 'a string (optional)');
     });
   }
+  // Optional list of scenes (stage 2). Only the shape of each entry is checked here; the page's timeline (engine/timeline.js)
+  // and each scene module check the anchors and the params when the page is built.
+  if (sb.scenes !== undefined) {
+    if (!Array.isArray(sb.scenes)) bad('scenes', sb.scenes, 'a list of scenes (leave it out for none)');
+    else {
+      sb.scenes.forEach((s, i) => {
+        if (!isObj(s) || !isStr(s.type)) bad(`scenes[${i}]`, s, 'an object with a "type" text (for example "prop_bust")');
+      });
+    }
+  }
   return errs;
 }
 

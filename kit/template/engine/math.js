@@ -33,5 +33,9 @@
   // Deterministic pseudo-random value in 0..1 for a number n (no state, same n gives same value).
   const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-  return { clamp, sstep, lerp, seg, lin, smoothPiece, kf, hash };
+  // The "pop" curve for icons and props: eases 0..1 with a small overshoot (28%) in the middle of the rise. Moved unchanged
+  // from the chameleon scene (stage 2, group A), so the scene and the prop_bust module share one copy.
+  const popE = u => { u = sstep(u); return u * (1 + .28 * Math.sin(u * Math.PI)); };
+
+  return { clamp, sstep, lerp, seg, lin, smoothPiece, kf, hash, popE };
 });

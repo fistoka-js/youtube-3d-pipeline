@@ -188,5 +188,44 @@
     {"text":"A lost language","start":51.88,"end":55.2,"anchor_hint":"starts at the first word at or after this time: word 137 \"Without\" (start 52.02 s)"},
     {"text":"Elegant light tricks","start":55.2,"end":57.77,"anchor_hint":"starts at the first word at or after this time: word 146 \"It's\" (start 55.32 s)"},
     {"text":"Comment below","start":57.77,"end":61.2,"anchor_hint":"starts at the first word at or after this time: word 157 \"other\" (start 58.06 s)"}
+  ],
+  "scenes": [
+    {
+      "type": "prop_bust",
+      "window": {"from": {"word":"red","occ":1,"edge":"start","offset":-0.09999999999999432}, "to": {"word":"to","occ":4,"edge":"end","offset":0.04}},
+      "position": [120, 0, 0],
+      "params": {
+        "fade_out": {"from": {"word":"dye","occ":1,"edge":"end","offset":0.17}, "to": {"word":"Just","occ":1,"edge":"end","offset":-0.01999999999999602}},
+        "can": {
+          "position": [-0.8, 1.0, 0.5],
+          "color": "#d33a3a",
+          "pop_in": {"from": {"word":"No","occ":1,"edge":"start","offset":0.05}, "to": {"word":"paint","occ":1,"edge":"end","offset":0.05999999999999517}},
+          "shake": {"from": {"word":"paint","occ":1,"edge":"end","offset":0.05999999999999517}, "to": {"word":"No","occ":2,"edge":"start","offset":-0.19999999999999574}},
+          "x": {
+            "position": [-0.8, 1.0, 1.2],
+            "color": "#ff3b3b",
+            "fade_in": {"from": {"word":"paint","occ":1,"edge":"end","offset":-0.04000000000000625}, "to": {"word":"paint","occ":1,"edge":"end","offset":0.16}},
+            "pop_in": {"from": {"word":"paint","occ":1,"edge":"end","offset":-0.04000000000000625}, "to": {"word":"No","occ":2,"edge":"start","offset":-0.19999999999999574}}
+          }
+        },
+        "flask": {
+          "position": [0.8, 1.0, 0.5],
+          "color": "#7a4fd0",
+          "pop_in": {"from": {"word":"No","occ":2,"edge":"start","offset":-0.19999999999999574}, "to": {"word":"No","occ":2,"edge":"end","offset":0.010000000000005116}},
+          "shake": {"from": {"word":"No","occ":2,"edge":"end","offset":0.010000000000005116}, "to": {"word":"dye","occ":1,"edge":"end","offset":-0.08}},
+          "x": {
+            "position": [0.8, 1.0, 1.2],
+            "color": "#ff3b3b",
+            "fade_in": {"from": {"word":"No","occ":2,"edge":"start","offset":0.05000000000000426}, "to": {"word":"No","occ":2,"edge":"end","offset":0.11}},
+            "pop_in": {"from": {"word":"No","occ":2,"edge":"start","offset":0.05000000000000426}, "to": {"word":"dye","occ":1,"edge":"end","offset":-0.03}}
+          }
+        },
+        "atom": {
+          "position": [0, 2.05, 0],
+          "color": "white",
+          "appear": {"from": {"word":"Just","occ":1,"edge":"start","offset":-0.07}, "to": {"word":"physics","occ":1,"edge":"end","offset":-0.1}}
+        }
+      }
+    }
   ]
 }

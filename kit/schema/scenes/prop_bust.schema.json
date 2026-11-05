@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type prop_bust: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fade_out",
+    "can",
+    "flask",
+    "atom"
+  ],
+  "properties": {
+    "fade_out": {
+      "$ref": "#/$defs/window"
+    },
+    "can": {
+      "$ref": "#/$defs/prop"
+    },
+    "flask": {
+      "$ref": "#/$defs/prop"
+    },
+    "atom": {
+      "$ref": "#/$defs/atom"
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "mark": {
+      "type": "object",
+      "required": [
+        "position",
+        "color",
+        "fade_in",
+        "pop_in"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        },
+        "fade_in": {
+          "$ref": "#/$defs/window"
+        },
+        "pop_in": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "prop": {
+      "type": "object",
+      "required": [
+        "position",
+        "color",
+        "pop_in",
+        "shake",
+        "x"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        },
+        "pop_in": {
+          "$ref": "#/$defs/window"
+        },
+        "shake": {
+          "$ref": "#/$defs/window"
+        },
+        "x": {
+          "$ref": "#/$defs/mark"
+        }
+      }
+    },
+    "atom": {
+      "type": "object",
+      "required": [
+        "position",
+        "color",
+        "appear"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "color": {
+          "$ref": "#/$defs/colour"
+        },
+        "appear": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    }
+  }
+}

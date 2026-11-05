@@ -370,3 +370,159 @@ Generated, git-ignored (`kit/build/` and `kit/render/`): `kit/build/chameleon.ht
 `kit/render/stage2-final/`, and the development logs `kit/render/stage2-dev*`. The test logs for this group are in
 `kit/render/stage2-logs/`: the `-fix7` logs are the round 7 re-runs, and the `-fix5` logs are the fix-5 round.
 `kit/render/stage2-logs/deliberate-fix5/` holds copies of the deliberate-failure outputs, with the storyboard and voice copies.
+
+## 9. Group A: prop_bust (paint can, dye flask, X marks, atom)
+
+Status: built and checked. Nothing is committed and nothing is pushed. The regression passes at the default timestamps (both runs), at 42 to 46.5 s every 0.5 s (both runs), and on the rebuilt single-file page. The whole-video `--every 0.5` check was not run in this group.
+
+### 9.1 What was built (plain language)
+
+- **The prop scene moved out of the chameleon scene.** The paint can, the dye flask, the two red X marks and the atom now live in `template/scenes/prop_bust.js`. The antenna and its glow stay in `chameleon_legacy.js` (they belong to the later meter scene).
+- **A small scene loader.** `template/engine/timeline.js` reads the storyboard's new `scenes` list, builds each scene with its module, and shows it only inside its time window. It is a pure function of time: nothing is carried from one frame to the next.
+- **The storyboard now has a `scenes` list** with one `prop_bust` entry. Every number it uses is written there (positions, colours, windows, every time), with the chameleon's values.
+- **Shared helpers.** The icon and sprite helpers moved to `template/assets/sprites.js`, and `popE` moved to `engine/math.js`. The legacy scene and the prop module use the same helpers.
+- **Schema.** Only `kit/schema/scenes/prop_bust.schema.json` was written. The whole `storyboard.schema.json` does not exist yet (it comes with the validator, later in stage 2). The schema file is the same object the module exports; a test checks they match.
+
+### 9.2 Choices I made (ambiguity rule)
+
+- **Order:** `prop_bust` first, as the handoff suggests.
+- **Scene list format:** top-level `scenes` array. Each entry: `type`, `window` (`from`, `to`, both anchors), optional `position` (the scene group's place in the world), and `params`. The page shows a scene only when `from < t < to` (both ends excluded), the same strict test the legacy code used.
+- **Word anchor rule:** for each literal time, I take the caption word edge (start or end) nearest to it. A word anchor is used when that edge is within 0.3 s; ties go to the earlier edge. Otherwise `{time}`. All 16 distinct times had an edge within 0.3 s.
+- **Exact offsets:** the offset is `time - wordTime`. I first try a rounded value (6 decimals); if the resolver does not give the identical double, I use the exact difference, then the neighbouring doubles. Every anchor was checked with the real resolver (`engine/anchors.js`). Some offsets are long decimals such as `-0.09999999999999432`; that is the price of exactness.
+- **Lid metal shared:** the lid uses the legacy scene's metal material object (passed through `ctx.materials`). See 9.5.
+- **Sprite helpers shared:** the core makes one sprite helper set and passes it to both the legacy scene and the timeline.
+- **Error messages** name the scene and the field, for example `scene "prop_bust" (scenes[0]) can.pop_in.from: ...`.
+- **Validation:** the storyboard checker (`tools/storyboard.cjs`) checks only the shape of each `scenes` entry (a `type` text). The module checks its params when built. A bad scene shows the page's error box with the message.
+
+### 9.3 Scene catalogue row
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `prop_bust` | Paint can (red) and dye flask (purple), each with a red X above it. They pop in one after the other, wobble, then fade away together. Then a white atom (three rings, an electron on each) pops in. | `fade_out`, `can` (position, color, pop_in, shake, x), `flask` (same), `atom` (position, color, appear) | all 22 time values (16 different times) |
+
+The full params table is in `kit/README.md`, "Scene catalogue".
+
+### 9.4 Word anchors: counts
+
+- Literal time values in the prop scene: **22** (the window ends 38.2 and 47 included), with **16 different values**.
+- Word anchors: **22 of 22**. Plain `{time}` anchors: **0 of 22**.
+- Each one resolves through `engine/anchors.js` to exactly the original number (checked in `tests/prop-bust.test.cjs`, "plan gives the legacy chameleon times exactly (bit for bit)").
+
+| Literal (s) | Word anchor used | Offset |
+|---|---|---|
+| 38.2 (window from) | "red" start, occ 1 | -0.09999999999999432 |
+| 47 (window to) | "to" end, occ 4 | 0.04 |
+| 44.35 (fade_out from) | "dye" end, occ 1 | 0.17 |
+| 44.7 (fade_out to) | "Just" end, occ 1 | -0.01999999999999602 |
+| 43.05 (can pop_in from) | "No" start, occ 1 | 0.05 |
+| 43.4 (can pop_in to / shake from) | "paint" end, occ 1 | 0.05999999999999517 |
+| 43.6 (can shake to / flask pop_in from) | "No" start, occ 2 | -0.19999999999999574 |
+| 43.3 (can x fade_in / pop_in from) | "paint" end, occ 1 | -0.04000000000000625 |
+| 43.5 (can x fade_in to) | "paint" end, occ 1 | 0.16 |
+| 43.95 (flask pop_in to / shake from) | "No" end, occ 2 | 0.010000000000005116 |
+| 44.1 (flask shake to) | "dye" end, occ 1 | -0.08 |
+| 43.85 (flask x fade_in / pop_in from) | "No" start, occ 2 | 0.05000000000000426 |
+| 44.05 (flask x fade_in to) | "No" end, occ 2 | 0.11 |
+| 44.15 (flask x pop_in to) | "dye" end, occ 1 | -0.03 |
+| 44.45 (atom appear from) | "Just" start, occ 1 | -0.07 |
+| 45.0 (atom appear to) | "physics" end, occ 1 | -0.1 |
+
+(Each occurrence is in `kit/storyboards/chameleon/storyboard.json`, `scenes[0]`. The table lists each distinct use once.)
+
+### 9.5 Regression (strict: zero differing pixels, tolerance 0)
+
+| Check | Result | Log |
+|---|---|---|
+| First default run, after the group A change, before the lid fix | **FAIL**: tag-code run 72 of 73; one frame, 44.285 s, 33 pixels, largest difference 2 levels | `kit/render/stage2-logs/groupA-regress-default-run1-FAIL-before-fix.txt` |
+| Default timestamps, both runs (after the fix) | **PASS**: main 22 of 22; tag-code 73 of 73 | `kit/render/stage2-logs/groupA-regress-default.txt` (pictures in `kit/render/stage2-groupA-default-r2/`) |
+| 42 to 46.5 s every 0.5 s (42, 42.5, ..., 46.5), both runs (after the fix) | **PASS**: main 10 of 10; tag-code 10 of 10 | `kit/render/stage2-logs/groupA-regress-42-46.5-every0.5.txt` |
+| Same 42 to 46.5 run, before the fix | PASS 10 of 10 both runs (it did not include 44.285) | `kit/render/stage2-logs/groupA-regress-42-46.5-every0.5-run1-before-fix.txt` |
+| Single frame 44.285 s, tag-code, after the fix | PASS, 0 pixels | `kit/render/stage2-logs/groupA-probe-44.285-after-shared-metal.txt` |
+| Rebuilt single-file page (`build/chameleon.html`), main run | **PASS** 22 of 22 | `kit/render/stage2-logs/groupA-regress-built-main.txt` (build log: `groupA-build.txt`) |
+
+The regress tool has no range option, so the 42 to 46.5 s window uses `--times 42,42.5,...,46.5` (ten frames, the same as `--every 0.5` inside that range).
+
+**The 44.285 s problem (how it was found and fixed).** The first default run failed one tag-probe frame, 44.285 s: 33 pixels on the can's top edge, the kit about 15 levels brighter. The committed foundation (`6f239be`) passes that frame. Experiments, each in a scratch copy or with a single frame (logs in `kit/render/stage2-logs/groupA-probe-*.txt`):
+
+- Shared sprite helpers: same 33 pixels (kept, since it matches the original one-cache design).
+- Prop objects built before the legacy scene: same 33 pixels.
+- Prop group parented under set T's group: same 33 pixels.
+- Can X removed: much larger difference (the X is involved, but this does not isolate the patch).
+- Lid hidden: much larger difference (the lid is in the picture).
+- Flask wobble frozen: much larger difference (the flask wobble is correct in the kit).
+- Antenna glow hidden: the kit's pixel was not the reference's; the glow contributes, but the background under it differs.
+- **Lid uses the legacy scene's metal material object: 0 pixels.** This is the fix. A new material with the same settings (colour 0xb8c0cc, metalness .8, roughness .3) gave the 33-pixel difference.
+
+I did not pin down why object identity matters. My best guess is the order in which three.js draws opaque objects (it sorts by material id before depth), but I did not prove it. The fix reproduces the original picture exactly, which is the rule.
+
+A cold single-frame run (fresh page, 44.285 s) and the warm sequential runs both give 0 differing pixels after the fix.
+
+### 9.6 Test results
+
+Each file was run on its own. Logs in `kit/render/stage2-logs/`:
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupA-test-anchors.txt` |
+| tracks | 15 | 15 | 0 | `groupA-test-tracks.txt` |
+| colors | 31 | 31 | 0 | `groupA-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file) | 11 | 11 | 0 | `groupA-test-storyboard.txt` |
+| prop-bust (new) | 14 | 14 | 0 | `groupA-test-prop-bust.txt` |
+| timeline (new) | 11 | 11 | 0 | `groupA-test-timeline.txt` |
+| build | 20 | 20 | 0 | `groupA-test-build.txt` |
+| chapter-tags | 10 | 10 | 0 | `groupA-test-chapter-tags.txt` |
+| regress | 21 | 21 | 0 | `groupA-test-regress.txt` |
+| render | 10 | 10 | 0 | `groupA-test-render.txt` |
+
+Total: 176 tests (up from 150). The `npm test` line in `package.json` lists the two new files.
+
+### 9.7 Internal look (kept in `scenes/prop_bust.js`, one line each)
+
+These are not per-video values. Every video would use the same look for this prop type.
+
+- `WOBBLE_SPEED = 9`: how fast the can and flask shake.
+- `WOBBLE_SIZE = .06`: how far they shake.
+- `ORBIT_R = .62`: radius of the atom's rings and the electrons' orbit.
+- `TILTS = [[0,0],[1.05,.5],[-1.05,-.5]]`: the three ring tilts.
+- Electron speed `3 + i` and start offset `2 * i`: how the electrons move.
+- Ring tube `.012`, 6 radial and 64 tubular segments: ring geometry.
+- Ring material opacity `.7`: how see-through the rings are.
+- Electron sphere `SphereGeometry(1, 12, 9)` scaled `.055`: electron size.
+- Can cylinder `(.3, .3, .52, 24)` and its roughness `.45`: can shape and finish.
+- Lid cylinder `(.32, .32, .06, 24)` at height `.27`: lid shape (its metal is shared, see 9.2).
+- Flask bulb `SphereGeometry(1, 28, 20)` scaled `.3` at height `-.05`, neck `(.09, .09, .3, 14)` at height `.28`: flask shape.
+- Flask roughness `.2`, metalness `.1`: flask finish.
+- X mark size `1.2`: how big the X marks are.
+- Visibility threshold `> .01` and minimum scale `.001`: rendering cut-offs (in `assets/sprites.js` and the module).
+- `popE` (pop curve with about 28% overshoot, in `engine/math.js`): the pop-in look.
+- Colours: none inside the module; all colours are storyboard values.
+
+### 9.8 Chameleon-specific leftovers (still in `chameleon_legacy.js`, for later groups)
+
+- The antenna set (set T): mast, bars, tip, radio box, colour strip, cursor, knob, broadcast rings, tip glow and tip light. These depend on the wavelength track and on the times 38.9, 39.5, 44.4, 44.45, 44.5, 45.2 and 45.4 s. Belongs to `meter_gadget`.
+- Set T's window literals `t > 38.2 && t < 47` (the antenna's own window; the prop window is now in the storyboard).
+- The lid metal is still owned by the legacy scene and passed to the prop module. A shared material registry is needed when the antenna is converted.
+- Set A (the chameleon on its branch) and its backdrop colour table, the myth and finale times (3.22, 5.1, 55.2, 56, 58 s), the "?" and "X" icon times, and the sparkle code.
+- Set S (layers): the four layer labels (`EPIDERMIS`, `PIGMENT CELLS`, `NANOCRYSTAL LAYER`, `DARK PIGMENT`), their times, and the `grnKeys` list.
+- Set L (lattice): `NN = 4` lattice size, the wave-photon time windows, and the chameleon near the lattice.
+- Set P (social): the two characters, hearts, bolts, sun and ghost-icon times, `s1Keys` and `s2Keys`.
+- The wavelength track `WAVE_KEYS` (its literal times and values) and its cosine tail `.5 + .4 cos(1.4 t)`.
+- The camera path `CAM` (all `ck(...)` keys, the `OFF` set positions 0, 40, 80, 120, 160) and the finale orbit.
+- The light table `SC` and its special cases (physics tint 15.2–45 s, red flash at 49.3 s, finale rim from 55.2 s).
+- Set P's `makeChameleon2` character geometry and the scale texture (assets, allowed).
+- The literal `61.1` in `engine/core.js` (frame clamp) and in the legacy camera (already on the list for group E).
+
+### 9.9 Not checked, or unsure
+
+- The whole-video `--every 0.5` check (only 42 to 46.5 s was in scope).
+- The fix's mechanism (see 9.5). The picture matches; the reason is a guess.
+- Named-shot calibration and any other stage-2 group: not in this group.
+- The full 1080x1920 render through `tools/render.cjs`: not in this group.
+- Review loop (fixer and skeptics): not run here; the main conversation runs it. Nothing has been committed or pushed.
+- Out-of-scope notes: none recorded by me.
+
+### 9.10 Files changed in this group
+
+Modified: `kit/README.md`, `kit/package.json`, `kit/storyboards/chameleon/storyboard.json`, `kit/template/engine/core.js`, `kit/template/engine/math.js`, `kit/template/index.html`, `kit/template/scenes/chameleon_legacy.js`, `kit/tests/storyboard.test.cjs`, `kit/tools/build.cjs` (comment only), `kit/tools/storyboard.cjs`, `kit/reports/stage2-report.md`.
+
+New: `kit/template/scenes/prop_bust.js`, `kit/template/engine/timeline.js`, `kit/template/assets/sprites.js`, `kit/schema/scenes/prop_bust.schema.json`, `kit/tests/prop-bust.test.cjs`, `kit/tests/timeline.test.cjs`.

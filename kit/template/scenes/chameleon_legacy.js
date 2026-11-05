@@ -3,12 +3,13 @@
 // the wavelength number now comes from the tracks module (WAVE_KEYS below), the wavelength colour comes from the
 // colours module, and the renderer and the scene's first objects are made by engine/core.js.
 // Later groups turn each part into a scene module that the storyboard drives. Until then this file holds the values
-// of this one video (see kit/README.md, "Scene catalogue").
+// of this one video (see kit/README.md, "Scene catalogue"). Stage 2, group A: the paint can, dye flask, X marks and atom
+// (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list.
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
   const KIT = window.KIT;
-  const { clamp, sstep, lerp, seg, lin, kf, hash } = KIT.math;
+  const { clamp, sstep, lerp, seg, lin, kf, hash, popE } = KIT.math;
 
   KIT.scenes = KIT.scenes || {};
   KIT.scenes.chameleon = function (THREE, env) {
@@ -23,49 +24,8 @@ scene.add(ambient, keyL, rimL);
 /* world offsets of the five "sets" */
 const OFF = { A: 0, S: 40, L: 80, T: 120, P: 160 };
 
-/* ---------- little texture helpers ---------- */
-function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'); draw(x, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-function iconTex(kind) {
-  return canvasTex(256, 256, (x) => {
-    x.translate(128, 128); x.lineCap = 'round'; x.lineJoin = 'round';
-    x.fillStyle = '#fff'; x.strokeStyle = '#fff';
-    if (kind === 'q') {
-      x.font = '900 210px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 0, 12);
-    } else if (kind === 'x') {
-      x.lineWidth = 22; x.beginPath(); x.arc(0, 0, 100, 0, PI * 2); x.stroke();
-      x.beginPath(); x.moveTo(-70, -70); x.lineTo(70, 70); x.stroke();
-    } else if (kind === 'heart') {
-      x.beginPath(); x.moveTo(0, 90);
-      x.bezierCurveTo(-130, 0, -90, -100, 0, -40);
-      x.bezierCurveTo(90, -100, 130, 0, 0, 90); x.fill();
-    } else if (kind === 'sun') {
-      x.beginPath(); x.arc(0, 0, 52, 0, PI * 2); x.fill(); x.lineWidth = 16;
-      for (let i = 0; i < 8; i++) { const a = i * PI / 4; x.beginPath();
-        x.moveTo(Math.cos(a) * 78, Math.sin(a) * 78); x.lineTo(Math.cos(a) * 112, Math.sin(a) * 112); x.stroke(); }
-    } else if (kind === 'bolt') {
-      x.beginPath(); x.moveTo(20, -120); x.lineTo(-60, 10); x.lineTo(-5, 10); x.lineTo(-25, 120);
-      x.lineTo(65, -22); x.lineTo(8, -22); x.closePath(); x.fill();
-    } else if (kind === 'glow') {
-      const g = x.createRadialGradient(0, 0, 0, 0, 0, 125);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = g; x.fillRect(-128, -128, 256, 256);
-    }
-  });
-}
-const iconCache = {};
-function makeSprite(kind, color, size, additive = false) {
-  iconCache[kind] = iconCache[kind] || iconTex(kind);
-  const m = new THREE.SpriteMaterial({ map: iconCache[kind], color, transparent: true, depthTest: false, depthWrite: false, opacity: 0,
-    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
-  const s = new THREE.Sprite(m); s.scale.setScalar(size); s.renderOrder = 20; s.userData.size = size; s.visible = false; return s;
-}
-function setSprite(s, opacity, pop = 1) {      // opacity + scale multiplier
-  s.visible = opacity > 0.01; s.material.opacity = opacity; s.scale.setScalar(s.userData.size * pop);
-}
+// Texture and sprite helpers (canvasTex, iconTex, makeSprite, setSprite): assets/sprites.js, shared with the prop module.
+const { canvasTex, iconTex, makeSprite, setSprite } = env.sprites;
 function makeLabel(text, w = 2.3) {
   const tex = canvasTex(640, 110, (x, cw, ch) => {
     x.fillStyle = 'rgba(8,10,14,.72)'; const r = 40;
@@ -260,7 +220,7 @@ function makeChameleon2(THREE, opts = {}) {
    ===================================================================== */
 const tmpC = new THREE.Color(), tmpC2 = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
 const BASEG = new THREE.Color(0x4faa4a), GREY = new THREE.Color(0x8c9298);
-const popE = u => { u = sstep(u); return u * (1 + .28 * Math.sin(u * PI)); };
+// popE (the pop-in curve) is KIT.math.popE, see engine/math.js.
 
 /* drifting dust / stars across the whole flight path */
 {
@@ -507,21 +467,7 @@ const knob = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .14, 28), metal
 const knobPtr = new THREE.Mesh(new THREE.BoxGeometry(.04, .2, .02), new THREE.MeshBasicMaterial({ color: 0x111111 })); knobPtr.position.set(0, .12, .08); knobPtr.rotation.x = PI / 2; knob.add(knobPtr);
 const rings = [];
 for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1, .03, 8, 80), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })); r.position.y = 2.05; gT.add(r); rings.push(r); }
-const canG = new THREE.Group(); canG.position.set(-.8, 1.0, .5); gT.add(canG);
-canG.add(new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .52, 24), new THREE.MeshStandardMaterial({ color: 0xd33a3a, roughness: .45 })));
-const rim = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .06, 24), metal); rim.position.y = .27; canG.add(rim);
-const fG = new THREE.Group(); fG.position.set(.8, 1.0, .5); gT.add(fG);
-const flaskM = new THREE.MeshStandardMaterial({ color: 0x7a4fd0, roughness: .2, metalness: .1 });
-const fb = new THREE.Mesh(sphG, flaskM); fb.scale.setScalar(.3); fb.position.y = -.05; fG.add(fb);
-const fn = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .3, 14), flaskM); fn.position.y = .28; fG.add(fn);
-const xCan = makeSprite("x", 0xff3b3b, 1.2), xFlask = makeSprite("x", 0xff3b3b, 1.2);
-xCan.position.set(-.8, 1.0, 1.2); xFlask.position.set(.8, 1.0, 1.2); gT.add(xCan, xFlask);
-const atoms = new THREE.Group(); atoms.position.y = 2.05; gT.add(atoms);
-const atomMat = new THREE.MeshBasicMaterial({ color: 0xffffff }), electrons = [];
-[[0, 0], [1.05, .5], [-1.05, -.5]].forEach(([rx, rz], i) => {
-  const o = new THREE.Mesh(new THREE.TorusGeometry(.62, .012, 6, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7 }));
-  o.rotation.set(rx, 0, rz); atoms.add(o); const e = new THREE.Mesh(sphLo, atomMat); e.scale.setScalar(.055); atoms.add(e); electrons.push({ e, rx, rz, i });
-});
+// The paint can, the dye flask, the X marks and the atom are in scenes/prop_bust.js (stage 2, group A).
 const tipGlow = makeSprite('glow', 0xffffff, 3.2, true); tipGlow.position.y = 2.05; gT.add(tipGlow);
 const tipLight = new THREE.PointLight(0xffffff, 5 * PI, 8, 2); tipLight.position.y = 2.05; gT.add(tipLight);
 function updT(t) {
@@ -533,14 +479,6 @@ function updT(t) {
     const ph = ((t * .9 + i / rings.length) % 1), r = rings[i];
     r.scale.setScalar(.15 + ph * 2.9); r.material.color.copy(tmpC); r.material.opacity = (1 - ph) * .9 * seg(t, 38.9, 39.5);
   }
-  const gone = 1 - seg(t, 44.35, 44.7);
-  const cs = popE(lin(t, 43.05, 43.4)) * gone, fs = popE(lin(t, 43.6, 43.95)) * gone;
-  canG.visible = cs > .01; canG.scale.setScalar(Math.max(cs, .001)); canG.rotation.z = Math.sin(t * 9) * .06 * seg(t, 43.4, 43.6);
-  fG.visible = fs > .01; fG.scale.setScalar(Math.max(fs, .001)); fG.rotation.z = Math.sin(t * 9) * .06 * seg(t, 43.95, 44.1);
-  setSprite(xCan, seg(t, 43.3, 43.5) * gone, popE(lin(t, 43.3, 43.6))); setSprite(xFlask, seg(t, 43.85, 44.05) * gone, popE(lin(t, 43.85, 44.15)));
-  const at = seg(t, 44.45, 45.0); atoms.visible = at > 0; atoms.scale.setScalar(at);
-  electrons.forEach(o => { const a = t * (3 + o.i) + o.i * 2; o.e.position.set(Math.cos(a) * .62, Math.sin(a) * .62, 0);
-    o.e.position.applyEuler(new THREE.Euler(o.rx, 0, o.rz)); });
   tipGlow.material.color.copy(tmpC);
   setSprite(tipGlow, .55 + .35 * Math.sin(t * 6) + .8 * (1 - lin(t, 44.45, 45.2)) * seg(t, 44.4, 44.5), 1 + .5 * (1 - lin(t, 44.45, 45.4)));
 }
@@ -690,6 +628,9 @@ function placeCamera(t) {
         applyLights(t, camT);
         updA(t); updS(t); updL(t); updT(t); updP(t);
       },
+      // The antenna's metal, shared with the prop module's lid. The same material object is needed: a separate one
+      // changed one frame by 33 pixels (see kit/reports/stage2-report.md, Group A).
+      materials: { metal },
     };
   };
 })();

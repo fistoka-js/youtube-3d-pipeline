@@ -63,13 +63,25 @@
     scene.fog = new THREE.Fog(0x0b1a14, 24, 70);
     const cam = new THREE.PerspectiveCamera(54, W / H, 0.1, 300);
 
-    const set = K.scenes.chameleon(THREE, { scene, cam, W, H });
+    // One set of sprite helpers (and one icon cache) for the whole page, as the page had before the split.
+    const sprites = K.assets.sprites(THREE);
+    const set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites });
+    // The storyboard's scene list (stage 2): each scene is built by its scene module and shown in its own time window.
+    let timeline;
+    try {
+      timeline = K.timeline.build(D.sb.scenes || [], { THREE, scene, words: D.sb.words, sprites, materials: set.materials });
+    } catch (err) {
+      const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      showMsg('<b>Scene data is invalid.</b><br>' + reason);
+      throw err;
+    }
     const captions = K.captions.create({ el: $('cap'), chunks: K.captions.buildChunks(WORDS, CAPS), duration: DURATION });
     const chapters = K.chapters.create({ el: $('tag'), chapters: D.CHAPTERS, show: D.SHOW_TAGS });
 
     function draw(t) {
       t = clamp(t, 0, 61.1);
       set.update(t);
+      timeline.update(t);
       renderer.render(scene, cam);
       chapters.update(t);
       captions.update(t);

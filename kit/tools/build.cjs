@@ -62,7 +62,8 @@ function escapeForScript(jsonText) {
 }
 
 // Returns the template HTML as one self-contained page: window.STORYBOARD and window.KIT_THREE_SOURCE (the three.js module
-// text) are inlined at the marker, and every <script src> file of the template (engine/ and scenes/) is inlined in place.
+// text) are inlined at the marker, and every <script src> file of the template (engine/, assets/ and scenes/) is inlined in
+// place. The files are the <script src> tags of template/index.html, so a new script file needs no change here.
 // Throws if the marker is not found exactly once. threeSource defaults to kit/vendor/three.module.js. dir is the folder
 // the script files are read from (default: the kit's template folder).
 function buildHtml(templateHtml, storyboardData, threeSource = fs.readFileSync(common.VENDOR_THREE, 'utf8'), dir = TEMPLATE_DIR) {

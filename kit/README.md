@@ -4,7 +4,8 @@ This folder turns a storyboard (a JSON data file) into a 3D explainer video, or 
 Everything here is run from the `kit` folder. Stage 1 is committed (commit `195f8c1`). Stage 2 foundation is in progress
 and nothing is pushed (see the stage 1 report and `reports/stage2-report.md`).
 Stage 2, group 0 (the engine split) is built but not yet committed: the page is now several plain script files, and it still renders the same
-pictures. No scene has been converted yet (see "Scene catalogue" and `reports/stage2-report.md`).
+pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks and atom) is built and driven by the storyboard's
+`scenes` list. The rest of the chameleon scene is still in the legacy scene file (see "Scene catalogue" and `reports/stage2-report.md`).
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
 (no internet needed), and the regression check finds no
 differing pixels between the kit page and the approved page in `render_test/` at every sampled moment (the numbers are
@@ -20,8 +21,12 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 |---|---|
 | `template/index.html` | The page's shell: markup, styles, and the list of script files in the order they load. |
 | `template/engine/` | The engine: plain scripts for the data check, maths, word anchors, number tracks, colours, captions, chapter tags and the core (start-up, frame drawing, audio clock, play controls). See "How the page is put together". |
-| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera), copied from the stage 1 page. Later groups turn it into scene modules. |
-| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters. |
+| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera, and the antenna set), copied from the stage 1 page. Later groups turn each part into scene modules. |
+| `template/scenes/prop_bust.js` | The scene type `prop_bust` (paint can, dye flask, X marks, atom). A scene module: it registers itself, and the storyboard's `scenes` list drives it. See "Scene catalogue". |
+| `template/engine/timeline.js` | Reads the storyboard's `scenes` list, builds each scene with its module, and shows or hides it by its time window. |
+| `template/assets/sprites.js` | Shared icon and sprite helpers (the X, glow and other icon textures; the sprite on/off helper). |
+| `schema/scenes/prop_bust.schema.json` | JSON Schema of the `prop_bust` params (the same object as in `prop_bust.js`; a test checks they match). |
+| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, and the `scenes` list (one `prop_bust` scene). |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
 | `vendor/THREE-LICENSE.txt` | The three.js license (MIT), copied from the same release. |
@@ -30,7 +35,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
-| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser. |
+| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser; `timeline.test.cjs` and `prop-bust.test.cjs` do the same for the timeline and the `prop_bust` scene. |
 | `package.json`, `package-lock.json` | The Node packages the tools need and the npm scripts (`test`, `render`, `build`, `regress`). Installed by `npm install`. |
 | `handoffs/` | The stage instructions (overview and stages 1 to 5). |
 | `reports/` | Stage reports. `reports/stage1-report.md` is the stage 1 report. |
@@ -301,10 +306,11 @@ for group E (they must come from the storyboard).
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 150 tests in eight files: `tests/anchors.test.cjs` (33),
-`tests/tracks.test.cjs` (15), `tests/colors.test.cjs` (31), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
-`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (10). That is 89 tests without a
-browser (anchors, tracks, colors, storyboard) and 61 with one (build, chapter-tags, regress, render). The test script lists
+From the `kit` folder, run `npm test`. There are 176 tests in ten files: `tests/anchors.test.cjs` (33),
+`tests/tracks.test.cjs` (15), `tests/colors.test.cjs` (31), `tests/timeline.test.cjs` (11), `tests/prop-bust.test.cjs` (14),
+`tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10), `tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and
+`tests/storyboard.test.cjs` (11). That is 115 tests without a browser (anchors, tracks, colors, timeline, prop-bust, storyboard)
+and 61 with one (build, chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
 time. The times below are from the latest logs: the build test took 7.9 s (`browser-build-fix7.txt`, 7.86 s, the last
@@ -359,14 +365,17 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | File (in `template/`) | What it does |
 |---|---|
 | `engine/data.js` | Reads the storyboard (`window.STORYBOARD`), checks the fields the page needs, and shows the error box if one is wrong. |
-| `engine/math.js` | `clamp`, `sstep`, `lerp`, `seg`, `lin`, `kf` (eased keyframes), `hash`. Moved unchanged. |
+| `engine/math.js` | `clamp`, `sstep`, `lerp`, `seg`, `lin`, `kf` (eased keyframes), `hash`. Moved unchanged. `popE` (the pop-in curve) was added in group A, moved from the chameleon scene. |
 | `engine/anchors.js` | Word anchors: turns an anchor into a time in seconds (see "Word anchors"). |
 | `engine/tracks.js` | Named number tracks: keys, easing, holds, a step mode, and `value(name, t)` (see "Number tracks"). |
 | `engine/colors.js` | The wavelength colour rule (`wlHue`, `wlColor`), reading colours written as text, numbers or common colour names (`parseColor`), the name table (`NAMED`), and palettes (`makePalette`, `buildPalettes`). |
 | `engine/captions.js` | Groups the words into caption lines and highlights the spoken word. Moved unchanged. |
 | `engine/chapters.js` | The chapter tag line. It shows only when `chapter_tags` is true. Moved unchanged. |
+| `engine/timeline.js` | Scene types (`register`), and `build` / `update`: builds each storyboard scene and shows it only inside its window (see "Scene catalogue"). |
 | `engine/core.js` | Start-up, the renderer, the scene and camera objects, `window.__renderAt`, the frame function, the audio clock and the play controls. |
-| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera), as it was in stage 1. |
+| `assets/sprites.js` | Icon textures and sprite helpers, made once per page (`KIT.assets.sprites(THREE)`). Moved unchanged from the chameleon scene. |
+| `scenes/prop_bust.js` | The `prop_bust` scene module (stage 2, group A). |
+| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the five sets, lights and camera, and the antenna part of set T), as it was in stage 1, minus the `prop_bust` parts. |
 
 The last script tag runs `KIT.core.boot()`. Start-up order is the same as before the split: data check, then three.js, then
 renderer, scene and camera, then the captions and tags, then the first frame.
@@ -535,8 +544,65 @@ a whole number, or a colour name from the table above).
 
 ## Scene catalogue
 
-Empty for now. Stage 2 turns the chameleon scene code (`template/scenes/chameleon_legacy.js`) into reusable scene types,
-one at a time (see `handoffs/02-stage2-scene-library.md`).
+### How scenes are listed in the storyboard
+
+The storyboard's `scenes` list (optional; left out means no scenes) holds one entry per scene:
+
+```
+{"type": "prop_bust",
+ "window": {"from": <anchor>, "to": <anchor>},   the scene is shown only when from < t < to (both ends are not shown)
+ "position": [120, 0, 0],                        optional: where the scene's group sits in the world (x, y, z)
+ "params": { ... }}                              the scene module's own parameters
+```
+
+- `type` must be a scene type the page knows. An unknown type is refused with its name and the known types.
+- `window.from` must be before `window.to`. A bad anchor names the scene and the field (for example
+  `scene "prop_bust" (scenes[0]) window.from: ...`).
+- While a scene is not shown, its group is hidden and its update does not run. Its state is a function of time only (no
+  state from the frame before), so a frame drawn cold and a frame drawn after others are the same.
+- `engine/timeline.js` does the window and placement. Each scene module (`scenes/<type>.js`) checks its own params when it is
+  built and reads its times through the word anchors (see "Word anchors").
+- The storyboard checker (`tools/storyboard.cjs`) checks only the shape of each entry (a `type` text). The full check of
+  each scene's params is done by the module when the page is built; `validate.cjs` (a later stage) will do more.
+
+### The scene types
+
+| Type | What it shows | Params | Word-anchored params |
+|---|---|---|---|
+| `prop_bust` | A paint can (red) and a dye flask (purple), each with a red X mark above it. They pop in one after the other, wobble, then fade away together. Then a white atom (three orbit rings and an electron on each) pops in. | `fade_out`, `can`, `flask`, `atom` (see below) | all 22 time values (16 different times) |
+
+**`prop_bust` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[0]`):
+
+| Param | Meaning |
+|---|---|
+| `fade_out` | window `{from, to}`: the props shrink away and fade (1 minus an eased ramp from `from` to `to`). |
+| `can` / `flask` | `position` [x, y, z] (in the scene's group), `color` (hex such as `"#d33a3a"`, or a colour name), `pop_in` window (the prop grows in, with a small overshoot), `shake` window (the wobble grows from `from` to `to`), and `x` (the X mark). |
+| `can.x` / `flask.x` | the X mark: `position`, `color`, `fade_in` window (its opacity rises), `pop_in` window (its size pops in). |
+| `atom` | `position`, `color` (the three rings and the electrons), `appear` window (the atom grows from nothing). |
+
+Colours are checked for shape only by the schema (`schema/scenes/prop_bust.schema.json`): any letters-only name passes it, and unknown names are rejected by the colour module (`parseColor` in `engine/colors.js`) when the scene is built.
+
+A window is `{"from": <anchor>, "to": <anchor>}`. `from` must be before `to`. Every time is an anchor: a word anchor
+(`{"word": "No", "occ": 1, "edge": "start", "offset": 0.05}`) or a plain `{"time": 12.3}`.
+
+**Internal look of `prop_bust`** (in `scenes/prop_bust.js`, not in the storyboard): the cylinder and sphere sizes and
+segment counts, the roughness of the can, the roughness and metalness of the flask (the lid's metal settings are in the legacy scene, not here: `prop_bust.js` has only a fallback for them, see the last paragraph of this section), the X mark's size (1.2), the wobble speed (9) and size
+(0.06), the pop-in curve (`popE` in `engine/math.js`), the atom's ring size (radius 0.62, tube 0.012) and tilts, the
+rings' opacity (0.7), the electron size (0.055), and the electron speeds and start positions. The full list with reasons
+is in `reports/stage2-report.md`, Group A.
+
+**The lid's metal** is the same material object as the antenna's metal in the legacy scene (passed in through `ctx.materials`).
+What is proven: with that same object, the frame at 44.285 s differs by 0 pixels, against 33 pixels with a separate material.
+What is not proven: why. The suspected cause is three.js draw order of opaque objects. If `ctx.materials.metal` is missing,
+`prop_bust.js` makes a separate material, which may render differently (the browser build always passes it). See the stage 2
+report, Group A.
+
+**Word anchors in scenes.** A time is written as a word anchor when a caption word starts or ends within 0.3 s of it. The
+anchor's offset is the time minus the word's time, chosen so the resolved time is exactly the same number (the check is
+made with the same resolver the page uses). Otherwise the time is `{"time": ...}`.
+
+Stage 2 turns the chameleon scene code (`template/scenes/chameleon_legacy.js`) into scene types one group at a time
+(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`) is the first one done.
 
 ## How three.js gets into the page
 
@@ -567,3 +633,4 @@ The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load
 | `chapter_tags` | page: shows the chapter tag line when true; hidden when false or left out. Regression: the tag-code run sets it to true in memory. The checker accepts only true, false or no value. |
 | `chapters` | page: chapter tag text and when it shows. Regression: the tag probe times (tag-code run). |
 | `chapters[].anchor_hint` | a note for stage 2 (not used by the page or the tools) |
+| `scenes` | page: the scene list (see "Scene catalogue"). Each entry's `type`, `window` and `position` are read by `engine/timeline.js`; each scene's `params` by its module. Checker: only the shape of each entry. |

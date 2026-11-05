@@ -46,7 +46,8 @@ test('Caption-text rule: every file under kit/template has no chapter text, no r
   assert.ok(sbs.length >= 1, 'at least one storyboard must be in kit/storyboards');
   const files = templateFiles(path.join(KIT, 'template')).map(f => f.rel);
   for (const must of ['index.html', 'engine/data.js', 'engine/core.js', 'engine/anchors.js', 'engine/tracks.js',
-    'engine/colors.js', 'engine/captions.js', 'engine/chapters.js', 'engine/math.js', 'scenes/chameleon_legacy.js']) {
+    'engine/colors.js', 'engine/captions.js', 'engine/chapters.js', 'engine/math.js', 'engine/timeline.js',
+    'assets/sprites.js', 'scenes/prop_bust.js', 'scenes/chameleon_legacy.js']) {
     assert.ok(files.includes(must), `the rule scan must cover ${must}`);
   }
   const problems = findTemplateViolations(path.join(KIT, 'template'), sbs);
@@ -145,4 +146,15 @@ test('a missing file and a file that is not JSON give clear errors', () => {
   const file = path.join(tmp, 'bad.json');
   fs.writeFileSync(file, '{ "words": [ ');
   assert.throws(() => loadStoryboard(file), /is not valid JSON/);
+});
+
+test('the scenes list is optional, but when it is there each entry needs a type text', () => {
+  const sb = clone(loadStoryboard(SB_FILE).data);
+  assert.deepEqual(validateStoryboard(sb), [], 'the chameleon storyboard with its scenes list is valid');
+  delete sb.scenes;
+  assert.deepEqual(validateStoryboard(sb), [], 'no scenes list is valid too');
+  sb.scenes = { type: 'prop_bust' };
+  assert.ok(validateStoryboard(sb).some(p => /^scenes: wrong value/.test(p)), 'a scenes value that is not a list is refused');
+  sb.scenes = [{ type: 'prop_bust' }, { window: {} }];
+  assert.ok(validateStoryboard(sb).some(p => /^scenes\[1\]: missing|^scenes\[1\]: wrong value/.test(p)), 'an entry without a type is refused');
 });
