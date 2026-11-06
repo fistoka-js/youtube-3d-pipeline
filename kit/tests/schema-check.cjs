@@ -1,6 +1,6 @@
 // A small JSON Schema checker for the keywords the scene schema files use: $ref (to #/$defs/...), type (object, array, number,
 // integer, string, boolean), required, properties, additionalProperties (false, or a schema for every other field), items,
-// minItems, maxItems, minimum, maximum, minLength, pattern, enum, oneOf. Returns a list of problems (empty = the value passes). No schema package is installed in the kit,
+// minItems, maxItems, minimum, maximum, exclusiveMinimum, minLength, pattern, enum, oneOf. Returns a list of problems (empty = the value passes). No schema package is installed in the kit,
 // so this covers exactly the keywords the kit's schema files use. A helper file, not a test file.
 'use strict';
 
@@ -40,6 +40,7 @@ function check(schema, value, where = '$', root = schema) {
   if (schema.type === 'string' && typeof value !== 'string') return [`${where}: must be text`];
   if (schema.type === 'boolean' && typeof value !== 'boolean') return [`${where}: must be true or false`];
   if (schema.minimum !== undefined && value < schema.minimum) out.push(`${where}: must be at least ${schema.minimum}`);
+  if (schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum) out.push(`${where}: must be above ${schema.exclusiveMinimum}`);
   if (schema.maximum !== undefined && value > schema.maximum) out.push(`${where}: must be at most ${schema.maximum}`);
   if (schema.minLength !== undefined && String(value).length < schema.minLength) out.push(`${where}: must not be empty`);
   if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) out.push(`${where}: wrong form ${JSON.stringify(value)}`);

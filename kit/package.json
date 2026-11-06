@@ -4,7 +4,7 @@
   "private": true,
   "description": "Tools and tests for the 3D video kit.",
   "scripts": {
-    "test": "node --test tests/anchors.test.cjs tests/colors.test.cjs tests/tracks.test.cjs tests/wavelength-track.test.cjs tests/build.test.cjs tests/chapter-tags.test.cjs tests/regress.test.cjs tests/render.test.cjs tests/storyboard.test.cjs tests/prop-bust.test.cjs tests/meter-gadget.test.cjs tests/timeline.test.cjs tests/interaction.test.cjs tests/character-stage.test.cjs tests/layer-stack.test.cjs tests/character-pair.test.cjs tests/lattice.test.cjs tests/light-rays.test.cjs",
+    "test": "node --test tests/anchors.test.cjs tests/colors.test.cjs tests/tracks.test.cjs tests/wavelength-track.test.cjs tests/build.test.cjs tests/chapter-tags.test.cjs tests/regress.test.cjs tests/render.test.cjs tests/storyboard.test.cjs tests/prop-bust.test.cjs tests/meter-gadget.test.cjs tests/timeline.test.cjs tests/interaction.test.cjs tests/character-stage.test.cjs tests/layer-stack.test.cjs tests/character-pair.test.cjs tests/lattice.test.cjs tests/light-rays.test.cjs tests/lights.test.cjs",
     "render": "node tools/render.cjs",
     "build": "node tools/build.cjs",
     "regress": "node tools/regress.cjs"

@@ -180,28 +180,36 @@ test('a storyboard without a tracks section defines no tracks, and reading a mis
   assert.throws(() => T.value('no-such-track', 1), /no track named "no-such-track"/);
 });
 
-// The legacy scene reads the "wavelength" track every frame, so it checks at build time that the track exists (group G, review fix).
+// The lights' physics tint reads the "wavelength" track every frame, so the lights check at build time that the track exists (first added by the tracks group, group G, as a review fix).
 // The legacy file is a browser script, so it runs here in a sandbox with window.KIT set; no three.js is needed for the check.
-test('the legacy scene refuses to build without a "wavelength" track, with a named error, before it touches three.js', () => {
+test('the lights refuse to build without a "wavelength" track (the physics tint reads it), with a named error, before they touch three.js', () => {
+  // The lights group moved this check from the legacy scene to the lights module (engine/lights.js, build): the physics tint is the only
+  // reader of the track. The lights file runs in a sandbox with a stub tracks module (this file defines the real track at the top,
+  // so the stub is what makes the track missing). THREE and the scene are empty stand-ins: the check comes before either is used.
   const vm = require('vm');
-  const math = require('../template/engine/math.js');
-  const loadLegacy = tracksStub => {
-    const KITobj = { math, tracks: tracksStub, colors: {} };
+  const loadLights = tracksStub => {
+    const KITobj = { math: require('../template/engine/math.js'), colors: require('../template/engine/colors.js'),
+      anchors: require('../template/engine/anchors.js'), tracks: tracksStub };
     const sandbox = { window: { KIT: KITobj } };
     vm.createContext(sandbox);
-    vm.runInContext(fs.readFileSync(path.join(KIT, 'template', 'scenes', 'chameleon_legacy.js'), 'utf8'), sandbox);
-    return KITobj;
+    vm.runInContext(fs.readFileSync(path.join(KIT, 'template', 'engine', 'lights.js'), 'utf8'), sandbox);
+    return KITobj.lights;
   };
-  const noTrack = loadLegacy({ has: () => false });
-  // THREE is an empty object: if the check did not come first, the build would fail with a TypeError instead.
-  assert.throws(() => noTrack.scenes.chameleon({}, {}), err => {
-    assert.match(err.message, /legacy scene \(chameleon_legacy\.js\): no number track named "wavelength" is defined/);
-    assert.match(err.message, /Add "wavelength" to the storyboard's "tracks" section/);
+  const noTrack = loadLights({ has: () => false, value: () => 0 });
+  assert.throws(() => noTrack.build({}, {}, SB.lights, SB.words), err => {
+    assert.match(err.message, /^lights\.physics\.track: no number track named "wavelength" is defined \(the physics tint reads it\)/);
+    assert.match(err.message, /Add it to the storyboard's "tracks" section/);
     return true;
   });
-  const withTrack = loadLegacy({ has: name => name === 'wavelength' });
-  assert.throws(() => withTrack.scenes.chameleon({}, {}), err => !/no number track named/.test(err.message),
+  const withTrack = loadLights({ has: name => name === 'wavelength', value: () => 0 });
+  assert.throws(() => withTrack.build({}, {}, SB.lights, SB.words), err => !/no number track named/.test(err.message),
     'with the track defined, the check passes and the build goes on');
+});
+
+test('the legacy scene no longer checks for the track itself (its lights are the lights module, which checks)', () => {
+  const legacy = fs.readFileSync(path.join(KIT, 'template', 'scenes', 'chameleon_legacy.js'), 'utf8');
+  assert.doesNotMatch(legacy, /no number track named/);
+  assert.doesNotMatch(legacy, /tracks\.has\('wavelength'\)/);
 });
 
 test('core.js builds the legacy scene inside a try that shows the message box, as it does for the timeline', () => {

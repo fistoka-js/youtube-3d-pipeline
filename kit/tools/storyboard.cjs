@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 // The same track check the page runs (engine/tracks.js plan), so a bad "tracks" section fails here too.
 const tracks = require('../template/engine/tracks.js');
+// The same lights check the page runs (engine/lights.js plan), so a bad "lights" section fails here too.
+const lights = require('../template/engine/lights.js');
 
 const SCHEMA_VERSION = 1;
 
@@ -129,6 +131,19 @@ function validateStoryboard(sb) {
     }
   } else if (sb.tracks !== undefined) {
     errs.push('tracks: not checked, because "words" is not a list (see the words problem above)');
+  }
+  // The "lights" section is required (the page cannot light the scene without it). The page's own check (engine/lights.js plan)
+  // decides, and its message names the path of the bad value, for example lights.moods[2].background.
+  if (sb.lights === undefined) {
+    errs.push('lights: missing (the scene needs a "lights" section with "blend" and "moods"; see kit/README.md, "Lights")');
+  } else if (Array.isArray(sb.words)) {
+    try {
+      lights.plan(sb.lights, sb.words);
+    } catch (e) {
+      errs.push(e.message);
+    }
+  } else {
+    errs.push('lights: not checked, because "words" is not a list (see the words problem above)');
   }
   return errs;
 }

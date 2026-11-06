@@ -1700,3 +1700,90 @@ Test results after review round 1 (each file on its own; logs in `kit/render/sta
 | wavelength-track | 11 | 11 | 0 | `groupH-fix1-test-wavelength-track.txt` |
 
 The other 13 files were not changed in this round, and their first-pass logs (`groupH-test-*.txt`) stand. Totals: 319 tests in 18 files (258 without a browser, 61 with one).
+
+## 17. Lights group: the lighting moved into the storyboard (`engine/lights.js`)
+
+Status: built and checked. The pixel regression for this group is complete, and every run shows zero differing pixels (17.6). An earlier attempt was stopped when free memory fell to 1.77 GB (the stop line is 2 GB) during the chapter-tags test; that test has since finished, 10 of 10 passing. Nothing is committed and nothing is pushed. Review round 1 found 2 wrong comment numbers and 3 wording items; all were fixed (17.8).
+
+### 17.1 What was built (plain language)
+- **The lighting is a storyboard section.** `storyboards/chameleon/storyboard.json` has a top-level `lights` section (added before `scenes`, 33 lines; nothing else in the file changed). It holds the ten lighting moods (the old `SC` table), the physics tint on the `wavelength` track, the rivals' red flash, and the finale rim.
+- **A new engine file.** `template/engine/lights.js` checks the section (`plan`), makes the three lights and adds them to the scene (`build`), and sets them each frame (`update(t, target)`). It is a plain script, like the other engine files, and loads after `colors.js` in `template/index.html`.
+- **The legacy scene lost its lights code.** `template/scenes/chameleon_legacy.js` no longer has `SC`, `applyLights`, `sWL`, `tmpC`, `RED`, `wlColor`, the light objects, or the track check. It keeps the stars and the camera, and calls `lights.update(t, camT)` after the camera is placed.
+- **`core.js` builds the lights first.** `template/engine/core.js` builds them after the tracks are defined and before the legacy scene (own `try`, heading "Storyboard lights are invalid."), and passes them in as `env.lights`.
+- **The checker runs the same check.** `tools/storyboard.cjs` calls `lights.plan`, and requires the section.
+- **Schema:** `schema/storyboard-lights.schema.json` (the same object as `schema` in `engine/lights.js`; a test checks they match).
+
+### 17.2 Choices I made (flagged)
+1. **Moods are not named.** The brief mentioned named presets (`forest`, `lab`, ...). The reference page does not name its rows, so I did not invent names. The section is a list of keys in time order.
+2. **`blend` (0.9 s) is a storyboard value**, not a literal, because another video could want a different ease length.
+3. **The effects keep the old order** (moods, physics, rivals, finale), because each one mixes into what the step before left.
+4. **The three effects are optional**, and each has its own window and fades. Each fade is a window `{from, to}`, so every edge is an anchor.
+5. **Colours are text** (`#rrggbb`, `#rgb`, or a name from the colour table). A number is refused, as the schema says.
+6. **`lights` is required** in the checker and on the page. A storyboard without it is refused, rather than drawn with no lights.
+7. **Start-up values**: the lights are made with the reference's constructor values (ambient .5, key 2, rim 1.5, all times PI; key white, rim `#66aaff`). Every frame overwrites them before anything is drawn, so they never show. They are kept as the reference had them, in `LOOK.start`.
+
+### 17.3 Anchors (counts)
+- **Anchors in the section: 23** (10 moods, 6 physics, 6 rivals, 1 finale). **Word anchors: 22. Plain `{time}`: 1** (the first mood, `{"time": 0}`: no caption word starts or ends within 0.3 s of 0 s).
+- **Distinct times: 18.** Each one was checked with the page's resolver and `Object.is`: each resolves to exactly the HEAD literal (the test "every anchor of the chameleon section resolves ... (Object.is)" passes).
+- Each word anchor's offset is the exact difference (for example `-0.16000000000000014`), the same rule as in groups A to H.
+
+### 17.4 Internal look (in `LOOK` in `engine/lights.js`; one line each)
+- `intensityScale` = PI: every light intensity is multiplied by PI (the page's old look; the storyboard holds the value before it).
+- `keyOffset` [3, 4, 6] and `rimOffset` [-4, 2.5, -4]: where the key and rim lights sit, relative to the camera's target. This is the chameleon's layout; see 17.7.
+- `pointDistance` 0 and `pointDecay` 0: point lights with no reach limit and no falloff (the reference's constructor values).
+- `start.ambient` .5, `start.key` 2, `start.rim` 1.5 (times PI); `start.ambientColour` and `start.keyColour` 0xffffff; `start.rimColour` 0x66aaff: the start-up values, overwritten every frame (see 17.2, point 7).
+- `finaleMid` .5 and `finaleSwing` .5: the finale colour is .5 + .5 sin(...), which maps the sine (-1 to 1) onto the colour position (0 to 1).
+
+**Completeness claim:** a test scans `engine/lights.js` (comments removed, `LOOK` and the schema removed) and finds only the numbers 0 and 1. A second test checks that each `LOOK` key is used in the code. The other numbers in the code are structural: 0 (a start index and a zero check), and 1 (the first mood's weight of 1, and `1 - fade`).
+
+**Renderer settings (not in the lights module; in `engine/core.js`, the same as the reference page):** ACES filmic tone mapping; exposure .78; pixel ratio 1; the scene background and fog colour 0x0b1a14; fog from 24 to 70; camera 54 degrees, near 0.1, far 300. No shadow map, output colour space, or physically-correct-lights flag is set in either file (three.js defaults). A test checks that the settings are in both `core.js` and `render_test/index.html`, and that the three flags are absent from both pages and from the lights module.
+
+### 17.5 Creation and draw order
+- The three lights are added to the scene first, in this order: ambient, key, rim (as before). A test checks it.
+- Per frame: the camera is placed, then `lights.update(t, camT)` runs, then the timeline's scenes are drawn. Same order as before.
+- `lights.update` depends only on `t` and the target: a test runs it out of order and checks the same frame gives the same values.
+
+### 17.6 Checks run (real output)
+- **Frame-by-frame equality with the old lights code:** `tests/lights.test.cjs` compares the new lights with a copy of the HEAD lights code (the same real three.js) at 6,290 times: every 0.01 s from 0 to 61.1 s, plus every mood, ramp and window edge at 0, plus or minus 1e-9 and 0.001 s. **All equal (Object.is).** Output: `render/stage2-logs/group-lights-test-lights.txt`.
+- **Node tests (each file run on its own; logs in `render/stage2-logs/group-lights-test-*.txt`):**
+
+| File | Tests | Pass | Fail |
+|---|---|---|---|
+| lights (new) | 51 | 51 | 0 |
+| wavelength-track (its track check moved to the lights; 12 tests now) | 12 | 12 | 0 |
+| anchors | 33 | 33 | 0 |
+| tracks | 27 | 27 | 0 |
+| colors | 31 | 31 | 0 |
+| timeline | 14 | 14 | 0 |
+| prop-bust | 16 | 16 | 0 |
+| meter-gadget | 15 | 15 | 0 |
+| interaction | 15 | 15 | 0 |
+| character-stage | 17 | 17 | 0 |
+| layer-stack | 16 | 16 | 0 |
+| character-pair | 18 | 18 | 0 |
+| lattice | 15 | 15 | 0 |
+| light-rays | 17 | 17 | 0 |
+| storyboard (includes the Caption-text rule over every template file; `engine/lights.js` added to the list) | 13 | 13 | 0 |
+
+- **Browser tests (each file run on its own; all pass):** build 20 of 20 (`group-lights-test-build.txt`); render 10 of 10 (`group-lights-test-render.txt`); regress 21 of 21 (`group-lights-test-regress.txt`); chapter-tags 10 of 10 (`group-lights-test-chapter-tags.txt`; the earlier "not finished" note is obsolete).
+- **Pixel regression (zero differing pixels in every frame of every run, tolerance 0):**
+  - Default timestamps: main 22 of 22; tag-code 73 of 73 (`group-lights-regress-default.txt`).
+  - The 83 edge times in `render/stage2-logs/group-lights-times-edges.txt`: main 83 of 83; tag-code 83 of 83 (`group-lights-regress-edges.txt`).
+  - Sweep every 0.5 s from 14.5 to 61 s (94 timestamps): main 94 of 94; tag-code 94 of 94 (`group-lights-regress-sweep.txt`).
+  - Rebuilt single-file page, main run: 22 of 22 (`group-lights-regress-built-main.txt`).
+- **Build:** `tools/build.cjs` rebuilt `build/chameleon.html` (1,707,161 bytes; `render/stage2-logs/group-lights-build.txt`).
+
+### 17.7 Leftovers (for later groups, or stage 3)
+- **The camera still has its own copies of times this group's storyboard also uses.** `placeCamera` has shake windows at 49.3 to 50.3 s (the same times as the rivals' flash) and 30.4 to 34 s (the lattice's shake, already noted in 16.9). If those windows change in the storyboard, the camera shake does not follow.
+- **The literal `61.1`** is still in the camera (twice) and in `engine/core.js` (the frame clamp). It is not in the lights, and a test checks that.
+- **`keyOffset` and `rimOffset`** are the light placement for this layout. Stage 3 should decide whether a video needs its own key-light direction.
+- **The moods have no names.** If a later video needs a name for a mood, add it as a field.
+
+### 17.8 Not checked, or unsure
+- **The 0.9 s blend** is now a storyboard number. The ramp is `seg(t, c.t, c.t + blend)`, which gives the same double as the old `c.t + .9`; the regression (17.6, zero differing pixels) is the real check of that.
+- **Review round 1 fixes:** two comment numbers that were wrong (the reference table's line range, and the internal-look pointer in `engine/lights.js` now says section 17.4); three wording items (the track-check comments in `tests/wavelength-track.test.cjs` now say the lights group moved the check; the reference is named as commit 3c84fc8, the commit before this group, in `tests/lights.test.cjs`); and a message fix: a non-finite number (Infinity, -Infinity, NaN) is now shown as itself in the error, not as `null`, with a new test (`tests/lights.test.cjs` now has 51 tests).
+- **The regression logs predate the message fix.** The fix changes only the text of two error messages in `engine/lights.js`, not any frame. The pixel regression was not rerun for it.
+
+### 17.9 Files changed in this group
+Modified (in `kit/`): `storyboards/chameleon/storyboard.json` (the `lights` section, 33 lines), `template/scenes/chameleon_legacy.js` (lights code removed, `lights.update` called), `template/engine/core.js` (lights built before the legacy scene), `template/index.html` (one script tag), `tools/storyboard.cjs` (the lights check), `tests/schema-check.cjs` (the `exclusiveMinimum` keyword), `tests/storyboard.test.cjs` (`engine/lights.js` in the caption-rule list), `tests/wavelength-track.test.cjs` (the track check now tests the lights module), `package.json` (the new test file), `README.md`, `reports/stage2-report.md` (this section).
+New: `template/engine/lights.js`, `schema/storyboard-lights.schema.json`, `tests/lights.test.cjs`, and the logs `render/stage2-logs/group-lights-*.txt` (git-ignored).

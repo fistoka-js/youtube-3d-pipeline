@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Storyboard lights",
+  "description": "The storyboard's top-level \"lights\" section: the lighting moods, and the three optional effects (physics, rivals, finale).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "blend",
+    "moods"
+  ],
+  "properties": {
+    "blend": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "moods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/mood"
+      }
+    },
+    "physics": {
+      "$ref": "#/$defs/physics"
+    },
+    "rivals": {
+      "$ref": "#/$defs/rivals"
+    },
+    "finale": {
+      "$ref": "#/$defs/finale"
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/wordAnchor"
+        },
+        {
+          "$ref": "#/$defs/timeAnchor"
+        }
+      ]
+    },
+    "wordAnchor": {
+      "type": "object",
+      "required": [
+        "word"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occ": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeAnchor": {
+      "type": "object",
+      "required": [
+        "time"
+      ],
+      "properties": {
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "light": {
+      "type": "object",
+      "required": [
+        "colour",
+        "intensity"
+      ],
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "mood": {
+      "type": "object",
+      "required": [
+        "at",
+        "key",
+        "rim",
+        "ambient",
+        "background"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/anchor"
+        },
+        "key": {
+          "$ref": "#/$defs/light"
+        },
+        "rim": {
+          "$ref": "#/$defs/light"
+        },
+        "ambient": {
+          "type": "number",
+          "minimum": 0
+        },
+        "background": {
+          "$ref": "#/$defs/colour"
+        }
+      },
+      "additionalProperties": false
+    },
+    "physics": {
+      "type": "object",
+      "required": [
+        "track",
+        "window",
+        "fade_in",
+        "fade_out",
+        "rim_mix",
+        "key_mix",
+        "background_dim"
+      ],
+      "properties": {
+        "track": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_in": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_out": {
+          "$ref": "#/$defs/window"
+        },
+        "rim_mix": {
+          "$ref": "#/$defs/unit"
+        },
+        "key_mix": {
+          "$ref": "#/$defs/unit"
+        },
+        "background_dim": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rivals": {
+      "type": "object",
+      "required": [
+        "colour",
+        "window",
+        "fade_in",
+        "fade_out",
+        "rim_mix",
+        "background_dim"
+      ],
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_in": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_out": {
+          "$ref": "#/$defs/window"
+        },
+        "rim_mix": {
+          "$ref": "#/$defs/unit"
+        },
+        "background_dim": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "additionalProperties": false
+    },
+    "finale": {
+      "type": "object",
+      "required": [
+        "from",
+        "rim_mix",
+        "colour_speed",
+        "colour_phase"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "rim_mix": {
+          "$ref": "#/$defs/unit"
+        },
+        "colour_speed": {
+          "type": "number"
+        },
+        "colour_phase": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

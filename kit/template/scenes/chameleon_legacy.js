@@ -1,9 +1,9 @@
-// Scene: what is left of the chameleon video's own scene code. It holds the stars, the lights and the camera. The wavelength
+// Scene: what is left of the chameleon video's own scene code. It holds the stars and the camera. The wavelength
 // track is no longer here: it is the storyboard's "tracks" section (group G), defined by engine/core.js before any scene is
 // built, and read through the tracks module. Sets A, L, P, S and T and the icons were moved into scene modules that the
 // storyboard drives (see the list below). The wavelength colour comes from the colours module, and the renderer is made by
 // engine/core.js.
-// The parts still in this file (the stars, the lights and the camera) are not yet scene modules. Later groups move them, one at
+// The parts still in this file (the stars and the camera) are not yet scene modules. Later groups move them, one at
 // a time; until then this file holds their values for this one video (see kit/README.md, "Scene catalogue").
 // Stage 2, group A: the paint can, dye flask, X marks and atom
 // (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
@@ -13,6 +13,8 @@
 // are now scenes/layer_stack.js. Stage 2, group F: the two small chameleons, hearts, bolts, sun and grey pictures (set P)
 // are now scenes/character_pair.js. Stage 2, group H: the lattice (set L) and the light going in and out are now scenes/lattice.js
 // and scenes/light_rays.js. The set positions (OFF) come from the storyboard's "sets".
+// The lights (lighting moods, physics tint, rivals flash, finale rim) are engine/lights.js, built by core.js from the storyboard's
+// "lights" section; core.js passes them in as env.lights (stage 2, lights group).
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
@@ -21,20 +23,9 @@
 
   KIT.scenes = KIT.scenes || {};
   KIT.scenes.chameleon = function (THREE, env) {
-    // Build-time check (group G): the physics tint in the lights reads the "wavelength" track every frame, so it must be
-    // defined before this scene is built. Checked here, before anything else, so the page stops with a message.
-    if (!KIT.tracks.has('wavelength')) {
-      throw new Error('legacy scene (chameleon_legacy.js): no number track named "wavelength" is defined; the physics tint in the lights ' +
-        'reads it. Add "wavelength" to the storyboard\'s "tracks" section.');
-    }
     const { scene, cam, W, H } = env;
-    const wlColor = (s, c = new THREE.Color()) => KIT.colors.wlColor(s, c);   // by_wavelength colour rule (engine/colors.js)
+    const lights = env.lights;      // the lights (engine/lights.js): built by core.js before this scene
 
-const PI = Math.PI;
-const ambient = new THREE.AmbientLight(0xffffff, 0.5 * PI);
-const keyL = new THREE.PointLight(0xffffff, 2 * PI, 0, 0);
-const rimL = new THREE.PointLight(0x66aaff, 1.5 * PI, 0, 0);
-scene.add(ambient, keyL, rimL);
 /* world offsets of the five "sets": the storyboard's "sets" (one copy, read here; the scenes name their set) */
 const OFF = env.sets;
 
@@ -45,7 +36,6 @@ const { iconTex } = env.sprites;
    SETS  (each narration beat has its own 3D set, placed far apart on X
    so the camera can fly between them)
    ===================================================================== */
-const tmpC = new THREE.Color();   // a working colour shared by the lights (applyLights writes it before it reads it)
 
 /* drifting dust / stars across the whole flight path */
 {
@@ -65,52 +55,12 @@ const tmpC = new THREE.Color();   // a working colour shared by the lights (appl
    the photons (the white light in and the coloured light out) are scenes/light_rays.js. Both sit at OFF.L (the storyboard's
    "sets"), with the times, colours and sizes from the storyboard's "scenes" list. */
 
-// The wavelength number at time t (the storyboard's "wavelength" track). The lights' physics tint below reads it.
-function sWL(t) { return KIT.tracks.value('wavelength', t); }   // spacing / wavelength parameter for the whole physics story
-
 /* ---------------- SET T : antenna / paint and dye crossed out ----------------
    Set T is no longer in this file. Its antenna (and the metal, the strip, the rings and the glow) is scenes/meter_gadget.js,
    and the paint can, flask and atom are scenes/prop_bust.js. Both sit at OFF.T, the position from the storyboard's "sets". */
 
 /* ---------------- SET P : social signals (the two small chameleons, hearts, bolts, sun, grey pictures) ----------------
    Set P is no longer in this file. It is scenes/character_pair.js, driven by the storyboard's "scenes" list, at OFF.P. */
-
-/* =====================================================================
-   LIGHTING per beat (blended over 0.9 s at each scene change)
-   ===================================================================== */
-const SC = [ // start, key colour, key I, rim colour, rim I, ambient I, background
-  [0,     0xfff1d6, 2.2, 0x66aaff, 1.2, .55, 0x0b1a14],
-  [3.22,  0xe6f0ff, 2.0, 0xff7a3a, 1.4, .50, 0x0a1020],
-  [6.63,  0xfff4e0, 2.4, 0x4fd0ff, 1.5, .70, 0x08121a],
-  [15.2,  0xbfe8ff, 1.0, 0x7a5cff, 1.3, .35, 0x050813],
-  [22.27, 0x9fd8ff, 1.1, 0x35e0b0, 1.3, .35, 0x04101a],
-  [28.68,  0xffd08a, 1.3, 0xff5a2a, 1.6, .35, 0x1a0a06],
-  [38.7,  0xffffff, 1.6, 0x66ccff, 1.6, .35, 0x07060f],
-  [45.47, 0xfff0d8, 2.0, 0xff8fb0, 1.5, .55, 0x10161c],
-  [51.88, 0xb8c0c8, 1.2, 0x667788, .6, .30, 0x0a0c0f],
-  [55.2,  0xfff6e8, 2.2, 0x66ddff, 2.0, .55, 0x070a12],
-].map(r => ({ t: r[0], key: new THREE.Color(r[1]), ki: r[2], rim: new THREE.Color(r[3]), ri: r[4], amb: r[5], bg: new THREE.Color(r[6]) }));
-const LK = { key: new THREE.Color(), rim: new THREE.Color(), bg: new THREE.Color() };
-const RED = new THREE.Color(0xff2a2a);
-function applyLights(t, target) {
-  let i = SC.length - 1; while (i > 0 && SC[i].t > t) i--;
-  const c = SC[i], p = SC[Math.max(0, i - 1)], w = i === 0 ? 1 : seg(t, c.t, c.t + .9);
-  LK.key.copy(p.key).lerp(c.key, w); LK.rim.copy(p.rim).lerp(c.rim, w); LK.bg.copy(p.bg).lerp(c.bg, w);
-  let ki = lerp(p.ki, c.ki, w), ri = lerp(p.ri, c.ri, w), am = lerp(p.amb, c.amb, w);
-  if (t > 15.2 && t < 45.5) {                       // physics scenes: light takes on the reflected wavelength
-    const k = seg(t, 15.2, 16) * (1 - seg(t, 44.8, 45.6));
-    wlColor(sWL(t), tmpC); LK.rim.lerp(tmpC, .6 * k); LK.key.lerp(tmpC, .22 * k); LK.bg.lerp(tmpC.multiplyScalar(.09), k);
-  }
-  if (t > 49.3 && t < 50.8) {                       // rivals: red flash
-    const k = seg(t, 49.3, 49.6) * (1 - seg(t, 50.3, 50.8)); LK.rim.lerp(RED, .8 * k); LK.bg.lerp(RED.clone().multiplyScalar(.12), k);
-  }
-  if (t > 55.2) { wlColor(.5 + .5 * Math.sin((t - 55.2) * .85 + 1), tmpC); LK.rim.lerp(tmpC, .5); }
-  keyL.color.copy(LK.key); keyL.intensity = ki * PI;
-  rimL.color.copy(LK.rim); rimL.intensity = ri * PI; ambient.intensity = am * PI;
-  scene.background.copy(LK.bg); scene.fog.color.copy(LK.bg);
-  keyL.position.set(target.x + 3, target.y + 4, target.z + 6);
-  rimL.position.set(target.x - 4, target.y + 2.5, target.z - 4);
-}
 
 /* =====================================================================
    CAMERA PATH  (key = [time, pos xyz, target xyz, ease])
@@ -179,7 +129,7 @@ function placeCamera(t) {
     return {
       update(t) {
         placeCamera(t);
-        applyLights(t, camT);
+        lights.update(t, camT);
       },
     };
   };

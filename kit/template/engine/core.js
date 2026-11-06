@@ -76,10 +76,19 @@
       showMsg('<b>Storyboard tracks are invalid.</b><br>' + reason);
       throw err;
     }
-    // The legacy scene checks at build time that the "wavelength" track exists (see chameleon_legacy.js); a missing track stops the page with a message.
+    // The lights (engine/lights.js) come from the storyboard's "lights" section. They are made before the legacy scene, so they are
+    // the first objects in the scene, as before. A bad section, or a physics track that is not defined, stops the page with a message.
+    let lights;
+    try {
+      lights = K.lights.build(THREE, scene, D.sb.lights, D.sb.words);
+    } catch (err) {
+      const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      showMsg('<b>Storyboard lights are invalid.</b><br>' + reason);
+      throw err;
+    }
     let set;
     try {
-      set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets });
+      set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets, lights });
     } catch (err) {
       const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // Not always a data problem: any failure while the legacy scene is built is shown with its own message (for example the missing track).
