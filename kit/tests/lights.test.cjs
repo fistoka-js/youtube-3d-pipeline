@@ -15,7 +15,7 @@ const colors = require('../template/engine/colors.js');
 const math = require('../template/engine/math.js');
 const { resolve } = require('../template/engine/anchors.js');
 const { loadStoryboard, validateStoryboard } = require('../tools/storyboard.cjs');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -455,4 +455,27 @@ test('the schema for the lights section is listed in the README catalogue, and t
   assert.match(readme, /storyboard-lights\.schema\.json/);
   const pkg = JSON.parse(fs.readFileSync(path.join(KIT, 'package.json'), 'utf8'));
   assert.match(pkg.scripts.test, /tests\/lights\.test\.cjs/);
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(lights.schema, GOOD, { knownWord: SB.words[0].text, rootName: 'lights' });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => lights.plan(p, SB.words), cases, 'lights'), []);
+});
+
+test('a colour written as a number is refused, naming the field (the key, rim and background colours, and the rivals colour)', () => {
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const withAt = (path, value) => {
+    const p = clone(GOOD);
+    let h = p;
+    for (const k of path.slice(0, -1)) h = h[k];
+    h[path[path.length - 1]] = value;
+    return p;
+  };
+  for (const path of [['moods', 0, 'key', 'colour'], ['moods', 0, 'rim', 'colour'], ['moods', 0, 'background'], ['rivals', 'colour']]) {
+    const where = 'lights.' + path.map(k => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('').slice(1);
+    const p = withAt(path, 0x20242c);
+    assert.ok(check(lights.schema, p).length > 0, `the schema refuses a numeric ${where}`);
+    assert.throws(() => lights.plan(p, SB.words), new RegExp(`${escRe(where)}: must be a colour written as text`), where);
+  }
 });

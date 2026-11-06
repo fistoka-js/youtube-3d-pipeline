@@ -13,7 +13,7 @@ const { resolve, AnchorError } = require('../template/engine/anchors.js');
 const { seg, lin } = require('../template/engine/math.js');
 const tracks = require('../template/engine/tracks.js');
 const mod = require('../template/scenes/meter_gadget.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -238,4 +238,17 @@ test('update is a pure function of t: the same t gives the same numbers after ot
   made.update(40); made.update(45.4); made.update(44.6);
   assert.equal(sp.calls.at(-1).opacity, first);
   made.dispose();
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "meter_gadget"'), []);
+});
+
+test('a colour written as a number is refused, naming the scene and the field (the radio box colour, text only)', () => {
+  const p = clone(SCENE.params);
+  p.radio = 0x20242c;
+  assert.ok(check(mod.schema, p).length > 0, 'the schema refuses a numeric radio colour');
+  assert.throws(() => mod.plan(p, SB.words, LABEL), new RegExp(`${esc(LABEL)} radio: a colour must be written as text`));
 });

@@ -12,7 +12,7 @@ const { loadStoryboard } = require('../tools/storyboard.cjs');
 const { resolve, AnchorError } = require('../template/engine/anchors.js');
 const { seg, lin, popE } = require('../template/engine/math.js');
 const mod = require('../template/scenes/interaction.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -247,4 +247,20 @@ test('the module holds no icon colour and no chameleon time (those are storyboar
   // The module may name the constants below (the look), but no colour number and no chameleon time.
   assert.ok(!/0xff3b3b|0xffe14d|#ff3b3b|#ffe14d/i.test(src), 'no icon colour is written in the module');
   assert.ok(!/\b3\.22\b|\b5\.35\b|\b58\.4\b/.test(src), 'no chameleon time is written in the module');
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "interaction"'), []);
+});
+
+test('a colour written as a number is refused, naming the scene and the field (both icons, text only)', () => {
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const icon of ['x', 'q']) {
+    const p = clone(SCENE.params);
+    p[icon].color = 0xff3b3b;
+    assert.ok(check(mod.schema, p).length > 0, `the schema refuses a numeric ${icon}.color`);
+    assert.throws(() => mod.plan(p, SB.words, LABEL), new RegExp(`${escRe(LABEL)} ${icon}\\.color: a colour must be written as text`));
+  }
 });

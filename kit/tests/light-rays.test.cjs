@@ -15,7 +15,7 @@ const tracks = require('../template/engine/tracks.js');
 const colors = require('../template/engine/colors.js');
 const mod = require('../template/scenes/light_rays.js');
 const lattice = require('../template/scenes/lattice.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -281,4 +281,44 @@ test('two lattice scenes through the real timeline are refused, and the message 
   const scene = new THREE.Scene();
   assert.throws(() => timeline.build([LAT_SCENE, LAT_SCENE], { THREE, scene, words: SB.words, sprites: {}, materials: {}, shared: {}, sets: SB.sets }),
     /scene "lattice" \(scenes\[1\]\): a lattice scene is already listed before this one/);
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "light_rays"'), []);
+});
+
+test('a colour written as a number is refused, naming the scene and the field (the in-colour, text only)', () => {
+  const p = clone(SCENE.params);
+  p.in_colour = 0xffffff;
+  assert.ok(check(mod.schema, p).length > 0, 'the schema refuses a numeric in_colour');
+  assert.throws(() => mod.plan(p, SB.words, LABEL), new RegExp(`${LABEL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} in_colour: must be a colour written as text`));
+});
+
+test('a non-text in_colour says what it was given (a number as the number; null, booleans, lists, objects, undefined by kind)', () => {
+  const head = `${LABEL} in_colour: must be a colour written as text (for example "#ffffff")`;
+  const cases = [
+    [0xffffff, `${head}, not as a number (you gave the number ${0xffffff})`],
+    [null, `${head} (you gave null)`],
+    [true, `${head} (you gave the boolean true)`],
+    [[], `${head} (you gave a list [])`],
+    [{}, `${head} (you gave an object {})`],
+  ];
+  for (const [v, want] of cases) {
+    const p = clone(SCENE.params);
+    p.in_colour = v;
+    assert.throws(() => mod.plan(p, SB.words, LABEL), err => {
+      assert.ok(err instanceof mod.LightRaysError, `LightRaysError for ${String(v)}`);
+      assert.equal(err.message, want);
+      return true;
+    }, String(v));
+  }
+  // undefined is the same as leaving the field out, so the message says it is missing.
+  const none = clone(SCENE.params);
+  none.in_colour = undefined;
+  assert.throws(() => mod.plan(none, SB.words, LABEL), err => {
+    assert.match(err.message, /params: missing "in_colour"$/);
+    return true;
+  });
 });

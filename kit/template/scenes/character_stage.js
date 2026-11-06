@@ -98,7 +98,7 @@
     return v.slice();
   }
   function colour(v, where, label) {
-    try { return colors.parseColor(v); } catch (e) { throw new CharacterStageError(`${label} ${where}: ${e.message}`); }
+    try { return colors.parseTextColor(v); } catch (e) { throw new CharacterStageError(`${label} ${where}: ${e.message}`); }
   }
   // A window {from, to}: two anchors, resolved to seconds. from must be before to (the eased ramps divide by to - from).
   function window2(w, where, label, words) {

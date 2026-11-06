@@ -128,6 +128,42 @@ test('words that are only object properties (not colour names) are refused', () 
   }
 });
 
+test('parseTextColor reads text, and says for each other kind of value what it was given', () => {
+  assert.equal(C.parseTextColor('#4faa4a'), 0x4faa4a, 'text is read as before');
+  assert.equal(C.parseTextColor('red'), 0xff0000);
+  const want = 'a colour must be written as text such as "#4faa4a" or "red"';
+  const cases = [
+    [16777215, /^(.*), not as a number \(you gave the number 16777215\)$/],
+    [0x4faa4a, new RegExp(`, not as a number \\(you gave the number ${0x4faa4a}\\)$`)],
+    [NaN, /, not as a number \(you gave the number NaN\)$/],
+    [null, /\(you gave null\)$/],
+    [undefined, /\(you gave undefined\)$/],
+    [true, /\(you gave the boolean true\)$/],
+    [[], /\(you gave a list \[\]\)$/],
+    [{}, /\(you gave an object \{\}\)$/],
+  ];
+  for (const [x, re] of cases) {
+    assert.throws(() => C.parseTextColor(x), err => {
+      assert.ok(err instanceof C.ColorError, `ColorError for ${String(x)}`);
+      assert.ok(err.message.startsWith(want), err.message);
+      if (typeof x !== 'number') assert.doesNotMatch(err.message, /not as a number/, `no "not as a number" for ${String(x)}`);
+      assert.match(err.message, re, String(x));
+      return true;
+    }, String(x));
+  }
+});
+
+test('parseTextColor refuses a number with the number named, and no other kind as a number', () => {
+  assert.throws(() => C.parseTextColor(0x4faa4a), err => {
+    assert.equal(err.message, `a colour must be written as text such as "#4faa4a" or "red", not as a number (you gave the number ${0x4faa4a})`);
+    return true;
+  });
+  assert.throws(() => C.parseTextColor(null), err => {
+    assert.equal(err.message, 'a colour must be written as text such as "#4faa4a" or "red" (you gave null)');
+    return true;
+  });
+});
+
 test('the wavelength colours are unchanged (pinned numbers: hue, saturation, lightness)', () => {
   const pinned = [[0, 0.62], [0.3, 0.38], [1, 0]];
   for (const [s, h] of pinned) {

@@ -1107,6 +1107,8 @@ Test and regression output in this round:
 
 **Out of scope (group-wide note, not changed here).** The other scene modules (`prop_bust`, `meter_gadget`, `interaction`, `character_stage`) also accept numeric colours through `parseColor`, although their schemas require text. This is to be aligned in a later pass, after review. No module other than `layer_stack` was changed in this round.
 
+**Status (updated in group 19, section 19.2):** closed. `prop_bust`, `meter_gadget`, `interaction` and `character_stage` now refuse numeric colours (they read colours with `colors.parseTextColor`). The schema battery found no other module that accepts a numeric colour. Before the fix the battery accepted 19 numeric-colour cases in those four modules; after it, 0.
+
 Output of this round:
 - `layer-stack`: 16 pass, 0 fail (`groupE-fix2-test-layer-stack.txt`)
 - `storyboard`: 13 pass, 0 fail (`groupE-fix2-test-storyboard.txt`)
@@ -1247,7 +1249,7 @@ Moved to the storyboard (not internal): every time, every colour, every position
 
 - The full 1080 by 1920 render through `tools/render.cjs` was not run in this group (the brief asked for the regression, not a full render).
 - The skeptic review loop has not been run (the main conversation runs it).
-- The other scene modules (`prop_bust`, `meter_gadget`, `interaction`, `character_stage`) still accept numeric colours. This is the group-wide note in section 13.14, which said it is to be aligned in a later pass. It is still open; no other module was changed here.
+- The other scene modules (`prop_bust`, `meter_gadget`, `interaction`, `character_stage`) still accept numeric colours. This is the group-wide note in section 13.14, which said it is to be aligned in a later pass. **Status (group 19, section 19.2): closed.** Those four modules now refuse numeric colours, and the schema battery finds no numeric colour accepted in any scene module.
 - The two characters' materials are not freed in `dispose()` (see 14.10 item 4).
 - The sun's ray geometry and material are shared (see 14.10 item 3). This is checked by the regression for the chameleon values only.
 - Node 18 and Node 20 were not run for the new test file (Node 24.14.1 was used).
@@ -1898,3 +1900,115 @@ Status: built and checked. Every pixel check passes with zero differing pixels (
 Modified (in `kit/`): `storyboards/chameleon/storyboard.json` (the `camera` section, 50 lines), `template/engine/core.js` (camera built before the stars; `draw` clamps to `camera.end`, places the camera, sets the lights; the legacy call takes no camera), `template/index.html` (one script tag), `template/scenes/chameleon_legacy.js` (stars only), `tools/storyboard.cjs` (the camera check), `tests/storyboard.test.cjs` (`engine/camera.js` in the caption-rule list), `tests/lights.test.cjs` (two wiring tests now check the new wiring), `tests/wavelength-track.test.cjs` (one search string for the legacy call), `package.json` (the new test file), `README.md`, `reports/stage2-report.md` (this section).
 New: `template/engine/camera.js`, `schema/storyboard-camera.schema.json`, `tests/camera.test.cjs`, and the logs `render/stage2-logs/group-camera-*.txt` and the regression folders `render/group-camera/` (both git-ignored).
 Round 1 (review fixes) changed: `template/engine/camera.js` (an anchor's Infinity or NaN time or offset is named in the error), `template/engine/core.js` (one comment), `tests/camera.test.cjs` (one new test for that error), `README.md` (the sets sentence), `reports/stage2-report.md` (this section, and the status notes on the lines that described the old camera state). The notes now cover exactly these sections: 9.8, 10.1, 10.2, 10.9, 11.9, 12.8, 13.1, 13.9, 13.14, 14.1, 14.2, 14.9, 15.6, 16.1, 16.9, 16.10, 17.1 and 17.7. Those added in this round are 10.2, 10.9, 13.9, 13.14, 14.2, 14.9, 15.6 and 17.7; in 17.7 both bullets are covered. Sections 13.1, 14.1 and 16.1 got their notes in a later pass. The `README.md` paragraph "Shake anchors written twice (camera group)" was found missing from the Camera section in a review round, although that section refers to it; it was added there. A duplicate copy in the scene types section was removed later. New logs: `render/stage2-logs/group-camera-fix-*.txt` and `render/stage2-logs/group-camera-regress-default-fix.txt`; regression folder `render/group-camera-fix/`.
+
+## 19. Schema gaps: every module's `plan()` refuses what its schema refuses
+
+### 19.1 What was checked (plain language)
+- Eight scene modules have a JSON schema: `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack`, `lattice`, `light_rays`, `character_pair`. Three engine sections have one: `lights`, `camera`, `tracks`. Those eleven were all checked.
+- `engine/timeline.js`, `engine/data.js`, `engine/chapters.js` and `engine/captions.js` have no JSON schema and no `plan()`, so there was nothing to check against. `data.js` checks a few storyboard fields by hand (presence and type). That was not changed.
+- The battery is `schemaBattery(schema, valid, opts)` in `tests/schema-check.cjs`. It starts from each module's own schema and the chameleon's valid values, and makes one bad copy per change: a value replaced by a wrong type (text, number, `true`, `null`, a list, an object, NaN, Infinity, empty text), by a value just outside `minimum`, `maximum` or `exclusiveMinimum`, or by an enum or pattern miss; a required field removed; an unknown field added; a list cut below `minItems` or extended above `maxItems`; every place inside the value, recursively; and the other form of each `oneOf`. Each copy is checked with `check()`, and copies the schema accepts are dropped (not counted as bad).
+- `batteryMisses(run, cases, mention)` runs `plan()` on each copy. A miss is a copy that `plan()` accepts, or whose error does not name the scene (or the section) and the field.
+- The numbers below are from the battery run against the code before this group (`git HEAD`, extracted to a scratch folder) and against the code now, using the same checker.
+
+### 19.2 Gaps found, per module (before and after)
+
+| Module | Cases | Accepted before | Unclear message before | Accepted after | Unclear message after |
+|---|---|---|---|---|---|
+| `prop_bust` | 5108 | 5 | 0 | 0 | 0 |
+| `meter_gadget` | 1902 | 1 | 0 | 0 | 0 |
+| `interaction` | 5714 | 2 | 0 | 0 | 0 |
+| `character_stage` | 5493 | 11 | 0 | 0 | 0 |
+| `layer_stack` | 11326 | 0 | 27 | 0 | 0 |
+| `lattice` | 2566 | 0 | 0 | 0 | 0 |
+| `light_rays` | 3933 | 0 | 0 | 0 | 0 |
+| `character_pair` | 12171 | 0 | 57 | 0 | 0 |
+| `lights` | 7238 | 0 | 0 | 0 | 0 |
+| `camera` | 15335 | 0 | 0 | 0 | 0 |
+| `tracks` | 5087 | 0 | 52 | 0 | 0 |
+
+What each number means, module by module:
+- **`prop_bust`**: a numeric colour was accepted in all five colour fields (`can.color`, `can.x.color`, `flask.color`, `flask.x.color`, `atom.color`). Fixed: the colour field reads text only (see 19.3).
+- **`meter_gadget`**: a numeric `radio` colour was accepted. Fixed in the same way.
+- **`interaction`**: a numeric colour was accepted in `x.color` and `q.color`. Fixed.
+- **`character_stage`**: a numeric colour was accepted in `hero.skin` and in each backdrop key's `color`. Fixed.
+- **`layer_stack`**: no value was accepted. Its colour fields already refused numbers (13.14). But errors from the darkening keys' anchors said "darken, key 3: an anchor must be..." and did not name the field `at`. Fixed through `engine/tracks.js` (below).
+- **`character_pair`**: no value was accepted. Its skin keys' anchor errors had the same unclear wording. Fixed by the same change.
+- **`tracks`**: no value was accepted. Two wordings were unclear: an anchor error inside a key (now "key 1.at:"), and a bad `tail` that did not say which extra field was wrong (now it names the field, after the old text).
+- **`lattice`, `light_rays`, `lights`, `camera`**: no gap found by the battery. `lights` already refuses numeric colours.
+
+### 19.3 What was changed
+- `template/engine/colors.js`: new `parseTextColor(x)`. A number is refused with the message "a colour must be written as text such as "#4faa4a" or "red", not as a number". Text goes to the same `parseColor` as before. `parseColor` itself is unchanged, so palettes still accept numbers.
+- Wording follow-up (review round): `parseTextColor` used to say "not as a number" for every refused value, including null, true, lists, objects and undefined. It now says "not as a number (you gave the number N)" only for numbers, and for other values says what it was given ("you gave null", "you gave the boolean true", "you gave a list []", "you gave an object {}", "you gave undefined"). The opening words are unchanged, so the scene-module messages that embed it still match. The pins are in `tests/colors.test.cjs` (two new tests, 31 to 33 in that file). The same wording now applies to `template/scenes/light_rays.js` (its `in_colour` refusal, which uses the new `colors.describeKind`); `tests/light-rays.test.cjs` gained one test (19 to 20 tests) that covers a number, null, true, a list and an object. An `undefined` value counts as a missing field there, so it gets the "missing" message.
+- `template/scenes/prop_bust.js`, `meter_gadget.js`, `interaction.js`, `character_stage.js`: the colour helper calls `parseTextColor` (one line each). `layer_stack.js`, `light_rays.js` and `character_pair.js` already refused numbers before `parseColor`, so they were left alone.
+- `template/engine/tracks.js`: an anchor error inside a key is labelled "key N.at" (was "key N"). This is used by the tracks section and by the layer-stack and character-pair skin and darkening keys. The `tail` error now names the extra field after its usual text (the start of the message is unchanged, so the existing tests on it still match).
+- `tests/schema-check.cjs`: the battery (`schemaBattery`, `batteryMisses`, `minimal`). `check()` itself is unchanged.
+- Tests: each of the eleven test files gained a battery test, and each module with colours gained a numeric-colour test. The numeric-colour tests cover: `prop-bust` (5 fields), `meter-gadget` (radio), `interaction` (`x`, `q`), `character-stage` (skin, two backdrop keys), `layer-stack` (7 fields), `character-pair` (7 fields), `light-rays` (`in_colour`), `lights` (4 places). `tests/tracks.test.cjs` had one pinned message changed from "tracks.wave, key 1: anchor" to "tracks.wave, key 1.at: anchor" (the same error, now naming the field).
+- `README.md`: the test counts (at the time of this change: 443 in twenty files; 382 without a browser, 61 with one; the current counts are 446, 385 and 61, see 19.8), the `schema-check.cjs` description, and a note on `parseTextColor` in the Colours section.
+- This report: section 19, and the status notes in 13.14 and 14.11 (the numeric-colour item is closed).
+
+### 19.4 Checks run (real output)
+**Same chameleon plan.** `plan()` output for the chameleon storyboard was compared with `assert.deepStrictEqual` between the original code (`git archive HEAD kit`) and the current code: the eight scene modules, `lights`, `camera` and `tracks`. Output: "chameleon plan() identical (old vs new) for scenes: prop_bust, meter_gadget, interaction, character_stage, layer_stack, lattice, light_rays, character_pair + lights, camera, tracks".
+
+**Node-only test files, each run on its own** (logs `render/stage2-logs/group-strict-<name>.txt`):
+
+| File | Tests | Pass | Fail |
+|---|---|---|---|
+| anchors | 33 | 33 | 0 |
+| colors | 31 | 31 | 0 |
+| tracks | 28 | 28 | 0 |
+| wavelength-track | 12 | 12 | 0 |
+| timeline | 14 | 14 | 0 |
+| prop-bust | 18 | 18 | 0 |
+| meter-gadget | 17 | 17 | 0 |
+| interaction | 17 | 17 | 0 |
+| character-stage | 19 | 19 | 0 |
+| layer-stack | 18 | 18 | 0 |
+| character-pair | 20 | 20 | 0 |
+| lattice | 16 | 16 | 0 |
+| light-rays | 19 | 19 | 0 |
+| lights | 53 | 53 | 0 |
+| camera | 54 | 54 | 0 |
+| storyboard | 13 | 13 | 0 |
+
+Total: 382 tests, all passing. Two files failed in the first run and were fixed and rerun: `tracks` (the pinned message, see 19.3) and `lights` (the test used `^` in a regular expression, but Node matches it against "Error: ...", so the anchor could never match). Both reruns passed.
+
+**Browser test files, each on its own:** `build` 20 of 20 (`group-strict-build.txt`), `render` 10 of 10 (`group-strict-render.txt`), `regress` 21 of 21 (`group-strict-regress-test.txt`), `chapter-tags` 10 of 10 (`group-strict-chapter-tags.txt`). Total 61 of 61.
+
+**Default regress, both runs** (`node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out kit/render/group-strict-default-out`, log `group-strict-regress-default.txt`): "REGRESS PASS: 2 of 2 runs passed. main: PASS (22 of 22 frames passed), tag-code: PASS (73 of 73 frames passed)". Both runs: tolerance 0, max 0% pixels.
+
+**Rebuilt page regress.** `node tools/build.cjs --storyboard storyboards/chameleon/storyboard.json` (log `group-strict-build-page.txt`, page written at 14:01), then `node tools/regress.cjs --cand build/chameleon.html --only main --out kit/render/group-strict-rebuilt-out2` (log `group-strict-regress-rebuilt.txt`): "REGRESS PASS: 1 of 1 runs passed. main: PASS (22 of 22 frames passed)", tolerance 0, max 0% pixels. Note: the first build attempt in this group ran without `--storyboard` and failed with a usage error, so no page was written. A regress run was made against the older `build/chameleon.html` at that point; it was discarded, and the build above was made and tested instead.
+
+Free memory was checked before the browser checks: 4.3 GB, then 3.9 GB before the regress runs (both above the 2 GB limit).
+
+### 19.5 Schema allows, `plan()` refuses (stricter; left as it is)
+A check of values the schema accepts and `plan()` refuses (run on the chameleon params with one change each):
+- A colour name the schema's pattern accepts but the table does not know, such as `"mauve"`: schema accepts, `plan()` refuses ("a colour must be "#rrggbb" or "#rgb" text ... or one of these names: black, white, red, ...").
+- A window whose `from` equals its `to` (`44.5` and `44.5`): schema accepts, `plan()` refuses.
+- A time anchor with a negative offset that resolves below 0 (`{"time": 0.2, "offset": -1}`): schema accepts, `plan()` refuses.
+- An interaction icon with `pop_to` and no `on`: schema accepts, `plan()` refuses ("needs "on"").
+These are rules the storyboard needs, so they stay. The schemas do not state them.
+
+### 19.6 Schema cannot check, and `plan()` cannot check either (leftovers)
+- **Track names.** `meter_gadget`, `light_rays` and `lattice` name a number track in their params. `plan()` only checks that the name is text. A made-up name (`"nosuchtrack"`) is accepted by `plan()` (run: "meter_gadget track name not defined: schema accepts, plan accepts"). The build step then refuses it ("no number track named ... is defined"). The plan has no track list to check against. `lights` checks its physics track the same way at build time.
+- **Scene order and shared objects.** A lattice must be listed before light_rays, meter_gadget before prop_bust, and only one lattice is allowed. These are checked at build time, not by `plan()`.
+- **Combinations.** The battery changes one value at a time. Two bad values in one scene are refused at the first problem, and that first problem is named; the second is not tested.
+- **Other valid samples.** The battery starts from the chameleon's values. Another storyboard could reach a schema case that is not in this battery, though every schema keyword is covered.
+
+### 19.7 Not checked, or unsure
+- "Default regress both runs" was read as the default regress command (which runs its two runs, `main` and `tag-code`), and the rebuilt-page regress as the second check named in the brief. No other reading was tried.
+- The four data-level modules (timeline, data, chapters, captions) have no schema, so they are not in the battery (19.1).
+- The battery's test logs print only pass or fail. The "dropped" count (copies the schema accepts, so they are valid values and are not bad cases) was printed by a scratch runner outside the kit, not by the tests. It ranges from 8 (meter_gadget) to 58 (interaction).
+- The unclear-message count checks that the error names the scene (or section) and the field (or the list item by its number). It does not check that the wording is ideal. A few messages say "must be a number" without naming a further sub-field; they name the field in the path.
+
+### 19.8 Current counts, a full-suite warning, and accepted wording limits
+- Current counts (README, "Run the tests"): 446 tests in twenty files; 385 without a browser (sixteen files), 61 with one (build, chapter-tags, regress, render). The 443 and 382 figures in 19.3 and 19.4 are the counts at those times (19.4 records the total of its run); they are historical and were left as they were.
+- Full-suite warning: `npm test` starts all four browser files at once. On this machine one such run gave 445 tests, 16 failing (429 passing). Each of the four browser files run on its own passes: build 20 of 20, render 10 of 10, chapter-tags 10 of 10, regress 21 of 21 (logs `kit\render\stage2-logs\group-strict-final-build.txt`, `group-strict-final-render.txt`, `group-strict-final-chapter-tags.txt`, `group-strict-final-regress-test.txt`). 
+  - Cause of the 16 failures: NOT PROVEN. The evidence is only that each browser file passes when run alone and that one full run had 16 failing. `node --test` can run test files concurrently, up to a limit, so running all four browser files in one command may be the cause, but this has not been tested. The failing test names were not captured, and that run has no saved log.
+  - The 445 total in that run differs from the current 446 because the run happened before the light-rays test was added (445 = 446 - 1 new light-rays test; light-rays went from 19 to 20 tests after that run).
+  - Recommendation: run the four browser files one at a time (each in its own command, saving its log), not all in one `npm test` run.
+- Accepted wording limits in the reviewer's colour and light-rays messages (known, not changed):
+  - A list that holds a BigInt is shown without its brackets, because the value is shown as text (for example `a list 1,2`).
+  - A Date is shown as an object with its ISO text in the message; an invalid Date is shown as `an object null`.
+  - Echoed values have no length cap, so a very long text or list makes a long message.
+  - A circular object, or an object whose `toJSON` throws, is shown as `[object Object]`.
+  - A Proxy whose traps throw would raise a raw error. This cannot come from JSON input, so it is accepted.

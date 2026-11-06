@@ -10,7 +10,7 @@ const { loadStoryboard } = require('../tools/storyboard.cjs');
 const { resolve, AnchorError } = require('../template/engine/anchors.js');
 const colors = require('../template/engine/colors.js');
 const mod = require('../template/scenes/prop_bust.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 
 const KIT = path.resolve(__dirname, '..');
 const SB = loadStoryboard(path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json')).data;
@@ -175,4 +175,27 @@ test('an unknown field or a missing part is refused, naming the scene', () => {
 
 test('plan is a pure function: the same input gives the same output', () => {
   assert.deepEqual(mod.plan(SCENE.params, SB.words, LABEL), mod.plan(SCENE.params, SB.words, LABEL));
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "prop_bust"'), []);
+});
+
+test('a colour written as a number is refused, naming the scene and the field (every colour field, text only)', () => {
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const withAt = (path, value) => {
+    const p = clone(SCENE.params);
+    let h = p;
+    for (const k of path.slice(0, -1)) h = h[k];
+    h[path[path.length - 1]] = value;
+    return p;
+  };
+  for (const path of [['can', 'color'], ['can', 'x', 'color'], ['flask', 'color'], ['flask', 'x', 'color'], ['atom', 'color']]) {
+    const where = path.map(k => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('').slice(1);
+    const p = withAt(path, 0xd33a3a);
+    assert.ok(check(mod.schema, p).length > 0, `the schema refuses a numeric ${where}`);
+    assert.throws(() => mod.plan(p, SB.words, LABEL), new RegExp(`${escRe(LABEL)} ${escRe(where)}: a colour must be written as text`), where);
+  }
 });

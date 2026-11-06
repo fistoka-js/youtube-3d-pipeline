@@ -64,6 +64,15 @@
       `${Object.keys(NAMED).join(', ')} (you gave ${JSON.stringify(x)})`);
   }
 
+  // A colour that the storyboard schemas say must be text: a number (such as 0x4faa4a) is refused with a plain message, then the
+  // text is read by parseColor. Scene modules use this for their colour fields. parseColor itself still takes numbers (palettes).
+  function parseTextColor(x) {
+    const want = 'a colour must be written as text such as "#4faa4a" or "red"';
+    if (typeof x === 'number') throw new ColorError(`${want}, not as a number (you gave ${describeKind(x)})`);
+    if (typeof x !== 'string') throw new ColorError(`${want} (you gave ${describeKind(x)})`);
+    return parseColor(x);
+  }
+
   function hexString(n) {
     return '#' + n.toString(16).padStart(6, '0');
   }
@@ -77,6 +86,19 @@
     } catch (err) {
       return String(x);
     }
+  }
+
+  // Says what a value was, for an error message: a number as "the number 5", null and undefined by name, other kinds by type
+  // name and value (for example "a list [1, 2]" or "an object {"hex":1}").
+  function describeKind(x) {
+    if (typeof x === 'number') return `the number ${x}`;
+    if (typeof x === 'boolean') return `the boolean ${x}`;
+    if (x === null) return 'null';
+    if (typeof x === 'undefined') return 'undefined';
+    if (Array.isArray(x)) return `a list ${show(x)}`;
+    if (typeof x === 'object') return `an object ${show(x)}`;
+    if (typeof x === 'function') return 'a function';
+    return `a ${typeof x} ${show(x)}`;
   }
 
   // A palette: a name and an ordered, non-empty list of colour numbers. at(i) wraps around, so any whole number works.
@@ -117,5 +139,5 @@
     return Object.freeze(out);
   }
 
-  return { WL, wlHue, wlColor, parseColor, hexString, NAMED, ColorError, makePalette, buildPalettes };
+  return { WL, wlHue, wlColor, parseColor, parseTextColor, describeKind, hexString, NAMED, ColorError, makePalette, buildPalettes };
 });

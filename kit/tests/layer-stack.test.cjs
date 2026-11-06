@@ -13,7 +13,7 @@ const { resolve, AnchorError } = require('../template/engine/anchors.js');
 const { seg, lin, lerp, hash, kf } = require('../template/engine/math.js');
 const timelineMod = require('../template/engine/timeline.js');
 const mod = require('../template/scenes/layer_stack.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -446,4 +446,29 @@ test('a layer_stack with the chameleon params builds and disposes with no error,
   assert.notEqual(a.group.children[0].material, b.group.children[0].material, 'each build has its own slab materials');
   a.update(10); b.update(10);
   a.dispose(); b.dispose();
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "layer_stack"'), []);
+});
+
+test('a colour written as a number is refused, naming the scene and the field (all seven colour fields, text only)', () => {
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const withAt = (path, value) => {
+    const p = clone(SCENE.params);
+    let h = p;
+    for (const k of path.slice(0, -1)) h = h[k];
+    h[path[path.length - 1]] = value;
+    return p;
+  };
+  const places = [['layers', 0, 'colour'], ['skin_dark'], ['granules', 'dark'], ['granules', 'light'], ['granules', 'disc'],
+    ['hints', 'colour'], ['hints', 'emissive']];
+  for (const path of places) {
+    const where = path.map(k => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('').slice(1);
+    const p = withAt(path, 0x57b85a);
+    assert.ok(check(mod.schema, p).length > 0, `the schema refuses a numeric ${where}`);
+    assert.throws(() => mod.plan(p, SB.words, LABEL), new RegExp(`${escRe(LABEL)} ${escRe(where)}: must be text, a hex colour`), where);
+  }
 });

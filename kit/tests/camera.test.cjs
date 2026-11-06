@@ -13,7 +13,7 @@ const camera = require('../template/engine/camera.js');
 const math = require('../template/engine/math.js');
 const { resolve } = require('../template/engine/anchors.js');
 const { loadStoryboard, validateStoryboard } = require('../tools/storyboard.cjs');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -459,4 +459,10 @@ test('the camera module and its test are listed where the kit lists them (the te
   assert.ok(pkg.scripts.test.includes('tests/camera.test.cjs'), 'the test line in package.json');
   const storyboardTest = fs.readFileSync(path.join(KIT, 'tests', 'storyboard.test.cjs'), 'utf8');
   assert.ok(storyboardTest.includes("'engine/camera.js'"), 'the Caption-text rule list names engine/camera.js');
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(camera.schema, SB.camera, { knownWord: SB.words[0].text, rootName: 'camera' });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => camera.plan(p, OPTS), cases, 'camera'), []);
 });

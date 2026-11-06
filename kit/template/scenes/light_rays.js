@@ -98,7 +98,8 @@
   }
   // A colour: text only (a number is refused, as the schema says), then read by the colours module.
   function colour(v, where, label) {
-    if (typeof v !== 'string') throw new LightRaysError(`${label} ${where}: must be a colour written as text (for example "#ffffff"), not a number`);
+    if (typeof v === 'number') throw new LightRaysError(`${label} ${where}: must be a colour written as text (for example "#ffffff"), not as a number (you gave ${colors.describeKind(v)})`);
+    if (typeof v !== 'string') throw new LightRaysError(`${label} ${where}: must be a colour written as text (for example "#ffffff") (you gave ${colors.describeKind(v)})`);
     try { return colors.parseColor(v); } catch (e) { throw new LightRaysError(`${label} ${where}: ${e.message}`); }
   }
   // A window {from, to}: two anchors, resolved to seconds. from must be before to (the eased ramps divide by to - from).

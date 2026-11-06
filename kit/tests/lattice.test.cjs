@@ -14,7 +14,7 @@ const { seg, lerp, hash } = require('../template/engine/math.js');
 const tracks = require('../template/engine/tracks.js');
 const colors = require('../template/engine/colors.js');
 const mod = require('../template/scenes/lattice.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -274,4 +274,10 @@ test('a second lattice in the same storyboard is refused before anything is made
     /is already listed before this one. Only one lattice is allowed per storyboard/);
   assert.equal(shared.lattice, before, 'the first lattice\'s shared value is kept, not replaced');
   first.dispose();
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "lattice"'), []);
 });

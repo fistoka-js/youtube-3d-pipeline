@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const T = require('../template/engine/tracks.js');
 const { loadStoryboard } = require('../tools/storyboard.cjs');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 
 test('has() says whether a track is defined, without throwing', () => {
   assert.equal(T.has('no-such-track-for-has-test'), false);
@@ -275,7 +275,7 @@ test('plan() errors name the track (and the key where it applies)', () => {
     [{ wave: { keys: [{ at: { time: 0 }, v: 1 }, { at: { time: 2 }, v: 1, ease: 'wobble' }] } }, /tracks\.wave, key 1: "ease" must be one of smooth, linear, step \(you gave "wobble"\)/],
     [{ wave: { keys: [{ at: { time: 2 }, v: 1 }, { at: { time: 1 }, v: 1 }] } }, /tracks\.wave, key 1: time 1 is not after the key before it \(2\)/],
     [{ wave: { keys: [{ at: { time: 0 }, v: 1 }, { at: { time: 2 } }] } }, /tracks\.wave, key 1: "v" is missing \(a key needs "at" and "v"\)/],
-    [{ wave: { keys: [{ at: { time: 0 }, v: 1 }, { at: { word: 'zebra' }, v: 1 }] } }, /tracks\.wave, key 1: anchor \{"word":"zebra"\}: no caption word matches "zebra"/],
+    [{ wave: { keys: [{ at: { time: 0 }, v: 1 }, { at: { word: 'zebra' }, v: 1 }] } }, /tracks\.wave, key 1\.at: anchor \{"word":"zebra"\}: no caption word matches "zebra"/],
     [{ wave: { keys: [{ at: { time: 0 }, v: 1 }], tail: { kind: 'sin', base: 0, amp: 1, rate: 1 } } }, /tracks\.wave: "tail" must be \{"kind": "cos"/],
     [{ '': { keys: [{ at: { time: 0 }, v: 1 }] } }, /"tracks" has a track with an empty name/],
   ];
@@ -356,4 +356,10 @@ test('tools/storyboard.cjs refuses a bad tracks section with the same message th
   const noWords = JSON.parse(JSON.stringify(SB));
   noWords.words = 'nope';
   assert.match(validateStoryboard(noWords).join('\n'), /tracks: not checked, because "words" is not a list/);
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(T.schema, SB.tracks, { knownWord: SB.words[0].text, rootName: 'tracks' });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => T.plan(p, SB.words), cases, 'tracks'), []);
 });

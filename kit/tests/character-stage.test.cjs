@@ -16,7 +16,7 @@ const colorsMod = require('../template/engine/colors.js');
 const timelineMod = require('../template/engine/timeline.js');
 const chameleon = require('../template/assets/chameleon.js');
 const mod = require('../template/scenes/character_stage.js');
-const { check } = require('./schema-check.cjs');
+const { check, schemaBattery, batteryMisses } = require('./schema-check.cjs');
 const { tmpDir } = require('./temp-dirs.cjs');
 
 const KIT = path.resolve(__dirname, '..');
@@ -376,4 +376,26 @@ test('an unknown field, a missing block, and a bad colour are refused, naming th
 
 test('CharacterStageError is exported, so the page can tell its own errors apart', () => {
   assert.equal(typeof mod.CharacterStageError, 'function');
+});
+
+test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
+  const { cases } = schemaBattery(mod.schema, SCENE.params, { knownWord: SB.words[0].text });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => mod.plan(p, SB.words, LABEL), cases, 'scene "character_stage"'), []);
+});
+
+test('a colour written as a number is refused, naming the scene and the field (the skin and every backdrop key, text only)', () => {
+  const withAt = (path, value) => {
+    const p = clone(SCENE.params);
+    let h = p;
+    for (const k of path.slice(0, -1)) h = h[k];
+    h[path[path.length - 1]] = value;
+    return p;
+  };
+  for (const path of [['hero', 'skin'], ['backdrop', 'keys', 0, 'color'], ['backdrop', 'keys', 1, 'color']]) {
+    const where = path.map(k => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('').slice(1);
+    const p = withAt(path, 0x4faa4a);
+    assert.ok(check(mod.schema, p).length > 0, `the schema refuses a numeric ${where}`);
+    assert.throws(() => mod.plan(p, SB.words, LABEL), new RegExp(`${esc(LABEL)} ${esc(where)}: a colour must be written as text`), where);
+  }
 });

@@ -62,7 +62,7 @@
     for (const k of required) if (obj[k] === undefined) throw new MeterError(`${label} ${where}: missing "${k}"`);
   }
   function colour(v, where, label) {
-    try { return colors.parseColor(v); } catch (e) { throw new MeterError(`${label} ${where}: ${e.message}`); }
+    try { return colors.parseTextColor(v); } catch (e) { throw new MeterError(`${label} ${where}: ${e.message}`); }
   }
   // A window {from, to}: two anchors, resolved to seconds. from must be before to (the eased ramps divide by to - from).
   function window2(w, where, label, words) {

@@ -119,7 +119,7 @@
       if (typeof k.v !== 'number' || !Number.isFinite(k.v)) throw new TrackError(`${at}: "v" must be a number (you gave ${String(k.v)})`);
       const ease = k.ease === undefined ? 'smooth' : k.ease;
       if (!EASES.includes(ease)) throw new TrackError(`${at}: "ease" must be one of ${EASES.join(', ')} (you gave ${JSON.stringify(ease)})`);
-      const t = anchors.resolve(k.at, options.words, at);
+      const t = anchors.resolve(k.at, options.words, `${at}.at`);
       if (!(t > prev)) throw new TrackError(`${at}: time ${t} is not after the key before it (${prev}); keys must go forward in time`);
       prev = t;
       return { t, v: k.v, ease };
@@ -130,7 +130,11 @@
       const ok = tl !== null && typeof tl === 'object' && tl.kind === 'cos' &&
         ['base', 'amp', 'rate'].every(f => typeof tl[f] === 'number' && Number.isFinite(tl[f])) &&
         Object.keys(tl).every(f => TAIL_FIELDS.includes(f));
-      if (!ok) throw new TrackError(`${where}: "tail" must be {"kind": "cos", "base": number, "amp": number, "rate": number} (no other fields)`);
+      if (!ok) {
+        const extra = tl !== null && typeof tl === 'object' ? Object.keys(tl).filter(f => !TAIL_FIELDS.includes(f)) : [];
+        const named = extra.length ? ` (you gave the extra field${extra.length > 1 ? 's' : ''} ${extra.map(f => `"${f}"`).join(', ')})` : '';
+        throw new TrackError(`${where}: "tail" must be {"kind": "cos", "base": number, "amp": number, "rate": number} (no other fields)${named}`);
+      }
       tail = { kind: 'cos', base: tl.base, amp: tl.amp, rate: tl.rate };
     }
     return { name, keys: out, tail };
