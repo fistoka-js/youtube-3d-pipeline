@@ -8,6 +8,8 @@ const path = require('path');
 const tracks = require('../template/engine/tracks.js');
 // The same lights check the page runs (engine/lights.js plan), so a bad "lights" section fails here too.
 const lights = require('../template/engine/lights.js');
+// The same camera check the page runs (engine/camera.js plan), so a bad "camera" section fails here too.
+const camera = require('../template/engine/camera.js');
 
 const SCHEMA_VERSION = 1;
 
@@ -144,6 +146,20 @@ function validateStoryboard(sb) {
     }
   } else {
     errs.push('lights: not checked, because "words" is not a list (see the words problem above)');
+  }
+  // The "camera" section is required (the page cannot place the camera without it). The page's own check (engine/camera.js plan)
+  // decides, and its message names the path of the bad value, for example camera.keys[2].pos[1]. It needs the words, the sets
+  // and the duration, so it runs only when those are in the right form.
+  if (sb.camera === undefined) {
+    errs.push('camera: missing (the scene needs a "camera" section with "mode", "view" and "keys"; see kit/README.md, "Camera")');
+  } else if (Array.isArray(sb.words) && isObj(sb.sets) && duration !== Infinity) {
+    try {
+      camera.plan(sb.camera, { words: sb.words, sets: sb.sets, duration });
+    } catch (e) {
+      errs.push(e.message);
+    }
+  } else {
+    errs.push('camera: not checked, because "words", "sets" or "meta.duration" is not in the right form (see the problems above)');
   }
   return errs;
 }

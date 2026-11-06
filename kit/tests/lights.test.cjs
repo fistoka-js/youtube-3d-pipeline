@@ -402,22 +402,22 @@ test('the storyboard holds every per-video number: the template lights code has 
 
 // ---- the page wiring: core.js and the legacy scene ---------------------------------------------------------------------
 
-test('the legacy scene has no lights code left: it keeps the stars and the camera, and calls the lights module', () => {
+test('the legacy scene has no lights code left (stage 2, camera group: it keeps the stars only, and core.js sets the lights)', () => {
   const src = fs.readFileSync(LEGACY, 'utf8');
   for (const gone of ['function applyLights', 'const SC = [', 'const RED', 'const tmpC', 'function sWL', 'PI = Math.PI',
     'new THREE.AmbientLight', 'new THREE.PointLight', 'scene.add(ambient', "'wavelength'", 'wlColor']) {
     assert.ok(!src.includes(gone), `chameleon_legacy.js must not contain "${gone}"`);
   }
-  assert.match(src, /const lights = env\.lights;/);
-  assert.match(src, /lights\.update\(t, camT\);/);
-  assert.match(src, /const OFF = env\.sets;/, 'the camera and stars still read the sets');
+  assert.doesNotMatch(src, /env\.lights|lights\.update/, 'the legacy scene does not set the lights; core.js does');
+  assert.match(src, /p\[i \* 3\] = -15 \+ hash\(i\) \* \(env\.sets\.P \+ 45\);/, 'the stars still read the set P offset');
 });
 
-test('core.js builds the lights from the storyboard before the legacy scene, inside its own try, and passes them in', () => {
+test('core.js builds the lights from the storyboard before the legacy scene, inside its own try, and sets them each frame from the camera target', () => {
   const core = fs.readFileSync(CORE, 'utf8');
   const build = core.indexOf('K.lights.build(THREE, scene, D.sb.lights, D.sb.words)');
-  const legacy = core.indexOf('set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets, lights });');
-  assert.ok(build > 0 && legacy > build, 'lights are built first, then the legacy scene gets them');
+  const legacy = core.indexOf('K.scenes.chameleon(THREE, { scene, sprites, sets });');
+  assert.ok(build > 0 && legacy > build, 'the lights are built before the legacy scene');
+  assert.match(core, /lights\.update\(t, camera\.update\(t\)\);/, 'core.js sets the lights each frame, from the camera\'s target');
   assert.ok(core.slice(0, build).lastIndexOf('try {') > core.slice(0, build).lastIndexOf('}'), 'the lights build sits in a try block');
   assert.match(core.slice(build, build + 400), /showMsg\('<b>Storyboard lights are invalid\.<\/b><br>' \+ reason\);/);
   assert.ok(core.indexOf('K.tracks.defineAll(') < build, 'the tracks are defined before the lights (the physics track is checked)');

@@ -8,7 +8,7 @@ pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks
 the antenna, colour strip, broadcast rings and glowing tip) and group C (the `interaction` scene: the red X and the yellow
 question icon of set A), group D (the `character_stage` scene: the chameleon on its branch, its backdrop, its leaves and
 the finale) and group E (the `layer_stack` scene: the skin slabs of set S) and group F (the `character_pair` scene: the two chameleons of set P) are built and driven by the storyboard's `scenes` list. The set
-positions now come from the storyboard's `sets`. Stage 2, group G: the chameleon's wavelength number track is now the storyboard's `tracks` section (no longer in the legacy scene file; see "Number tracks"). Stage 2, group H: set L is now two scene types, `lattice` (the crystals, their lines, the glow light and the small chameleon) and `light_rays` (the light going in and out). Stage 2, lights group: the lighting (the moods, the physics tint, the rivals' flash and the finale rim) is now the storyboard's `lights` section, read by `engine/lights.js` (see "Lights"). The rest of the chameleon scene (the camera and the stars) is still in the legacy scene file (see
+positions now come from the storyboard's `sets`. Stage 2, group G: the chameleon's wavelength number track is now the storyboard's `tracks` section (no longer in the legacy scene file; see "Number tracks"). Stage 2, group H: set L is now two scene types, `lattice` (the crystals, their lines, the glow light and the small chameleon) and `light_rays` (the light going in and out). Stage 2, lights group: the lighting (the moods, the physics tint, the rivals' flash and the finale rim) is now the storyboard's `lights` section, read by `engine/lights.js` (see "Lights"). The camera is now the storyboard's "camera" section, read by `engine/camera.js` (see "Camera"). The rest of the chameleon scene (the stars) is still in the legacy scene file (see
 "Scene catalogue" and `reports/stage2-report.md`).
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
 (no internet needed), and the regression check finds no
@@ -26,7 +26,8 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `template/index.html` | The page's shell: markup, styles, and the list of script files in the order they load. |
 | `template/engine/` | The engine: plain scripts for the data check, maths, word anchors, number tracks, colours, lights, captions, chapter tags and the core (start-up, frame drawing, audio clock, play controls). See "How the page is put together". |
 | `template/engine/lights.js` | The lights: the storyboard's `lights` section (the lighting moods, the physics tint, the rivals' flash and the finale rim). `build` makes the three lights and `update` sets them every frame. Stage 2, lights group. See "Lights". |
-| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (the stars and the camera; sets A, L, P, S and T and the icons are now scene modules, the wavelength track is the storyboard's `tracks` section, and the lights are `engine/lights.js`), copied from the stage 1 page. Later groups move the rest into scene modules, one at a time. |
+| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code: now the stars only. The camera is `engine/camera.js`; sets A, L, P, S and T and the icons are scene modules, the wavelength track is the storyboard's `tracks` section, and the lights are `engine/lights.js`. A later group moves the stars into a scene module. |
+| `template/engine/camera.js` | The camera (stage 2, camera group): the storyboard's `camera` section (the keys, the view, the shake and the finale orbit). `plan` checks the section, and `build` returns the camera's per-frame placement. See "Camera". |
 | `template/scenes/lattice.js` | The scene type `lattice` (the crystals, their lines, the glow light and the small chameleon of set L). Stage 2, group H. A scene module, like `prop_bust.js`. |
 | `template/scenes/light_rays.js` | The scene type `light_rays` (the white light going in and the coloured light coming out, set L). Stage 2, group H. A scene module. |
 | `template/scenes/prop_bust.js` | The scene type `prop_bust` (paint can, dye flask, X marks, atom). A scene module: it registers itself, and the storyboard's `scenes` list drives it. See "Scene catalogue". |
@@ -45,8 +46,9 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `schema/scenes/layer_stack.schema.json` | JSON Schema of the `layer_stack` params (the same object as in `layer_stack.js`; a test checks they match). |
 | `schema/scenes/character_pair.schema.json` | JSON Schema of the `character_pair` params (the same object as in `character_pair.js`; a test checks they match). |
 | `schema/storyboard-lights.schema.json` | JSON Schema of the storyboard's `lights` section (the same object as `schema` in `engine/lights.js`; a test checks they match). See "Lights". |
+| `schema/storyboard-camera.schema.json` | JSON Schema of the storyboard's `camera` section (the same object as `schema` in `engine/camera.js`; a test checks they match). See "Camera". |
 | `schema/storyboard-tracks.schema.json` | JSON Schema of the storyboard's `tracks` section (the same object as `schema` in `engine/tracks.js`; a test checks they match). See "Number tracks". |
-| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), the `tracks` section (one number track, `wavelength`: 18 word-anchored keys, all `smooth`, and a cosine tail after the last key; see "Number tracks"), the `lights` section (see "Lights"), and the `scenes` list (a `lattice` scene, then a `light_rays` scene, then a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
+| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), the `tracks` section (one number track, `wavelength`: 18 word-anchored keys, all `smooth`, and a cosine tail after the last key; see "Number tracks"), the `lights` section (see "Lights"), the `camera` section (see "Camera"), and the `scenes` list (a `lattice` scene, then a `light_rays` scene, then a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
 | `vendor/THREE-LICENSE.txt` | The three.js license (MIT), copied from the same release. |
@@ -55,7 +57,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
-| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser (`tracks.test.cjs` also checks the storyboard `tracks` section against its schema); `wavelength-track.test.cjs` compares the chameleon's storyboard track with the old list, bit for bit; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `lattice.test.cjs` and `light-rays.test.cjs` do the same for the `lattice` and `light_rays` scenes (group H), and `light-rays.test.cjs` also runs both through the real `engine/timeline.js`. `lights.test.cjs` tests the lights (`engine/lights.js`): its schema, its checks, its anchors, its look list, and a frame-by-frame comparison with the old lights code (real three.js). `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
+| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser (`tracks.test.cjs` also checks the storyboard `tracks` section against its schema); `wavelength-track.test.cjs` compares the chameleon's storyboard track with the old list, bit for bit; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `lattice.test.cjs` and `light-rays.test.cjs` do the same for the `lattice` and `light_rays` scenes (group H), and `light-rays.test.cjs` also runs both through the real `engine/timeline.js`. `lights.test.cjs` tests the lights (`engine/lights.js`): its schema, its checks, its anchors, its look list, and a frame-by-frame comparison with the old lights code (real three.js). `camera.test.cjs` does the same for the camera (`engine/camera.js`): its schema, its checks, its anchors, its look list, and a frame-by-frame comparison with the old camera code (position, look-at point, field of view, view offset and shake) at every 1/30 s from 0 to 61.1 s and around every edge (real three.js). `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
 | `package.json`, `package-lock.json` | The Node packages the tools need and the npm scripts (`test`, `render`, `build`, `regress`). Installed by `npm install`. |
 | `handoffs/` | The stage instructions (overview and stages 1 to 5). |
 | `reports/` | Stage reports. `reports/stage1-report.md` is the stage 1 report. |
@@ -320,17 +322,16 @@ The rule applies to the template and to every later page module (engine and scen
 The template scan covers every file under `template/` automatically (index.html, engine/, scenes/ and any folder added
 later), so a new template file needs no change to the test. The test also checks each storyboard against every file.
 
-Known: the literal `61.1` is still in three places: `engine/core.js` (the frame clamp), and `scenes/chameleon_legacy.js` (the
-last camera key, and the camera offset). They are not the duration, so this rule does not flag them. Group E did not change them: the camera and the frame clamp are later work (see `reports/stage2-report.md`, group E).
+Known (camera group): the literal `61.1` is no longer in the template. The frame clamp in `engine/core.js` and the camera's last key now read one storyboard value (the last key of the camera section, see "Camera"). That value is not the duration (61.03), so this rule would not flag it either way.
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 371 tests in nineteen files: `tests/anchors.test.cjs` (33),
+From the `kit` folder, run `npm test`. There are 424 tests in twenty files: `tests/anchors.test.cjs` (33),
 `tests/tracks.test.cjs` (27), `tests/wavelength-track.test.cjs` (12), `tests/colors.test.cjs` (31), `tests/timeline.test.cjs` (14), `tests/prop-bust.test.cjs` (16),
 `tests/meter-gadget.test.cjs` (15), `tests/interaction.test.cjs` (15), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
 `tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (13), `tests/character-stage.test.cjs` (17), `tests/layer-stack.test.cjs` (16),
-`tests/character-pair.test.cjs` (18), `tests/lattice.test.cjs` (15), `tests/light-rays.test.cjs` (17) and `tests/lights.test.cjs` (51). That is 310 tests without a
-browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights) and 61 with one (build,
+`tests/character-pair.test.cjs` (18), `tests/lattice.test.cjs` (15), `tests/light-rays.test.cjs` (17), `tests/lights.test.cjs` (51) and `tests/camera.test.cjs` (53). That is 363 tests without a
+browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera) and 61 with one (build,
 chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
@@ -391,6 +392,7 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `engine/tracks.js` | Named number tracks: keys, easing, holds, a step mode, the cosine tail, `value(name, t)`, and the storyboard `tracks` section (`plan`, `defineAll`, the schema) (see "Number tracks"). |
 | `engine/colors.js` | The wavelength colour rule (`wlHue`, `wlColor`), reading colours written as text, numbers or common colour names (`parseColor`), the name table (`NAMED`), and palettes (`makePalette`, `buildPalettes`). |
 | `engine/lights.js` | The lights (stage 2, lights group): `plan` checks the storyboard's `lights` section, `build` makes the key, rim and ambient lights and adds them to the scene, and `update(t, target)` sets them for a frame (the moods, the physics tint, the rivals' flash and the finale rim). See "Lights". |
+| `engine/camera.js` | The camera (stage 2, camera group): `plan` checks the storyboard's `camera` section (the path, the view, the shake and the finale orbit), and `build` makes the per-frame placement (`update(t)` sets the camera and returns its look-at point, which the lights follow). See "Camera". |
 | `engine/captions.js` | Groups the words into caption lines and highlights the spoken word. Moved unchanged. |
 | `engine/chapters.js` | The chapter tag line. It shows only when `chapter_tags` is true. Moved unchanged. |
 | `engine/timeline.js` | Scene types (`register`), and `build` / `update`: builds each storyboard scene and shows it only inside its window (see "Scene catalogue"). It passes each scene the `materials` and `shared` objects (a scene may publish a value for a later scene, in list order). |
@@ -405,7 +407,7 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `scenes/character_pair.js` | The `character_pair` scene module (stage 2, group F): the two chameleons of set P, their skin colours, the hearts, bolts, sun and grey pictures. |
 | `scenes/lattice.js` | The `lattice` scene module (stage 2, group H): the crystals, their lines, the glow light and the small chameleon of set L. It publishes its spacing for `light_rays`. |
 | `scenes/light_rays.js` | The `light_rays` scene module (stage 2, group H): the white light going in and the coloured light coming out of set L. |
-| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the stars and the camera; the lights are `engine/lights.js`), as it was in stage 1, minus the parts now in scene modules (set A is `character_stage`, set L is `lattice` and `light_rays`, set P is `character_pair`, set S is `layer_stack`, set T is `meter_gadget` and `prop_bust`, and the icons are `interaction`). |
+| `scenes/chameleon_legacy.js` | The chameleon video's scene code: now the stars only (the camera is `engine/camera.js`, the lights are `engine/lights.js`), with the parts that moved into scene modules gone (set A is `character_stage`, set L is `lattice` and `light_rays`, set P is `character_pair`, set S is `layer_stack`, set T is `meter_gadget` and `prop_bust`, and the icons are `interaction`). |
 
 The last script tag runs `KIT.core.boot()`. Start-up order: data check, then three.js, then renderer, scene and camera, then
 the storyboard's number tracks (group G: `KIT.tracks.defineAll`, before any scene is built), then the scenes (the legacy scene,
@@ -592,7 +594,41 @@ the message box "Storyboard lights are invalid." (the page checks it with the sa
 - **The chameleon values** are in `storyboards/chameleon/storyboard.json`, under `lights`: ten moods, the physics effect on `wavelength`, the rivals' flash and the finale rim. All 23 anchors are written in the storyboard: 22 are word anchors and 1 is a plain `{"time": 0}` (the first mood: no caption word starts or ends within 0.3 s of 0 s).
 - **Renderer settings** (ACES tone mapping, exposure .78, one device pixel per pixel, the fog's near and far distances, and the start background) are not lighting data. They stay in `engine/core.js`, with the reference page's values. No shadow map or colour space is set, as in the reference.
 - **Internal look** (in the `LOOK` table of `engine/lights.js`, not in the storyboard): the intensity scale (every intensity is multiplied by PI), the offsets of the key and rim lights from the camera's target, the point lights' reach and falloff (0 and 0), the values the lights are made with before the first frame, and the .5 and .5 that map the finale's sine to 0 to 1. Each is listed with its reason in `reports/stage2-report.md`, section 17.
-- **Creation and draw order.** `core.js` makes the lights before the legacy scene, so the three lights are the first objects in the scene (as before). The legacy scene calls `update` after it has placed the camera, and before the scenes are drawn.
+- **Creation and draw order.** `core.js` makes the lights before the legacy scene, so the three lights are the first objects in the scene (as before). `core.js` places the camera first, then calls the lights' `update` with the camera's look-at point, and only then draws the scenes (see "Camera").
+
+## Camera (`engine/camera.js`)
+
+The page's camera comes from the storyboard's top-level `camera` section (stage 2, camera group). Before this group the camera keys, the shake and the finale orbit were in the legacy scene file; the numbers are the same, and they now live in the storyboard. The section is required: a storyboard without it is refused by `tools/storyboard.cjs`, and the page stops with the message box "Storyboard camera is invalid." (the page checks it with the same `plan()`). The only mode is `"raw"`: named shots (for example a push-in or an orbit made from a few parameters) are a later step, not part of this group.
+
+```
+"camera": {
+  "mode": "raw",
+  "view": {"height": 1.14, "shift": 0.14},
+  "keys": [
+    {"at": <anchor>, "set": "A", "pos": [0, 0.6, 11.5], "target": [0, 0.3, 0], "ease": "linear"}, ...
+  ],
+  "shake": {"windows": [{"amount": 0.1, "fade_in": {"from": <anchor>, "to": <anchor>}, "fade_out": {...}}, ...],
+            "freq": {"x": 55, "y": 47}},
+  "orbit": {"from": <anchor>, "set": "A", "target": [0, 0.3, 0], "angle": {"amount": -0.5, "rate": 0.6},
+            "radius": {"base": 10.5, "grow": 3, "from": <anchor>, "to": <anchor>},
+            "height": {"base": 1.2, "amount": 0.5, "angle_scale": 0.8}}
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `mode` | must be `"raw"`. |
+| `view` | `height` (above 0) and `shift`. The picture is drawn `height` times as tall and moved down by `shift` of its height, so the subject sits above the caption zone. |
+| `keys` | at least two, in time order (each time strictly after the one before). Each key: `at` (an anchor: the time the camera is at this key), `set` (a name from `sets`: its x is added to the x of `pos` and `target`; y and z are as written), `pos` and `target` (each `[x, y, z]`), and `ease` (optional: `"linear"`, the default, or `"fly"`, the quintic curve the page used between sets, applied to the move into this key). The camera is held before the first key and after the last. |
+| `shake` (optional) | `windows`: each has `amount` (0 or more) and `fade_in` and `fade_out` (each a window of two anchors, `from` before `to`). The shake is the sum of the windows, each one eased in and out. Its jitter is sin(t × `freq.x`) across and cos(t × `freq.y`) up and down. An empty list of windows means no shake. |
+| `orbit` (optional) | from `from` on, the camera circles `target` (of `set`): the angle is `angle.amount` × sin((t − from) × `angle.rate`); the radius is `radius.base` + `radius.grow` × a ramp from `radius.from` to `radius.to`; the height is `height.base` + `height.amount` × sin(angle × `height.angle_scale`). |
+
+- **The end of the path.** The last key's time is the camera's end. The page never draws a later time (it clamps to the end), so `plan()` refuses a path whose last key is before `meta.duration`. In the chameleon storyboard the last key is at 61.1 s (the `61.1` that used to be written in `core.js` and the camera module).
+- **Checks.** `plan()` (the same code in the page and in `tools/storyboard.cjs`) is at least as strict as the schema in `schema/storyboard-camera.schema.json`. It also checks what a schema cannot: that each anchor is found in the captions and is not before 0 s, that the keys go forward in time, that each window is in order, that each set name is in `sets`, and that the path runs to the end of the video. Each message names the path, for example `camera.keys[2].set: "Z" is not a set in the storyboard`.
+- **The chameleon values** are in `storyboards/chameleon/storyboard.json`, under `camera`: 32 keys, 2 shake windows and the finale orbit. There are 43 anchors: 39 word anchors and 4 plain `{"time"}` anchors (the first key at 0 s, the key at 29 s, the last key at 61.1 s, and the orbit's radius end at 61 s). Some shake anchors are copies of the lattice scene's shake ramps and of the lights' rivals fade starts (see "Shake anchors written twice" below), and the orbit starts at the same word anchor as the key at 56 s, so the times agree.
+- **Shake anchors written twice (camera group).** The storyboard has no way yet to point one anchor at another, so some shake anchors are written twice. The camera's second shake window's `fade_in` and `fade_out` are verbatim copies of the lattice's `shake.ramp_in` and `shake.ramp_out` (30.4 to 31 s and 33.3 to 34 s). The first window's `fade_in.from` and `fade_out.from` are verbatim copies of the lights' rivals `fade_in.from` and `fade_out.from` in the lights section. The other first-window anchors are not copies: its fade in ends at `fight` start +.06 (49.5 s), where the rivals' fade in ends at `fight` end +.04 (49.6 s), and its fade out ends at `and` occurrence 3 end +.06 (50.5 s), where the rivals' fade out ends at `regulate` end +.04 (50.8 s). So the camera's first window runs 49.3 to 50.5 s, and the rivals' window runs 49.3 to 50.8 s. The lattice's ramps are fully equal. A test, "the shake copies match: the second window is the lattice scene's shake ramps, and the first window's fade starts are the lights' rivals fade starts" in `tests/camera.test.cjs`, checks the copies (the lattice's ramps and the two rivals' starts), so changing one copy alone fails it. The shake amounts (.1 and .035) and the frequencies are only in the camera section; the lattice's own amounts are separate. The full list is in `reports/stage2-report.md`, section 18.2, point 7.
+- **Field of view.** Each frame the field of view is worked out from how fast the camera moves (the "whoosh"): 54 degrees, plus up to 18 degrees at a speed of 70. These numbers are the camera's look, in the `LOOK` table of `engine/camera.js`, not in the storyboard. The full list of internal look numbers is in `reports/stage2-report.md`, section 18.4.
+- **Creation and draw order.** `core.js` builds the camera after the tracks and before the scenes (its own message box). Each frame: the time is clamped to the camera's end, the camera is placed (`update(t)`), the lights are set from the camera's look-at point, and then the scenes are drawn. The camera does not depend on the frame before it (a test checks this).
 
 ## Colours (`engine/colors.js`)
 
@@ -658,8 +694,8 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
 
 - `type` must be a scene type the page knows. An unknown type is refused with its name and the known types.
 - `set` is one of the five set names in the storyboard's top-level `sets` (`{"A": 0, "S": 40, "L": 80, "T": 120, "P": 160}`):
-  the x position of each set in the world. The scene's group sits at that x (y and z are 0). Left out = the origin. The
-  camera and the legacy scene read the same `sets`, so each set position is written once. The old `position` field is
+  the x position of each set in the world. The scene's group sits at that x (y and z are 0). Left out = the origin.
+  The camera reads `sets` (for each key's `set`), the stars in the legacy scene read `sets.P`, and the timeline reads them for each scene's `set`, so each set position is written once. The old `position` field is
   refused (the set name is the only way to place a scene).
 - `window.from` must be before `window.to`. A bad anchor names the scene and the field (for example
   `scene "prop_bust" (scenes[4]) window.from: ...`).
@@ -774,8 +810,6 @@ The beams start at the top of the lattice. The height is read from the `lattice`
 
 **Internal look of `light_rays`** (in `scenes/light_rays.js`, the `LOOK` table): 64 spheres per row; the spheres' detail (12 by 9) and sizes (.035 for the white light, .04 for the coloured light); the white light's opacity (.85); the cut-off below which a row is hidden (.01); the wiggle of each row (size, length and speed); the beam's lift above the lattice (.35) and its two heights (2.2 and 1.2); the two ends and the source of each beam; and how far the coloured beam rises (1.5). Each one is listed with its reason in `reports/stage2-report.md`, Group H.
 
-**Known duplicate for the camera group.** `placeCamera` in `template/scenes/chameleon_legacy.js` still has its own copy of the lattice's shake windows: `seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34)) * .035` (the same four times as the lattice's `shake.ramp_in` and `shake.ramp_out` in the storyboard, and the amplitude .035). It is left for the camera group, as the brief asks. If the lattice's shake windows are changed in the storyboard, the camera shake does not follow until that group moves it (see the stage 2 report, section 16.9).
-
 **`meter_gadget` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[3]`). The scene's
 window and set are on the scene itself (`window`, `set`):
 
@@ -877,7 +911,7 @@ The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load
 | `schema_version` | checked by `tools/storyboard.cjs` only (must be 1). The page does not read it. |
 | `meta.title` | page title (browser tab) |
 | `meta.audio` | voice file name (page and render) |
-| `meta.duration` | page: end of the video, progress bar, caption end. Render: length of the video. Regression: the last time used by `--every`. |
+| `meta.duration` | page: end of the video, progress bar, caption end. Render: length of the video. Regression: the last time used by `--every`. Camera: the last key of the camera path must be at or after this time. |
 | `meta.canvas` | page: picture size (canvas width and height). Render: default width and height (the `--width` and `--height` options override them). |
 | `meta.fps` | render only: frames per second (the page does not read it; `--fps` overrides it). |
 | `captions.max_words`, `max_chars`, `comma_break_min_chars` | page: how words are grouped into caption lines |
@@ -887,7 +921,8 @@ The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load
 | `chapter_tags` | page: shows the chapter tag line when true; hidden when false or left out. Regression: the tag-code run sets it to true in memory. The checker accepts only true, false or no value. |
 | `chapters` | page: chapter tag text and when it shows. Regression: the tag probe times (tag-code run). |
 | `chapters[].anchor_hint` | a note for stage 2 (not used by the page or the tools) |
-| `sets` | page: the five set positions (x in the world), read by the legacy scene (the camera keys and the stars) and by `engine/timeline.js` (a scene's `set` name sets its position). Checker: all five must be numbers. |
+| `sets` | page: the five set positions (x in the world), read by the legacy scene (the stars), by `engine/camera.js` (the camera keys and the orbit) and by `engine/timeline.js` (a scene's `set` name sets its position). Checker: all five must be numbers. |
 | `lights` | page: the lighting (see "Lights"): the moods, the physics tint, the rivals' flash and the finale rim. Read by `engine/lights.js` before the legacy scene is built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
+| `camera` | page: the camera (see "Camera"): the path, the view, the shake and the finale orbit. Read by `engine/camera.js` before the scenes are built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page, with the words, the sets and the duration. |
 | `tracks` | page: the named number tracks (see "Number tracks"). Defined by `engine/core.js` before any scene is built. Left out = none. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
 | `scenes` | page: the scene list (see "Scene catalogue"). Each entry's `type`, `window` and `set` are read by `engine/timeline.js`; each scene's `params` by its module. Checker: the shape of each entry, and `set` must be one of the five set names. |

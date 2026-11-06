@@ -65,7 +65,8 @@
 
     // One set of sprite helpers (and one icon cache) for the whole page, as the page had before the split.
     const sprites = K.assets.sprites(THREE);
-    // The set positions (x in the world) come from the storyboard's "sets"; the legacy scene and the timeline both read them.
+    // The set positions (x in the world) come from the storyboard's "sets". Three things read them: the camera, the stars in the
+    // legacy scene (sets.P), and the timeline.
     const sets = D.sb.sets;
     // The storyboard's number tracks (its "tracks" section) are defined before any scene is built, so a scene that reads one
     // (meter_gadget, the physics colour) finds it whatever the order of the scenes. A bad section stops the page with a message.
@@ -86,9 +87,18 @@
       showMsg('<b>Storyboard lights are invalid.</b><br>' + reason);
       throw err;
     }
-    let set;
+    // The camera (engine/camera.js) comes from the storyboard's "camera" section. It places the camera each frame, before the
+    // lights (which follow its target). A bad section stops the page with a message.
+    let camera;
     try {
-      set = K.scenes.chameleon(THREE, { scene, cam, W, H, sprites, sets, lights });
+      camera = K.camera.build(THREE, cam, D.sb.camera, { words: D.sb.words, sets, duration: DURATION, W, H });
+    } catch (err) {
+      const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      showMsg('<b>Storyboard camera is invalid.</b><br>' + reason);
+      throw err;
+    }
+    try {
+      K.scenes.chameleon(THREE, { scene, sprites, sets });
     } catch (err) {
       const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // Not always a data problem: any failure while the legacy scene is built is shown with its own message (for example the missing track).
@@ -111,9 +121,10 @@
     const captions = K.captions.create({ el: $('cap'), chunks: K.captions.buildChunks(WORDS, CAPS), duration: DURATION });
     const chapters = K.chapters.create({ el: $('tag'), chapters: D.CHAPTERS, show: D.SHOW_TAGS });
 
+    // The camera's path ends at its last key (the storyboard's camera section), so the page draws no later time.
     function draw(t) {
-      t = clamp(t, 0, 61.1);
-      set.update(t);
+      t = clamp(t, 0, camera.end);
+      lights.update(t, camera.update(t));
       timeline.update(t);
       renderer.render(scene, cam);
       chapters.update(t);

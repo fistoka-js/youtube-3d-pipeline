@@ -214,7 +214,7 @@ test('the legacy scene no longer checks for the track itself (its lights are the
 
 test('core.js builds the legacy scene inside a try that shows the message box, as it does for the timeline', () => {
   const core = fs.readFileSync(path.join(KIT, 'template', 'engine', 'core.js'), 'utf8');
-  const at = core.indexOf('set = K.scenes.chameleon(');
+  const at = core.indexOf('K.scenes.chameleon(');
   assert.ok(at > 0, 'the legacy build call is in core.js');
   const before = core.slice(0, at);
   assert.ok(before.lastIndexOf('try {') > before.lastIndexOf('}'), 'the call sits in a try block');

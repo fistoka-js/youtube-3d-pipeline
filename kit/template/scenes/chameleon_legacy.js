@@ -1,136 +1,42 @@
-// Scene: what is left of the chameleon video's own scene code. It holds the stars and the camera. The wavelength
-// track is no longer here: it is the storyboard's "tracks" section (group G), defined by engine/core.js before any scene is
-// built, and read through the tracks module. Sets A, L, P, S and T and the icons were moved into scene modules that the
-// storyboard drives (see the list below). The wavelength colour comes from the colours module, and the renderer is made by
-// engine/core.js.
-// The parts still in this file (the stars and the camera) are not yet scene modules. Later groups move them, one at
-// a time; until then this file holds their values for this one video (see kit/README.md, "Scene catalogue").
-// Stage 2, group A: the paint can, dye flask, X marks and atom
-// (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
-// glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C: the x and question icons of set A are now
-// scenes/interaction.js. Stage 2, group D: the chameleon on its branch (set A, its backdrop, leaves and finale) is now
-// scenes/character_stage.js, and the chameleon model is assets/chameleon.js. Stage 2, group E: the skin slabs (set S)
-// are now scenes/layer_stack.js. Stage 2, group F: the two small chameleons, hearts, bolts, sun and grey pictures (set P)
-// are now scenes/character_pair.js. Stage 2, group H: the lattice (set L) and the light going in and out are now scenes/lattice.js
-// and scenes/light_rays.js. The set positions (OFF) come from the storyboard's "sets".
-// The lights (lighting moods, physics tint, rivals flash, finale rim) are engine/lights.js, built by core.js from the storyboard's
-// "lights" section; core.js passes them in as env.lights (stage 2, lights group).
+// Scene: what is left of the chameleon video's own scene code. It holds the stars only. The camera is engine/camera.js (the
+// storyboard's "camera" section), the lights are engine/lights.js, and the wavelength track is the storyboard's "tracks" section,
+// defined before any scene is built. Sets A, L, P, S and T and the icons were moved into scene modules that the storyboard
+// drives (see the list below). The renderer is made by engine/core.js.
+// Stage 2, group A: the paint can, dye flask, X marks and atom (set T) are now scenes/prop_bust.js, driven by the storyboard's
+// "scenes" list. Stage 2, group B: the antenna and its glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C:
+// the x and question icons of set A are now scenes/interaction.js. Stage 2, group D: the chameleon on its branch (set A, its
+// backdrop, leaves and finale) is now scenes/character_stage.js, and the chameleon model is assets/chameleon.js. Stage 2, group E:
+// the skin slabs (set S) are now scenes/layer_stack.js. Stage 2, group F: the two small chameleons, hearts, bolts, sun and grey
+// pictures (set P) are now scenes/character_pair.js. Stage 2, group H: the lattice (set L) and the light going in and out are now
+// scenes/lattice.js and scenes/light_rays.js. Stage 2, camera group: the camera path and its shake are engine/camera.js.
+// The stars are the last part of this file. They are not yet a scene module; a later group moves them. They are static (nothing
+// about them changes with time), so this scene has no update step.
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
   const KIT = window.KIT;
-  const { clamp, sstep, lerp, seg, lin, hash } = KIT.math;
+  const { hash } = KIT.math;
 
   KIT.scenes = KIT.scenes || {};
   KIT.scenes.chameleon = function (THREE, env) {
-    const { scene, cam, W, H } = env;
-    const lights = env.lights;      // the lights (engine/lights.js): built by core.js before this scene
-
-/* world offsets of the five "sets": the storyboard's "sets" (one copy, read here; the scenes name their set) */
-const OFF = env.sets;
+    const { scene } = env;
 
 // Texture helper (iconTex, used by the stars): assets/sprites.js, shared with the scene modules.
 const { iconTex } = env.sprites;
 
 /* =====================================================================
    SETS  (each narration beat has its own 3D set, placed far apart on X
-   so the camera can fly between them)
+   so the camera can fly between them; the x positions are the storyboard's "sets")
    ===================================================================== */
 
-/* drifting dust / stars across the whole flight path */
+/* drifting dust / stars across the whole flight path (the spread reaches set P, read from the storyboard's "sets") */
 {
   const N = 1200, p = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
-    p[i * 3] = -15 + hash(i) * (OFF.P + 45); p[i * 3 + 1] = (hash(i + 500) - .5) * 18; p[i * 3 + 2] = -18 + hash(i + 900) * 22;
+    p[i * 3] = -15 + hash(i) * (env.sets.P + 45); p[i * 3 + 1] = (hash(i + 500) - .5) * 18; p[i * 3 + 2] = -18 + hash(i + 900) * 22;
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xa9bcd0, size: .14, map: iconTex('glow'), alphaTest: .02, depthWrite: false, transparent: true, opacity: .7, sizeAttenuation: true })));
 }
-
-/* ---------------- SET A (the chameleon on its branch, its backdrop and the finale) is scenes/character_stage.js ----------------
-   Stage 2, group D. Its hero, backdrop, leaves and sparkles, and its timing, are built and drawn by that module. */
-
-/* ---------------- SET L : the lattice, the light going in and out, and the small chameleon ----------------
-   Set L is no longer in this file. The crystals, the links, the glow light and the small chameleon are scenes/lattice.js, and
-   the photons (the white light in and the coloured light out) are scenes/light_rays.js. Both sit at OFF.L (the storyboard's
-   "sets"), with the times, colours and sizes from the storyboard's "scenes" list. */
-
-/* ---------------- SET T : antenna / paint and dye crossed out ----------------
-   Set T is no longer in this file. Its antenna (and the metal, the strip, the rings and the glow) is scenes/meter_gadget.js,
-   and the paint can, flask and atom are scenes/prop_bust.js. Both sit at OFF.T, the position from the storyboard's "sets". */
-
-/* ---------------- SET P : social signals (the two small chameleons, hearts, bolts, sun, grey pictures) ----------------
-   Set P is no longer in this file. It is scenes/character_pair.js, driven by the storyboard's "scenes" list, at OFF.P. */
-
-/* =====================================================================
-   CAMERA PATH  (key = [time, pos xyz, target xyz, ease])
-   ===================================================================== */
-const ck = (t, o, px, py, pz, tx, ty, tz, e = 0) => [t, o + px, py, pz, o + tx, ty, tz, e];
-const CAM = [
-  ck(0,    OFF.A, 0, .6, 11.5,   0, .3, 0),
-  ck(3.1,  OFF.A, 1.3, .9, 11.0,  .1, .5, 0),
-  ck(3.4,  OFF.A, 1.5, 1.0, 10.4, .2, .6, 0, 1),
-  ck(6.4,  OFF.A, 1.4, 1.7, 8.8, .7, 1.4, .6),
-  ck(7.3,  OFF.S, 2.8, 3.6, 9.0, 0, .5, 0, 1),
-  ck(9.7,  OFF.S, 3.2, 3.2, 8.0, 0, .6, 0),
-  ck(10.2, OFF.S, 1.6, 3.2, 5.8, 0, .9, .2, 1),
-  ck(14.9, OFF.S, -1.4, 3.0, 6.4, 0, .9, .2),
-  ck(15.6, OFF.S, 0, 1.4, 4.8, 0, -.1, 0, 1),
-  ck(16.6, OFF.S, .2, .2, 3.4, 0, -.1, 0, 1),
-  ck(18.0, OFF.L, 3.6, 2.4, 8.2, 0, 0, 0, 1),
-  ck(19.2, OFF.L, 3.0, 2.0, 7.4, 0, 0, 0),
-  ck(20.4, OFF.L, 1.5, 1.0, 5.2, 0, 0, 0, 1),
-  ck(21.4, OFF.L, 1.0, 1.2, 5.6, 0, 0, 0),
-  ck(22.6, OFF.L, -3.2, .8, 8.4, 0, .4, 0, 1),
-  ck(29.0, OFF.L, 3.4, 1.6, 8.6, 0, .4, 0),
-  ck(29.6, OFF.L, 2.6, 1.4, 8.4, 0, .4, 0, 1),
-  ck(33.2, OFF.L, .4, 1.6, 8.6, 0, .4, 0),
-  ck(34.8, OFF.L, 0, 2.0, 11.2, 0, .4, 0, 1),
-  ck(38.6, OFF.L, -.4, 1.2, 10.8, 0, .4, 0),
-  ck(39.6, OFF.T, 2.6, 1.4, 8.0, 0, .7, 0, 1),
-  ck(42.9, OFF.T, -1.2, 1.2, 7.2, 0, .5, 0),
-  ck(43.3, OFF.T, 0, .9, 7.8, 0, .7, 0, 1),
-  ck(45.2, OFF.T, 0, .7, 6.4, 0, .9, 0),
-  ck(46.2, OFF.P, 0, .2, 12.8, 0, 0, 0, 1),
-  ck(48.1, OFF.P, 1.0, .6, 11.0, 0, .2, 0),
-  ck(49.3, OFF.P, -1.0, .8, 10.4, 0, .2, 0),
-  ck(50.5, OFF.P, .4, 1.2, 11.6, 0, .8, 0),
-  ck(51.9, OFF.P, 0, .6, 12.8, 0, .2, 0),
-  ck(55.0, OFF.P, 0, .4, 13.4, 0, .2, 0),
-  ck(56.0, OFF.A, 0, 1.2, 10.5, 0, .3, 0, 1),
-  ck(61.1, OFF.A, 0, 1.2, 10.5, 0, .3, 0),
-];
-const camP = new THREE.Vector3(), camT = new THREE.Vector3();
-const fly = u => u * u * u * (u * (u * 6 - 15) + 10);
-function camAt(t, P, T) {
-  let i = 0; while (i < CAM.length - 2 && CAM[i + 1][0] <= t) i++;
-  const a = CAM[i], b = CAM[i + 1];
-  let u = clamp((t - a[0]) / (b[0] - a[0])); if (b[7]) u = fly(u);
-  P.set(lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u));
-  T.set(lerp(a[4], b[4], u), lerp(a[5], b[5], u), lerp(a[6], b[6], u));
-  if (t >= 56) {                                   // finale: slow orbit around the chameleon
-    const ang = -.5 * Math.sin((t - 56) * .6), R = 10.5 + 3 * lin(t, 58, 61);
-    P.set(OFF.A + Math.sin(ang) * R, 1.2 + .5 * Math.sin(ang * .8), Math.cos(ang) * R); T.set(OFF.A, .3, 0);
-  }
-}
-const pA = new THREE.Vector3(), pB = new THREE.Vector3(), tA = new THREE.Vector3();
-function placeCamera(t) {
-  camAt(t, camP, camT);
-  camAt(Math.max(0, t - .03), pA, tA); camAt(Math.min(61.1, t + .03), pB, tA);
-  const speed = pA.distanceTo(pB) / .06;
-  cam.fov = 54 + 18 * clamp(speed / 70);                        // whoosh while flying between sets
-  const sh = seg(t, 49.3, 49.5) * (1 - seg(t, 50.3, 50.5)) * .1 + seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34)) * .035;
-  camP.x += sh * Math.sin(t * 55); camP.y += sh * Math.cos(t * 47);
-  cam.position.copy(camP); cam.lookAt(camT);
-  cam.setViewOffset(W, H * 1.14, 0, H * .14, W, H);             // lifts the subject above the caption zone
-}
-    // The per-frame part, in the order the page always used: camera, then lights. The sets (A, L, P, S and T) and the icons
-    // are drawn by their own scene modules after this, through the timeline.
-    return {
-      update(t) {
-        placeCamera(t);
-        lights.update(t, camT);
-      },
-    };
   };
 })();

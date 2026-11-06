@@ -507,10 +507,10 @@ These are not per-video values. Every video would use the same look for this pro
 - Set L (lattice): `NN = 4` lattice size, the wave-photon time windows, and the chameleon near the lattice.
 - Set P (social): SUPERSEDED by section 14. Group F moved the two characters, hearts, bolts, sun and grey-picture times, and `s1Keys` and `s2Keys`, into `storyboards/chameleon/storyboard.json` (`scenes[5]`) and `scenes/character_pair.js`.
 - The wavelength track `WAVE_KEYS` (its literal times and values) and its cosine tail `.5 + .4 cos(1.4 t)`.
-- The camera path `CAM` (all `ck(...)` keys, the `OFF` set positions 0, 40, 80, 120, 160) and the finale orbit.
+- The camera path `CAM` (all `ck(...)` keys, the `OFF` set positions 0, 40, 80, 120, 160) and the finale orbit. (Status after the camera group: the keys and the orbit are in the storyboard's `camera` section, and the `OFF` table is gone from the legacy file; section 18.)
 - The light table `SC` and its special cases (physics tint 15.2–45 s, red flash at 49.3 s, finale rim from 55.2 s).
 - Set P's `makeChameleon2` character geometry and the scale texture (assets, allowed). SUPERSEDED by section 14: set P's characters are made by `assets/chameleon.js`, the same model as before.
-- The literal `61.1` in `engine/core.js` (frame clamp) and in the legacy camera stays for the final camera and lights pass (group E did not change it).
+- The literal `61.1` in `engine/core.js` (frame clamp) and in the legacy camera stays for the final camera and lights pass (group E did not change it). (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 
 ### 9.9 Not checked, or unsure
 
@@ -534,7 +534,7 @@ Status: built and checked. Nothing is committed and nothing is pushed. The defau
 ### 10.1 What was built (plain language)
 
 - **The antenna moved out of the chameleon scene.** The mast, cross bars, radio box, colour strip, cursor, knob, seven broadcast rings, glowing tip and tip light now live in `template/scenes/meter_gadget.js`. The code is the old code line for line, except that the per-video values are parameters.
-- **One copy of the set positions.** The storyboard has a top-level `sets` object: `{"A": 0, "S": 40, "L": 80, "T": 120, "P": 160}`. The legacy scene (for the camera and the other sets) and the timeline both read it. A scene names its set with `"set": "T"`. The old `position` field is refused. All five sets moved, not only T, so the set table is never half in code and half in data.
+- **One copy of the set positions.** The storyboard has a top-level `sets` object: `{"A": 0, "S": 40, "L": 80, "T": 120, "P": 160}`. The legacy scene (for the camera and the other sets) and the timeline both read it. (Status after the camera group: the camera module reads `sets` now, and the legacy scene reads only `sets.P`; see section 18.) A scene names its set with `"set": "T"`. The old `position` field is refused. All five sets moved, not only T, so the set table is never half in code and half in data.
 - **The T window is now only in the storyboard.** The legacy `t > 38.2 && t < 47` test is gone. `meter_gadget` and `prop_bust` each list their own window (38.2 s to 47 s) in the storyboard.
 - **The wavelength track is unchanged.** It is still defined in `chameleon_legacy.js`, with the same numbers and the same tail. The gadget reads it by name (`"track": "wavelength"`).
 - **The lid metal moved.** `meter_gadget` makes the antenna's metal and publishes it in a shared `materials` object. `prop_bust`'s lid takes it from there. So the storyboard lists `meter_gadget` before `prop_bust` (see 10.7).
@@ -542,7 +542,7 @@ Status: built and checked. Nothing is committed and nothing is pushed. The defau
 
 ### 10.2 Choices I made (ambiguity rule, flagged)
 
-- **Sets as one storyboard table, all five.** The camera keys need all five at build time, and a half-moved table would be harder to follow. Flag: this goes a little beyond "move OFF.T".
+- **Sets as one storyboard table, all five.** The camera keys need all five at build time, and a half-moved table would be harder to follow. Flag: this goes a little beyond "move OFF.T". (Status after the camera group: the camera keys now name their set in the storyboard's `camera` section, section 18.)
 - **`set` replaces `position`.** So that 120 is written once. A scene that needs a free position later would need a new field; the chameleon does not.
 - **Shared materials object, list order decides.** Chosen over a built-in metal because it keeps the lid's pixels identical (Group A's fix) and changes no picture. The cost is the ordering rule in 10.7.
 - **Track name checked at build time.** `tracks.has(name)` was added to `engine/tracks.js`, so a missing track is reported with the scene's name, not as a later crash during drawing.
@@ -636,7 +636,7 @@ These are not per-video values. Every video would use the same look for this gad
 
 ### 10.9 Chameleon-specific leftovers (still in `chameleon_legacy.js`, for later groups)
 
-- **`OFF.T` in four camera keys** (the `ck(...)` lines for 39.6, 42.9, 43.3 and 45.2 s). These are the only remaining uses of `OFF.T`: the gadget and the prop no longer read it. They move when the camera moves (stage 2, camera).
+- **`OFF.T` in four camera keys** (the `ck(...)` lines for 39.6, 42.9, 43.3 and 45.2 s). These are the only remaining uses of `OFF.T`: the gadget and the prop no longer read it. They move when the camera moves (stage 2, camera). (Status after the camera group: the four keys moved to the storyboard's camera section, section 18, and `OFF` is no longer in the template.)
 - **The wavelength track `WAVE_KEYS`** (18 plain times, and the tail `.5 + .4 cos(1.4 t)`). It is still in the legacy file and still drives the lattice and the lights.
 - **Sets A, S, L and P**: their literal times and content (the myth backdrop, the layer labels, the lattice size, the social set). Their offsets are now in the storyboard `sets`. *Historical (as of group B): set S has since moved out of the legacy file in group E (see section 13).*
 - **The light table `SC` and its special cases** (physics tint 15.2 to 45 s, red flash at 49.3 s, finale rim from 55.2 s). The physics tint still reads the wavelength track.
@@ -761,11 +761,11 @@ These are not per-video values. Every video would use the same look for these ic
 ### 11.9 Chameleon-specific leftovers (still in `chameleon_legacy.js`, for later groups)
 
 - **The finale use of the question icon** is now a band in this scene's storyboard entry (58 s to 58.4 s). Group E (finale) should decide whether it moves there.
-- **Set A's remaining literals**: the myth backdrop colour table `BK` (its times 0 to 8 s), the myth fade (1.3 to 1.9 s and 3.22 to 3.5 s), the skin colour fade (5.3 to 6.2 s), and the finale times (55.2 s, 55.3 to 56.2 s for the sparkles, 56 s and 58 s in the camera). These are still in the legacy file.
+- **Set A's remaining literals**: the myth backdrop colour table `BK` (its times 0 to 8 s), the myth fade (1.3 to 1.9 s and 3.22 to 3.5 s), the skin colour fade (5.3 to 6.2 s), and the finale times (55.2 s, 55.3 to 56.2 s for the sparkles, 56 s and 58 s in the camera). These are still in the legacy file. (Status after the camera group: 56 s and 58 s are now the finale orbit times in the storyboard's camera section, section 18.)
 - **`gA` visibility** (`show = t < 7.8 || t > 54.8`) and the early return it causes are still in the legacy file.
 - **Sets S, L and P**: the layer labels and their times, `WAVE_KEYS` and the cosine tail, the lattice size, the hearts, bolts and ghost icons with their times (49.3 s, 51.9 s, 53.4 s and so on), and the characters. *Historical (as of group C): set S has since moved out of the legacy file in group E (see section 13).*
-- **The camera keys** (the `ck(...)` list) and the light table `SC` with its special cases.
-- **The `61.1` clamp** in `engine/core.js` stays for the final camera and lights pass (group E did not change it).
+- **The camera keys** (the `ck(...)` list) and the light table `SC` with its special cases. (Status after the camera group: the camera keys are in the storyboard's `camera` section, section 18. The light table moved in the lights group, section 17.)
+- **The `61.1` clamp** in `engine/core.js` stays for the final camera and lights pass (group E did not change it). (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 - **The icon textures** in `assets/sprites.js` are shared. They are assets, allowed.
 
 ### 11.10 Not checked, or unsure
@@ -899,8 +899,8 @@ These are not per-video values. Every video would use the same look for this sce
 
 - **The finale block** of `character_stage` (colour cycle, emissive, yaw amplitude, sparkle window) is in this module now, for group E to review (see 12.2).
 - **The `shown` and `myth` names.** The storyboard keys `myth` (for the opening part), `shown.myth_until` and `finale_from` come from this video's story. A new video could want other names; stage 3 should decide.
-- **The camera** (the `ck(...)` list and the finale orbit, which uses `OFF.A`) and the **light table** (the finale rim from 55.2 s in `applyLights`) are still in the legacy file.
-- **The literal `61.1`** in `engine/core.js` (frame clamp) and in the legacy camera: unchanged; it stays for the final camera and lights pass.
+- **The camera** (the `ck(...)` list and the finale orbit, which uses `OFF.A`) and the **light table** (the finale rim from 55.2 s in `applyLights`) were in the legacy file at this group. (Status now: the light table moved in the lights group, section 17; the camera moved in the camera group, section 18.)
+- **The literal `61.1`** in `engine/core.js` (frame clamp) and in the legacy camera: unchanged; it stays for the final camera and lights pass. (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 - **Sets L and P** still use the legacy names `WHITE`, `tmpC2` and `GREY`, and the legacy alias `makeChameleon2`. *Historical (as of group D): group F removed set P's `tmpC2` and `GREY` (section 14.10); `WHITE` and `makeChameleon2` remain for set L.*
 - **The leaf count, spread and depth** and the backdrop keys are this video's values (the storyboard states them).
 
@@ -935,7 +935,7 @@ Status: this section describes the state after review round 2 fixes. The skeptic
 
 ### 13.1 What was built (plain language)
 
-- **Set S moved out of the chameleon scene.** The four see-through skin slabs, their labels, the pigment granules that spread and contract, the swatch that gets lighter or darker, and the glows now live in `template/scenes/layer_stack.js`. The legacy file keeps sets L and P, the lights and the camera.
+- **Set S moved out of the chameleon scene.** The four see-through skin slabs, their labels, the pigment granules that spread and contract, the swatch that gets lighter or darker, and the glows now live in `template/scenes/layer_stack.js`. The legacy file keeps sets L and P, the lights and the camera. (Status after the camera group: the camera is in the storyboard's camera section, section 18, and sets L and P and the lights have moved too (sections 16, 14 and 17), so the legacy file keeps only the stars.)
 - **Every label and colour is data.** The four slab names ("EPIDERMIS", "PIGMENT CELLS", "NANOCRYSTAL LAYER", "DARK PIGMENT") are in the storyboard only. The module holds none of them.
 - **One scene entry.** The storyboard's `scenes[4]` is `layer_stack`, window 5.6 s to 19.2 s, set `"S"`, with every value written out.
 - **Schema.** `kit/schema/scenes/layer_stack.schema.json` is the same object the module exports (a test checks they match).
@@ -1056,9 +1056,9 @@ Moved to the storyboard (not internal): every time, every colour, every label, t
 - **Granule and hint layout.** The 9 discs in a 3 by 3 grid, the 22 granules per disc and the 6 by 6 hint grid are fixed in the module. The granules sit on the pigment layer and the hints on the crystal layer, by the role indexes.
 - **The skin darkening.** The word "skin" and the darkness track (0 light, 1 dark) are the chameleon's colour change. Stage 3 should decide whether a second topic needs a general "tint" track.
 - **The swatch.** A sphere beside the stack showing the skin colour. Its position is a parameter, but the idea of a swatch is this video's.
-- **Camera (legacy file).** The camera keys use `OFF.S` six times: `ck(7.3, OFF.S, ...)`, `ck(9.7, OFF.S, ...)`, `ck(10.2, OFF.S, ...)`, `ck(14.9, OFF.S, ...)`, `ck(15.6, OFF.S, ...)` and `ck(16.6, OFF.S, ...)`. They read the set position from the storyboard's `sets` and stay in the legacy file for the camera work. Their times are camera literals, not set S values; 7.3 and 9.7 happen to equal slab times, which is a coincidence of the old code, not a link.
+- **Camera (legacy file).** The camera keys use `OFF.S` six times: `ck(7.3, OFF.S, ...)`, `ck(9.7, OFF.S, ...)`, `ck(10.2, OFF.S, ...)`, `ck(14.9, OFF.S, ...)`, `ck(15.6, OFF.S, ...)` and `ck(16.6, OFF.S, ...)`. They read the set position from the storyboard's `sets`. At this group they stayed in the legacy file for the camera work. (Status after the camera group: they moved to the storyboard's camera section, section 18.) Their times are camera literals, not set S values; 7.3 and 9.7 happen to equal slab times, which is a coincidence of the old code, not a link.
 - **Lights (legacy file).** The light table `SC` and `applyLights` do not read set S. They keep their own times (15.2, 45.47 and so on). `applyLights` reads `sWL` (the wavelength track), not the set S objects.
-- **The literal `61.1`** in `engine/core.js` and in the legacy camera: unchanged, as in group D.
+- **The literal `61.1`** in `engine/core.js` and in the legacy camera: unchanged, as in group D. (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 
 ### 13.10 Creation-order notes
 
@@ -1103,7 +1103,7 @@ Test and regression output in this round:
 2. **Test counts corrected.** The layer-stack file has 16 tests (`grep -c` and the run agree). The whole kit has 247 tests in 14 files: 186 without a browser and 61 with one. The README ("Run the tests") and section 13.7 now say so.
 3. **Section 13.8 completed.** It now lists the granule and swatch sphere segments, the outline colour, the .01 visibility thresholds, the label fill, the font and the corner radius, one line each with the reason.
 4. **Section 13 status.** The status line now says the section describes the state after review round 2, and that the skeptic loop is in progress.
-5. **61.1 wording.** Three places said group E would handle the `61.1` literal; they now say it stays for the final camera and lights pass (group E did not change it).
+5. **61.1 wording.** Three places said group E would handle the `61.1` literal; they now say it stays for the final camera and lights pass (group E did not change it). (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 
 **Out of scope (group-wide note, not changed here).** The other scene modules (`prop_bust`, `meter_gadget`, `interaction`, `character_stage`) also accept numeric colours through `parseColor`, although their schemas require text. This is to be aligned in a later pass, after review. No module other than `layer_stack` was changed in this round.
 
@@ -1128,7 +1128,7 @@ Status: the fixer's work is done. Every regression frame passed on the first ful
 
 ### 14.1 What was built (plain language)
 
-- **Set P moved out of the chameleon scene.** The two small chameleons, the six hearts, the two bolts, the sun (its core and eight rays), the three grey pictures, and the colour changes of both chameleons now live in `template/scenes/character_pair.js`. The legacy file keeps set L, the lights and the camera.
+- **Set P moved out of the chameleon scene.** The two small chameleons, the six hearts, the two bolts, the sun (its core and eight rays), the three grey pictures, and the colour changes of both chameleons now live in `template/scenes/character_pair.js`. The legacy file keeps set L, the lights and the camera. (Status after the camera group: the camera is in the storyboard's camera section, section 18, and set L and the lights have moved too (sections 16 and 17), so the legacy file keeps only the stars.)
 - **One scene entry.** `scenes[5]` of the storyboard is `character_pair`, window 44.6 s to 56.6 s, set `"P"`, with every value written out.
 - **Schema.** `kit/schema/scenes/character_pair.schema.json` is the same object the module exports (a test checks they match).
 - **Engine change: none.** `engine/timeline.js` and `engine/tracks.js` are used as they were. Each character's skin colour track is a private track of this scene (like `darken` in set S), so no new global track name was added.
@@ -1138,7 +1138,7 @@ Status: the fixer's work is done. Every regression frame passed on the first ful
 - **Type name: `character_pair`.** The set is two characters plus effect pictures (hearts, bolts, a sun, grey pictures). "Pair" says what the scene is. "social" is this video's topic label, so I did not use it in the type name, and a second video with two characters should be able to use the type. Stage 3 may want to rename it if a second topic needs something else; no name in the code is tied to the chameleon.
 - **Window: 44.6 s to 56.6 s, from the code.** The brief said "roughly 45.5 to 55.2 s". The legacy code shows the set on from 44.6 s and off after 56.6 s, so I used the code.
 - **The dimming belongs to the first character only.** The legacy code tinted chameleon 1 toward olive (#2c3a22) and did not tint chameleon 2. So `dim` is an optional field of `first` only, and the chameleon storyboard leaves it out of `second`. The schema and plan refuse `dim` on `second` by name (review round 1, fix 1).
-- **The red flash and the camera shake are not in set P.** The brief placed them in `updP(t)`. They are not: the red flash is in `applyLights` and the shake is in `placeCamera`, both in `chameleon_legacy.js`. As the brief asked for camera and light literals, they stay where they are (see 14.9).
+- **The red flash and the camera shake are not in set P.** The brief placed them in `updP(t)`. They are not: the red flash is in `applyLights` and the shake was in `placeCamera`, both in `chameleon_legacy.js` (Status after the camera group: the shake is in the storyboard's camera section, section 18.) As the brief asked for camera and light literals, they stayed where they were at this group (see 14.9).
 - **Icon kinds are "heart", "bolt" and "sun" only.** These are the three pictures set P uses. `assets/sprites.js` also has "x", "q" and "glow"; they are not offered to this scene.
 - **Numeric colours are refused** (text only, as the schema says). This follows the group-wide note in section 13.14. The other scene modules still accept numbers; that is not changed here (see 14.11).
 - **Caption and word anchors.** The 47 times are word anchors (see 14.4). Where the same moment appears in several places (for example 51.9 s starts the dimming's out ramp, the grey window, the sun's out ramp and the grey pictures' fade in), each is its own anchor in the storyboard, copied from the legacy literal, as group E did for 15.2 s. Within the module, the hearts' phase origin uses the hearts' own in-window start (one value, not a second copy).
@@ -1228,12 +1228,12 @@ Moved to the storyboard (not internal): every time, every colour, every position
 - **Two characters, named "first" and "second".** The scene assumes exactly two characters; only the first can be dimmed.
 - **Icon kinds and what they mean.** The three kinds (heart, bolt, sun) and their roles (the hearts travel from one character to the other, the bolts sit between them, the sun sits over the first) are this video's picture set. The module does not know their meaning, but the layout (`hearts.from`/`to`, the bolts' positions) is written for this video.
 - **Grey as the end state.** Both characters and the grey pictures go grey together; the grey colour and window are parameters, but the idea that the characters "turn grey" is this video's.
-- **Camera (legacy file, not moved).** The camera keys use `OFF.P` six times (`ck(46.2, OFF.P, ...)`, 48.1, 49.3, 50.5, 51.9, 55.0). Their times are camera times, not set P values; 49.3, 50.5 and 51.9 happen to equal set P times, which is a coincidence of the old code, not a link.
-- **Camera shake (legacy file, not moved).** `placeCamera` shakes the camera from 49.3 s to 50.5 s (`seg(t, 49.3, 49.5) * (1 - seg(t, 50.3, 50.5)) * .1`). The same shake in the old code is not linked to the bolts.
+- **Camera (legacy file, not moved at this group; moved in the camera group, section 18).** The camera keys use `OFF.P` six times (`ck(46.2, OFF.P, ...)`, 48.1, 49.3, 50.5, 51.9, 55.0). Their times are camera times, not set P values; 49.3, 50.5 and 51.9 happen to equal set P times, which is a coincidence of the old code, not a link. (Status after the camera group: the keys are in the storyboard's camera section, section 18, and `OFF.P` is no longer used for them.)
+- **Camera shake (legacy file, not moved at this group; moved in the camera group, section 18).** `placeCamera` shakes the camera from 49.3 s to 50.5 s (`seg(t, 49.3, 49.5) * (1 - seg(t, 50.3, 50.5)) * .1`). The same shake in the old code is not linked to the bolts. (Status after the camera group: the shake is in the storyboard's camera section, section 18; `placeCamera` is gone from the legacy file.)
 - **Red flash (legacy file, not moved).** `applyLights` flashes the rim and background red from 49.3 s to 50.8 s, with the colour `0xff2a2a` and strengths .8 and .12. The same times are used by the bolts but are not linked.
 - **Lights (legacy file, not moved).** The light table `SC` has rows at 45.47 s and 51.88 s that belong to the same beats as set P, and `applyLights` has the physics tint from 15.2 s to 45.5 s and the finale rim from 55.2 s. None of them read set P objects.
-- **The stars (legacy file, not moved).** The drifting dust uses `OFF.P` for its spread (`OFF.P + 45`). It reads the set position, not set P's objects.
-- **The literal `61.1`** in `engine/core.js` and in the legacy camera: unchanged, as in group D and E.
+- **The stars (legacy file, not moved).** The drifting dust uses `OFF.P` for its spread (`OFF.P + 45`). It reads the set position, not set P's objects. (Status after the camera group: the stars read `sets.P` now, and the `OFF` table is gone from the legacy file.)
+- **The literal `61.1`** in `engine/core.js` and in the legacy camera: unchanged, as in group D and E. (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 
 ### 14.10 Creation-order notes
 
@@ -1349,7 +1349,7 @@ The handoff sketched `tracks: { name: [ {at, v, ease} ] }`. A list alone cannot 
 ### 15.6 What I did not move, and why
 
 - **The set L photon windows still hold the number 34.84.** `updL` has five lines (`winEnv(t, 34.84, 38.4, ...)` and `seg(t, 34.84, 35.29)`, plus the comment) that start the photons at the "Bigger gaps" word. That is light-beam timing that happens to equal a key time, not a copy of the track's key. Set L is the next group, so these stay in `chameleon_legacy.js`. The test `wavelength-track.test.cjs` allows exactly these five lines and nothing else. (Group H removed this exemption: the five lines now hold word anchors in the storyboard; see section 16.)
-- **The literal `61.1`** (`core.js` clamp and the camera) is unchanged, as in groups D to F.
+- **The literal `61.1`** (`core.js` clamp and the camera) is unchanged, as in groups D to F. (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 
 ### 15.7 Tests
 
@@ -1472,7 +1472,7 @@ Status: built and checked. Nothing is committed and nothing is pushed. The regre
 
 - **Set L is now two scene types.** `lattice` (`template/scenes/lattice.js`) draws the crystal cube, the lines that join the crystals, the blue-green glow light, and the small background chameleon. `light_rays` (`template/scenes/light_rays.js`) draws the white light going in and the coloured light coming out.
 - **Everything per-video is in the storyboard.** Both scenes are listed first in the storyboard's `scenes` list (`storyboards/chameleon/storyboard.json`, `scenes[0]` and `scenes[1]`). Every time is a word anchor. Colours, the crystal count, the spacing range, the shake windows and amounts, the chameleon's place and size, the beams' windows and fades, and the wavelength range of the coloured light are all written there.
-- **The legacy scene no longer draws set L.** `template/scenes/chameleon_legacy.js` keeps the stars, the lights and the camera only. Its `update` now runs the camera and the lights, and nothing else.
+- **The legacy scene no longer draws set L.** `template/scenes/chameleon_legacy.js` keeps the stars, the lights and the camera only. Its `update` now runs the camera and the lights, and nothing else. (Status after the camera group: the camera moved out to the storyboard's camera section, section 18, and the lights moved in section 17, so the legacy file keeps only the stars.)
 - **The lattice publishes its spacing for the beams.** The beams start at the top of the lattice, so `light_rays` needs the lattice's spacing. The lattice puts a small object in `ctx.shared.lattice` (its crystal count, and a function that gives its spacing at any time). The engine now creates that `shared` object once per page and passes it to every scene (`engine/core.js`, `engine/timeline.js`). `light_rays` refuses to build, with a clear message, if no lattice comes before it.
 - **The 34.84 exemption is gone.** No file under `template/` holds 34.84 now (`grep` finds zero). The five photon lines that held it are now storyboard anchors. The wavelength test (`tests/wavelength-track.test.cjs`) has no exemption any more.
 - **Schemas:** `schema/scenes/lattice.schema.json` and `schema/scenes/light_rays.schema.json`. Each is the same object as its module's schema (a test checks this).
@@ -1638,19 +1638,19 @@ Numbers in `plan()` and in the schema are limits, not look (16.2, point 9).
 - **Internal look that is chameleon-specific (review round 1, flagged):** `LOOK.photons` (64 spheres per row) and the beam positions in `LOOK` (`source` [-2.5, .6], `bend` [-.2, .2], `outStart` [.2, .2], `outEnd` [1.2, .4], `outRise` 1.5). They are kept inside the module, because the handoff lets particle counts and sizes stay internal look. But the beam positions describe this video's layout (white light from the left side, bending into the lattice, coloured light leaving toward the upper right), and 64 is this video's density. A different layout needs these changed in code until stage 3 makes them parameters.
 
 **Still in `chameleon_legacy.js` or elsewhere (what else reads set L values, checked one by one):**
-- `placeCamera`: the camera shake `seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34)) * .035` uses the same four numbers as the lattice's shake ramps (30.4, 31, 33.3, 34). **This is a copy I did not remove:** the camera group owns that code, and the brief says to keep camera literals where they are. If someone changes the lattice's shake windows in the storyboard, the camera shake will not follow them. Jacob should decide whether the camera group fixes this (it should read the same windows from the storyboard).
-- The camera keys `ck(18.0 ... 38.6, OFF.L, ...)` (ten keys, in the legacy file) read only the set L position, `OFF.L`, which is the storyboard's `sets.L`. They stay for the camera group.
+- `placeCamera`: the camera shake `seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34)) * .035` uses the same four numbers as the lattice's shake ramps (30.4, 31, 33.3, 34). **This was a copy I did not remove at this group:** the camera group owns that code, and the brief says to keep camera literals where they are. If someone changes the lattice's shake windows in the storyboard, the camera shake will not follow them. (Status after the camera group, section 18: the camera's shake windows are in the storyboard's camera section. Its second window's fade in and fade out are copies of the lattice's ramps, and a test fails if those copies differ, so a change to one copy alone is caught; see 18.2, point 7.)
+- The camera keys `ck(18.0 ... 38.6, OFF.L, ...)` (ten keys, in the legacy file) read only the set L position, `OFF.L`, which is the storyboard's `sets.L`. (Status after the camera group: they moved to the storyboard's camera section, section 18; `OFF.L` is no longer read.)
 - `applyLights`, the physics tint `t > 15.2 && t < 45.5` (with the ramps at 15.2, 16, 44.8 and 45.6), reads the `wavelength` track through `sWL(t)` and writes `tmpC`. This is the only remaining reader of `sWL`. It stays for the lights group.
 - `applyLights`, the rivals' red flash (49.3 to 50.8 s) and the finale rim (from 55.2 s): they do not read set L. They stay for the lights group.
 - `tmpC` and `wlColor` (legacy): used by the physics tint and the finale rim only.
-- `OFF` (legacy): used by the camera keys and the stars (`OFF.P`).
-- The literal `61.1` (camera, twice) and in `engine/core.js`: unchanged, as before.
+- `OFF` (legacy): used by the camera keys and the stars (`OFF.P`) at this group. (Status after the camera group: the camera keys moved to the storyboard and the `OFF` table is gone from the legacy file; the stars read `sets.P`.)
+- The literal `61.1` (camera, twice) and in `engine/core.js`: unchanged, as before at this group. (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5.)
 - Nothing else in the legacy file reads `bgCh`, `lam`, `winEnv`, `waveOut`, `gL`, `NN`, or the lattice's `shake`. Those were all set L's own and are now gone from the file.
 
 ### 16.10 Not checked, or unsure
 
 - **The full 1080 by 1920 render** through `tools/render.cjs` was not run (the brief asked for the regression only).
-- **The camera shake copy** (16.9): the regression passes because the camera still has its own copy of the same numbers. If the storyboard's shake windows are changed, the camera will not follow until the camera group moves them.
+- **The camera shake copy** (16.9): the regression passes because the camera still has its own copy of the same numbers. If the storyboard's shake windows are changed, the camera will not follow until the camera group moves them. (Status after the camera group: the camera's shake windows are in the storyboard's `camera` section, section 18. The copies that remain are listed in 18.2, point 7.)
 - **The message box for a missing lattice** (the page's error box) was not seen in a browser. It is tested in node (the message text), like the other scenes.
 - **Process note:** in the first pass, the `lattice` and `light-rays` test files were run in one shell call, not one call each as the brief asks for test runs. Neither file uses a browser, and each file's own log is saved on its own.
 - **The review loop** (fixer and skeptics) was not run here; the main conversation runs it.
@@ -1682,7 +1682,7 @@ Each item is one sentence, with the check that shows it. Test outputs are in `ki
    (a) A second `lattice` in the same list is refused before anything is made, with a named message ("a lattice scene is already listed before this one"); a test checks it directly and through the real timeline (lattice test 15 of 15; light-rays test, through `engine/timeline.js`, names `scenes[1]`). The chameleon storyboard has one lattice, so it is unchanged.
    (b) A new test in `light-rays.test.cjs` builds `lattice` then `light_rays` through the real `engine/timeline.js`, with `shared` created as `core.js` creates it; both groups show at 20 s and are hidden at 5 s. Another checks that `light_rays` alone fails with the named message. A third reads `engine/core.js` and checks that it creates `shared` once and passes it to the timeline (17 of 17, `groupH-fix1-test-light-rays.txt`).
    (c) The beam positions and the 64 photons are flagged in 16.9 as chameleon-specific internal look, with the reasons.
-   (d) The camera-shake copy is documented in `README.md` ("Known duplicate for the camera group") and in 16.9 and 16.10.
+   (d) The camera-shake copy is documented in `README.md`, in the Camera section's bullet "Shake anchors written twice (camera group)", and in 16.9 and 16.10. (Renamed: the paragraph was called "Known duplicate for the camera group" when this item was written, and that title no longer exists in the README. The paragraph under the current title was found missing from the Camera section in a review round, so it was added there; a duplicate copy later in the scene types section was removed.)
 6. **Process note.** Stated neutrally in 16.10: the first pass ran two test files in one shell call; this round ran each file in its own call.
 
 Regression after review round 1 (free memory before each browser job: 4.11 GB, then 4.07 GB, both above 2 GB; tolerance 0, zero differing pixels):
@@ -1708,7 +1708,7 @@ Status: built and checked. The pixel regression for this group is complete, and 
 ### 17.1 What was built (plain language)
 - **The lighting is a storyboard section.** `storyboards/chameleon/storyboard.json` has a top-level `lights` section (added before `scenes`, 33 lines; nothing else in the file changed). It holds the ten lighting moods (the old `SC` table), the physics tint on the `wavelength` track, the rivals' red flash, and the finale rim.
 - **A new engine file.** `template/engine/lights.js` checks the section (`plan`), makes the three lights and adds them to the scene (`build`), and sets them each frame (`update(t, target)`). It is a plain script, like the other engine files, and loads after `colors.js` in `template/index.html`.
-- **The legacy scene lost its lights code.** `template/scenes/chameleon_legacy.js` no longer has `SC`, `applyLights`, `sWL`, `tmpC`, `RED`, `wlColor`, the light objects, or the track check. It keeps the stars and the camera, and calls `lights.update(t, camT)` after the camera is placed.
+- **The legacy scene lost its lights code.** `template/scenes/chameleon_legacy.js` no longer has `SC`, `applyLights`, `sWL`, `tmpC`, `RED`, `wlColor`, the light objects, or the track check. It keeps the stars and the camera, and calls `lights.update(t, camT)` after the camera is placed. (Status after the camera group: the camera moved out, so the legacy file keeps only the stars; section 18.)
 - **`core.js` builds the lights first.** `template/engine/core.js` builds them after the tracks are defined and before the legacy scene (own `try`, heading "Storyboard lights are invalid."), and passes them in as `env.lights`.
 - **The checker runs the same check.** `tools/storyboard.cjs` calls `lights.plan`, and requires the section.
 - **Schema:** `schema/storyboard-lights.schema.json` (the same object as `schema` in `engine/lights.js`; a test checks they match).
@@ -1774,8 +1774,8 @@ Status: built and checked. The pixel regression for this group is complete, and 
 - **Build:** `tools/build.cjs` rebuilt `build/chameleon.html` (1,707,161 bytes; `render/stage2-logs/group-lights-build.txt`).
 
 ### 17.7 Leftovers (for later groups, or stage 3)
-- **The camera still has its own copies of times this group's storyboard also uses.** `placeCamera` has shake windows at 49.3 to 50.3 s (the same times as the rivals' flash) and 30.4 to 34 s (the lattice's shake, already noted in 16.9). If those windows change in the storyboard, the camera shake does not follow.
-- **The literal `61.1`** is still in the camera (twice) and in `engine/core.js` (the frame clamp). It is not in the lights, and a test checks that.
+- **The camera still has its own copies of times this group's storyboard also uses.** `placeCamera` had shake windows at 49.3 to 50.3 s (the same times as the rivals' flash) and 30.4 to 34 s (the lattice's shake, already noted in 16.9). If those windows changed in the storyboard, the camera shake would not follow. (Status after the camera group, section 18: the shake windows are in the storyboard's camera section. Some of their anchors are copies of the lattice's ramps and the rivals' fade starts, and a test checks those copies; see 18.2, point 7.)
+- **The literal `61.1`** was in the camera (twice) and in `engine/core.js` (the frame clamp). It is not in the lights, and a test checks that. (Status after the camera group: it is one storyboard value, the last camera key, section 18.2 point 5; it is gone from `core.js`, which clamps to the camera's end.)
 - **`keyOffset` and `rimOffset`** are the light placement for this layout. Stage 3 should decide whether a video needs its own key-light direction.
 - **The moods have no names.** If a later video needs a name for a mood, add it as a field.
 
@@ -1787,3 +1787,114 @@ Status: built and checked. The pixel regression for this group is complete, and 
 ### 17.9 Files changed in this group
 Modified (in `kit/`): `storyboards/chameleon/storyboard.json` (the `lights` section, 33 lines), `template/scenes/chameleon_legacy.js` (lights code removed, `lights.update` called), `template/engine/core.js` (lights built before the legacy scene), `template/index.html` (one script tag), `tools/storyboard.cjs` (the lights check), `tests/schema-check.cjs` (the `exclusiveMinimum` keyword), `tests/storyboard.test.cjs` (`engine/lights.js` in the caption-rule list), `tests/wavelength-track.test.cjs` (the track check now tests the lights module), `package.json` (the new test file), `README.md`, `reports/stage2-report.md` (this section).
 New: `template/engine/lights.js`, `schema/storyboard-lights.schema.json`, `tests/lights.test.cjs`, and the logs `render/stage2-logs/group-lights-*.txt` (git-ignored).
+
+## 18. Camera group: the camera moved into the storyboard (`engine/camera.js`, raw mode)
+
+Status: built and checked. Every pixel check passes with zero differing pixels (18.6). Nothing is committed and nothing is pushed. Named shots are not built (step 6).
+
+### 18.1 What was built (plain language)
+- **The camera is a storyboard section.** `storyboards/chameleon/storyboard.json` has a top-level `camera` section (50 lines, added before `scenes`; nothing else in the file changed). It holds the 32 camera keys (the old `ck(...)` list, each with its set name, position, target and ease), the two shake windows with their frequencies, and the finale orbit. The `view` framing (the picture drawn 1.14 times as tall, shifted by .14) is also there.
+- **A new engine file.** `template/engine/camera.js` checks the section (`plan`), and `build` makes the per-frame placement (`update(t)` sets the camera and returns its look-at point; `shakeAt(t)` returns the shake alone, for the tests).
+- **The legacy scene is stars only.** `template/scenes/chameleon_legacy.js` lost `ck`, `CAM`, `camAt`, `placeCamera`, the `OFF` table and the lights call. The stars still read the set P offset (`env.sets.P`). The scene has no per-frame work now.
+- **`core.js` builds the camera first** (own `try`, message "Storyboard camera is invalid."), then draws each frame: the time is clamped to `camera.end`, the camera is placed, the lights are set from the camera's look-at point, and then the scenes are drawn. The literal `61.1` is gone from `core.js`.
+- **The checker runs the same check.** `tools/storyboard.cjs` calls `camera.plan` with the words, the sets and `meta.duration`, and requires the section.
+- **Schema:** `schema/storyboard-camera.schema.json` (the same object as `schema` in `engine/camera.js`; a test checks they match).
+
+### 18.2 Choices I made (flagged)
+1. **Raw mode only.** `mode` must be `"raw"`; any other value is refused with a message that names named shots as a later step. The field is there so step 6 can add modes without a format change.
+2. **No per-key `fov`.** The handoff lists `fov?` in the key shape. The old code never sets a per-key field of view: the field of view is worked out each frame from the camera's speed (the "whoosh"). A per-key field would be a value that does nothing, so I left it out. Flagged for Jacob and step 6.
+3. **Ease names are `"linear"` (default) and `"fly"`.** `"fly"` is the quintic curve the old code called `fly`. I did not reuse `"smooth"`, because in the tracks module `"smooth"` is a different (cubic) curve.
+4. **The set offset is added to x only**, as the old `ck` did. y and z are as written.
+5. **The 61.1 literal is one storyboard value.** It was the last camera key and the frame clamp in `core.js`. It is now the last key's time (`{"time": 61.1}`). The page clamps to `camera.end` (that key). `plan()` refuses a path whose last key is before `meta.duration` (61.03), so the clamp can never freeze the picture before the end of the video.
+6. **The view framing is two numbers.** `1 + 0.14` is not exactly `1.14` in doubles (checked), so `height: 1.14` and `shift: 0.14` are stored separately; the page then reproduces `H * 1.14` and `H * .14` exactly.
+7. **Some shake anchors reuse the lattice and lights anchors (see 18.3).** The camera's second shake window's `fade_in` and `fade_out` are verbatim copies of the lattice's `ramp_in` and `ramp_out` (30.4 to 31 s and 33.3 to 34 s). The first window's `fade_in.from` and `fade_out.from` are verbatim copies of the lights' rivals `fade_in.from` and `fade_out.from`. The first window's other two anchors are not copies: its fade in ends at `fight` start +.06 (49.5 s), where the rivals' fade in ends at `fight` end +.04 (49.6 s), and its fade out ends at `and` occurrence 3 end +.06 (50.5 s), where the rivals' fade out ends at `regulate` end +.04 (50.8 s). So the camera's first window runs 49.3 to 50.5 s, and the rivals' window runs 49.3 to 50.8 s. The copies are written twice in the storyboard (once in the lattice or lights section, once in the camera section). A test checks the lattice's ramps and the two rivals' starts are equal to the camera's copies. A strict single copy would need a reference syntax in the storyboard, which I did not add; **this is a point for Jacob to decide.**
+8. **Shake frequencies are storyboard values** (55 across, 47 up and down). The up-and-down jitter is `cos`, as before; there is no phase number, because the old code has none.
+9. **The finale orbit is a storyboard section** (`orbit`), because its start, radius window and angle are per-video camera shot values. The orbit is generic in the module; its numbers are the chameleon's finale.
+10. **`camera` is required**, like `lights`: the checker and the page both refuse a storyboard without it.
+
+### 18.3 Anchors (counts)
+- **Keys: 32 anchors, 29 word and 3 plain `{time}`** (the first key at 0 s, the key at 29 s, and the last key at 61.1 s: no caption word is within 0.3 s with an exact resolution). Each word anchor was picked by the page's own resolver: the nearest word whose resolved time is `Object.is`-equal to the old literal, with the cleanest offset that works.
+- **Shake: 8 word anchors.** The lattice's `ramp_in` and `ramp_out` (copied verbatim), the rivals' `fade_in.from` and `fade_out.from` (copied verbatim from the lights section), and two new word anchors for 49.5 s (`fight` start plus .06) and 50.5 s (`and` occurrence 3, end plus .06).
+- **Orbit: 3 anchors, 2 word and 1 time.** The start (56 s) is the same anchor as the key at 56 s (`most`, end, offset 0). The radius window starts at 58 s (`What` occurrence 2, end, offset -.06) and ends at 61 s (`{"time": 61}`).
+- **Total: 43 anchors, 39 word and 4 time.** Every one resolves with `Object.is` to the old literal (a test checks each).
+
+### 18.4 Internal look (the numbers that stay in code)
+**In `engine/camera.js`, the `LOOK` table** (one line each):
+- `fovBase` 54: the field of view with no whoosh (the page's camera starts at the same 54 in `core.js`).
+- `fovRange` 18: the whoosh adds up to 18 degrees.
+- `fovSpeed` 70: the camera speed (units per second) at which the whoosh is full.
+- `whooshStep` .03: the speed is measured between the camera's places .03 s before and after t.
+- `whooshSpan` .06: the time between those two places, which the distance is divided by.
+- `fly` [6, 15, 10]: the quintic ease, `u^3 * (u * (u * 6 - 15) + 10)`.
+
+**Other numbers in `engine/camera.js`:** only 0, 1, 2 and 3, as counts, indices, bounds and `1 minus a value`.
+**Completeness claim:** a test scans `engine/camera.js` with comments, the `LOOK` block and the schema removed. It finds only the LOOK values and 0, 1, 2 and 3. A second test checks that the module has no chapter text, no key time, position or shake value of the chameleon, and no `61.1`.
+
+**Still in other files (not moved, listed for completeness):**
+- `engine/core.js`: the camera's start field of view 54, near 0.1, far 300 (the reference renderer's settings; the camera overwrites the field of view each frame, so the 54 only shows before the first frame).
+- `scenes/chameleon_legacy.js` (the stars, which stay in this file for a later group): 1200 stars; spread -15 and 45 (over set P); height from -18 across 22 in depth; the y spread 18 and the .5 centring; the seed offsets 500 and 900; size .14; opacity .7; alpha test .02; colour 0xa9bcd0; the hash function's seed use. These are the star field's look, not per-video content.
+
+### 18.5 Creation and draw order
+- `core.js` builds, in order: the tracks, the lights (own `try`), the camera (own `try`), then the stars, then the timeline's scenes, then the captions and tags. The camera adds no objects to the scene; it only sets the camera.
+- Per frame: `t` is clamped to `camera.end`; `camera.update(t)` places the camera (position, look-at point, field of view, view offset, shake); `lights.update(t, target)` follows; then `timeline.update(t)` draws the scenes and the renderer draws. This is the same order as before (the camera and lights ran at the start of the old legacy update, before the timeline).
+- **Pure function of t.** Its frame does not depend on frames drawn before it (a test runs the camera in two different orders and checks the same frame).
+
+### 18.6 Checks run (real output)
+- **Frame-by-frame equality with the old camera (`tests/camera.test.cjs`).** The old code (commit 1f05d7e, its `ck` list, `camAt` and `placeCamera`, copied as text) runs on the same real three.js as the new module. Compared at 2,061 times per picture size, at two sizes (1080 x 1920 and 540 x 960): every 1/30 s from 0 to 61.1 s, plus 61.1 itself, plus each key time, each shake window edge, the orbit's start and radius window, and the end, each at -.01, -1e-9, 0, +1e-9 and +.01 s. Compared with `Object.is`: camera position, look-at point, field of view, view offset and the shake value. **All equal.**
+- **Node tests (each file run on its own; logs in `render/stage2-logs/group-camera-test-*.txt`):**
+
+| File | Tests | Pass | Fail |
+|---|---|---|---|
+| camera (new) | 53 | 53 | 0 |
+| lights (wiring tests updated, 2 of them) | 51 | 51 | 0 |
+| wavelength-track (one search string updated) | 12 | 12 | 0 |
+| storyboard (includes the Caption-text rule over every template file; `engine/camera.js` added to the list) | 13 | 13 | 0 |
+| anchors | 33 | 33 | 0 |
+| tracks | 27 | 27 | 0 |
+| colors | 31 | 31 | 0 |
+| timeline | 14 | 14 | 0 |
+| prop-bust | 16 | 16 | 0 |
+| meter-gadget | 15 | 15 | 0 |
+| interaction | 15 | 15 | 0 |
+| character-stage | 17 | 17 | 0 |
+| layer-stack | 16 | 16 | 0 |
+| character-pair | 18 | 18 | 0 |
+| lattice | 15 | 15 | 0 |
+| light-rays | 17 | 17 | 0 |
+
+  Total: 363 node tests, 363 pass (the camera file went from 52 to 53 tests in round 1; the other rows are from the earlier run and those files did not change).
+- **Round 1 (review fixes), this round's runs (logs in `render/stage2-logs/group-camera-fix-*.txt`):** camera 53 of 53 (`group-camera-fix-test-camera.txt`); storyboard 13 of 13 (`group-camera-fix-test-storyboard.txt`); lights 51 of 51 (`group-camera-fix-test-lights.txt`).
+- **Round 1 pixel regression (default check, both runs, tolerance 0):** main 22 of 22 and tag-code 73 of 73, zero differing pixels, run from the `kit` folder with `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/group-camera-fix` (log: `group-camera-regress-default-fix.txt`). The sweep and edge logs above were not rerun (see 18.9).
+- **Browser test files (each run on its own; all pass):** build 20 of 20 (`group-camera-test-build.txt`); render 10 of 10 (`group-camera-test-render.txt`); regress 21 of 21 (`group-camera-test-regress.txt`); chapter-tags 10 of 10 (`group-camera-test-chapter-tags.txt`).
+- **Pixel regression (tolerance 0, zero differing pixels in every frame of every run):**
+  - Default timestamps: main 22 of 22; tag-code 73 of 73 (`group-camera-regress-default.txt`).
+  - Every 0.5 s across 0 to 61 s: main 123 of 123; tag-code 174 of 174 (the tag-code run adds 51 tag probes) (`group-camera-regress-sweep.txt`).
+  - 75 edge times, 0.01 s either side of every camera key time and shake window edge (the negative ones dropped): main 75 of 75; tag-code 75 of 75 (`group-camera-regress-edges.txt`).
+  - Rebuilt single-file page (`build/chameleon.html`, `tools/build.cjs`), main run: 22 of 22 (`group-camera-regress-built-main.txt`).
+- **Memory:** free memory before each browser check was between 3.93 and 4.31 GB (the stop line is 2 GB), so every check ran.
+
+### 18.7 Creation-order notes
+- The camera's keys are resolved to seconds when the section is planned (the anchors are looked up once), so `update(t)` is only arithmetic.
+- The camera's `end` is the page's frame clamp, read from the section rather than written in `core.js`.
+
+### 18.8 Leftovers (for later groups, or stage 3)
+- **The stars are still in the legacy scene file.** They are not yet a scene module (a later group).
+- **Anchor numbers written twice** (the shake copies, and the orbit's start): the storyboard holds them twice. A test checks the shake copies (the lattice's ramps and the two rivals' starts) are equal. The orbit's start (the same anchor as the key at 56 s) is checked only by its resolved time, not as a copy. See 18.2, point 7.
+- **No per-key field of view** (18.2, point 2). A storyboard cannot set the field of view directly; only the whoosh moves it.
+- **The orbit is generic but the finale is the chameleon's.** A later video would name its own orbit values in its section.
+- **The whoosh and the quintic curve** are the camera's look, in `LOOK`. A future video might want a different feel; if so, it becomes a storyboard value.
+- **Named shots** (`establish`, `push_in`, `orbit`, `fly_to`, ...) and their calibration are step 6, not this group.
+- **Known limitation (review item 5): a non-finite anchor time in a scene still prints as `null`.** `engine/anchors.js` writes the anchor with `JSON.stringify`, so a time such as `{"time": 1e400}` (which reads as Infinity) is shown as `null`. Real output from `anchors.resolve({time: Infinity}, [], 'scene "x"')`: `scene "x": anchor {"time":null}: "time" must be a number of 0 or more (seconds)`. The camera's anchors are checked in `engine/camera.js` first and name the value (`camera.keys[0].at: "time" is Infinity, which is not a finite number of seconds`). The scene anchors are not changed, because `anchors.js` is outside this group.
+
+### 18.9 Not checked, or unsure
+- **The review loop was not run here.** The main conversation runs the fixer and skeptic loop; this report is the fixer's result for it.
+- **`npm test` as one command was not run.** Each test file was run on its own (as the stage 2 notes ask); the list in `package.json` contains the camera test.
+- **The Caption-text rule is a text check** (see its limits in `kit/README.md`). The camera module was checked by the rule's test and by reading it.
+- **The regression logs were made after the last code change.** File timestamps confirm it: the last edits before this review round were `template/engine/camera.js` (12:50:07) and `tests/camera.test.cjs` (12:58:46). All four regression logs (`group-camera-regress-*.txt`, 13:00 to 13:03) and the camera test log (12:59:00) were written after both. The per-file test logs from 12:50 to 12:53 were written before the 12:58 test edit; they cover other test files, which that edit did not change.
+- **Round-1 fix (review item 5):** `engine/camera.js` now names an Infinity or NaN time or offset in an anchor itself (the anchor's error would print it as `null`). That is a code change, so the default regression was rerun (both runs, all frames pass, see 18.6). The sweep and edge regressions (`group-camera-regress-sweep.txt`, `group-camera-regress-edges.txt`) were not rerun; the fix changes only an error path, not any frame.
+- **Round-1 comment-only edits** (no frame change): `engine/core.js` (the comment on the set positions now names the three readers: the camera, the stars, the timeline) and the README and this report's text.
+
+### 18.10 Files changed in this group
+Modified (in `kit/`): `storyboards/chameleon/storyboard.json` (the `camera` section, 50 lines), `template/engine/core.js` (camera built before the stars; `draw` clamps to `camera.end`, places the camera, sets the lights; the legacy call takes no camera), `template/index.html` (one script tag), `template/scenes/chameleon_legacy.js` (stars only), `tools/storyboard.cjs` (the camera check), `tests/storyboard.test.cjs` (`engine/camera.js` in the caption-rule list), `tests/lights.test.cjs` (two wiring tests now check the new wiring), `tests/wavelength-track.test.cjs` (one search string for the legacy call), `package.json` (the new test file), `README.md`, `reports/stage2-report.md` (this section).
+New: `template/engine/camera.js`, `schema/storyboard-camera.schema.json`, `tests/camera.test.cjs`, and the logs `render/stage2-logs/group-camera-*.txt` and the regression folders `render/group-camera/` (both git-ignored).
+Round 1 (review fixes) changed: `template/engine/camera.js` (an anchor's Infinity or NaN time or offset is named in the error), `template/engine/core.js` (one comment), `tests/camera.test.cjs` (one new test for that error), `README.md` (the sets sentence), `reports/stage2-report.md` (this section, and the status notes on the lines that described the old camera state). The notes now cover exactly these sections: 9.8, 10.1, 10.2, 10.9, 11.9, 12.8, 13.1, 13.9, 13.14, 14.1, 14.2, 14.9, 15.6, 16.1, 16.9, 16.10, 17.1 and 17.7. Those added in this round are 10.2, 10.9, 13.9, 13.14, 14.2, 14.9, 15.6 and 17.7; in 17.7 both bullets are covered. Sections 13.1, 14.1 and 16.1 got their notes in a later pass. The `README.md` paragraph "Shake anchors written twice (camera group)" was found missing from the Camera section in a review round, although that section refers to it; it was added there. A duplicate copy in the scene types section was removed later. New logs: `render/stage2-logs/group-camera-fix-*.txt` and `render/stage2-logs/group-camera-regress-default-fix.txt`; regression folder `render/group-camera-fix/`.

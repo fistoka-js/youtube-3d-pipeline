@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Storyboard camera",
+  "description": "The storyboard's top-level \"camera\" section: the camera mode (raw), the picture's framing, the keys (the camera's path), and the optional shake and orbit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "view",
+    "keys"
+  ],
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "raw"
+      ]
+    },
+    "view": {
+      "$ref": "#/$defs/view"
+    },
+    "keys": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/key"
+      }
+    },
+    "shake": {
+      "$ref": "#/$defs/shake"
+    },
+    "orbit": {
+      "$ref": "#/$defs/orbit"
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/wordAnchor"
+        },
+        {
+          "$ref": "#/$defs/timeAnchor"
+        }
+      ]
+    },
+    "wordAnchor": {
+      "type": "object",
+      "required": [
+        "word"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occ": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeAnchor": {
+      "type": "object",
+      "required": [
+        "time"
+      ],
+      "properties": {
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "view": {
+      "type": "object",
+      "required": [
+        "height",
+        "shift"
+      ],
+      "properties": {
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shift": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": [
+        "at",
+        "set",
+        "pos",
+        "target"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/anchor"
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pos": {
+          "$ref": "#/$defs/vec3"
+        },
+        "target": {
+          "$ref": "#/$defs/vec3"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "shake": {
+      "type": "object",
+      "required": [
+        "windows",
+        "freq"
+      ],
+      "properties": {
+        "windows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shakeWindow"
+          }
+        },
+        "freq": {
+          "type": "object",
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "shakeWindow": {
+      "type": "object",
+      "required": [
+        "amount",
+        "fade_in",
+        "fade_out"
+      ],
+      "properties": {
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fade_in": {
+          "$ref": "#/$defs/window"
+        },
+        "fade_out": {
+          "$ref": "#/$defs/window"
+        }
+      },
+      "additionalProperties": false
+    },
+    "orbit": {
+      "type": "object",
+      "required": [
+        "from",
+        "set",
+        "target",
+        "angle",
+        "radius",
+        "height"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "$ref": "#/$defs/vec3"
+        },
+        "angle": {
+          "type": "object",
+          "required": [
+            "amount",
+            "rate"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "radius": {
+          "type": "object",
+          "required": [
+            "base",
+            "grow",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "grow": {
+              "type": "number"
+            },
+            "from": {
+              "$ref": "#/$defs/anchor"
+            },
+            "to": {
+              "$ref": "#/$defs/anchor"
+            }
+          },
+          "additionalProperties": false
+        },
+        "height": {
+          "type": "object",
+          "required": [
+            "base",
+            "amount",
+            "angle_scale"
+          ],
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "angle_scale": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
