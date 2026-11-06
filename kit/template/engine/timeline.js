@@ -14,7 +14,8 @@
 //   schema  its JSON Schema for the params (kept beside the module for the docs and the tests)
 //   build(params, ctx) -> { group, update(t, local), dispose() }
 //      ctx: { THREE, words (the storyboard words), label (the scene's name for error messages), sprites (asset helpers),
-//             materials (materials shared with the legacy scene, such as the antenna's metal) }
+//             materials (materials shared with the legacy scene, such as the antenna's metal), shared (values a scene publishes
+//             for a later one, such as the lattice's spacing for light_rays) }
 //      update(t, local): t is the time in seconds, local is the scene's progress from 0 (at window.from) to 1 (at window.to)
 // Errors (an unknown type, a bad window, a bad anchor, an unknown set) throw a TimelineError or the anchor's own error. The
 // message names the scene, for example: scene "prop_bust" (scenes[1]) window.from: ...
@@ -44,10 +45,12 @@
 
   // Turns the storyboard's scene list into built scenes. ctx: { THREE, scene (the three.js scene the groups are added to),
   // words, sprites, materials (an object the scenes share: a scene may publish a material for a later one, in list order),
-  // sets (the storyboard's set positions, {A, S, L, T, P}: x in the world) }. Returns { update(t), dispose(), scenes: [{type, from, to}] }
+  // shared (an object the scenes share in the same way, for values rather than materials), sets (the storyboard's set
+  // positions, {A, S, L, T, P}: x in the world) }. Returns { update(t), dispose(), scenes: [{type, from, to}] }
   // where scenes lists the windows in list order.
   function build(list, ctx) {
     const sets = ctx.sets || {};
+    const shared = ctx.shared || {};                   // one object for the whole list (see the header)
     if (!Array.isArray(list)) throw new TimelineError('"scenes" must be a list of scenes (leave it out for none)');
     const built = [];
     list.forEach((entry, i) => {
@@ -76,7 +79,7 @@
         }
         setX = sets[entry.set];
       }
-      const made = types[entry.type].build(params, { THREE: ctx.THREE, words: ctx.words, label, sprites: ctx.sprites, materials: ctx.materials });
+      const made = types[entry.type].build(params, { THREE: ctx.THREE, words: ctx.words, label, sprites: ctx.sprites, materials: ctx.materials, shared });
       if (!made || typeof made.update !== 'function' || !made.group) throw new TimelineError(`${label}: build must return { group, update, dispose }`);
       if (setX !== null) made.group.position.set(setX, 0, 0);
       made.group.visible = false;

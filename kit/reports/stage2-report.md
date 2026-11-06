@@ -1348,7 +1348,7 @@ The handoff sketched `tracks: { name: [ {at, v, ease} ] }`. A list alone cannot 
 
 ### 15.6 What I did not move, and why
 
-- **The set L photon windows still hold the number 34.84.** `updL` has five lines (`winEnv(t, 34.84, 38.4, ...)` and `seg(t, 34.84, 35.29)`, plus the comment) that start the photons at the "Bigger gaps" word. That is light-beam timing that happens to equal a key time, not a copy of the track's key. Set L is the next group, so these stay in `chameleon_legacy.js`. The test `wavelength-track.test.cjs` allows exactly these five lines and nothing else.
+- **The set L photon windows still hold the number 34.84.** `updL` has five lines (`winEnv(t, 34.84, 38.4, ...)` and `seg(t, 34.84, 35.29)`, plus the comment) that start the photons at the "Bigger gaps" word. That is light-beam timing that happens to equal a key time, not a copy of the track's key. Set L is the next group, so these stay in `chameleon_legacy.js`. The test `wavelength-track.test.cjs` allows exactly these five lines and nothing else. (Group H removed this exemption: the five lines now hold word anchors in the storyboard; see section 16.)
 - **The literal `61.1`** (`core.js` clamp and the camera) is unchanged, as in groups D to F.
 
 ### 15.7 Tests
@@ -1463,3 +1463,240 @@ Totals after round 2: 287 tests in 16 files (226 without a browser, 61 with one)
 Build and regression after round 2 (free memory before the browser jobs: 4.56 GB and 4.67 GB, both above 2 GB; tolerance 0; zero differing pixels):
 - `kit/build/chameleon.html` rebuilt (`groupG-fix2-build.txt`). Its main run on `--times 12,38.5,60.9`: 3 of 3 pass. Log: `groupG-fix2-regress-built-times.txt`.
 - `tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --times 0.1,15.2,34.84,38.405,42.505,60.9`, both runs: main 6 of 6, tag-code 6 of 6. Log: `groupG-fix2-regress-times.txt`.
+
+## 16. Group H: set L (the lattice, the light going in and out, and the small chameleon)
+
+Status: built and checked. Nothing is committed and nothing is pushed. The regression passes with zero differing pixels in every run (16.5). The review loop (fixer and skeptics) has not been run here; the main conversation runs it.
+
+### 16.1 What was built (plain language)
+
+- **Set L is now two scene types.** `lattice` (`template/scenes/lattice.js`) draws the crystal cube, the lines that join the crystals, the blue-green glow light, and the small background chameleon. `light_rays` (`template/scenes/light_rays.js`) draws the white light going in and the coloured light coming out.
+- **Everything per-video is in the storyboard.** Both scenes are listed first in the storyboard's `scenes` list (`storyboards/chameleon/storyboard.json`, `scenes[0]` and `scenes[1]`). Every time is a word anchor. Colours, the crystal count, the spacing range, the shake windows and amounts, the chameleon's place and size, the beams' windows and fades, and the wavelength range of the coloured light are all written there.
+- **The legacy scene no longer draws set L.** `template/scenes/chameleon_legacy.js` keeps the stars, the lights and the camera only. Its `update` now runs the camera and the lights, and nothing else.
+- **The lattice publishes its spacing for the beams.** The beams start at the top of the lattice, so `light_rays` needs the lattice's spacing. The lattice puts a small object in `ctx.shared.lattice` (its crystal count, and a function that gives its spacing at any time). The engine now creates that `shared` object once per page and passes it to every scene (`engine/core.js`, `engine/timeline.js`). `light_rays` refuses to build, with a clear message, if no lattice comes before it.
+- **The 34.84 exemption is gone.** No file under `template/` holds 34.84 now (`grep` finds zero). The five photon lines that held it are now storyboard anchors. The wavelength test (`tests/wavelength-track.test.cjs`) has no exemption any more.
+- **Schemas:** `schema/scenes/lattice.schema.json` and `schema/scenes/light_rays.schema.json`. Each is the same object as its module's schema (a test checks this).
+
+### 16.2 Choices I made (ambiguity rule, flagged)
+
+1. **Two modules, not one.** The handoff names `lattice` and `light_rays`, and the code splits cleanly. Neither module keeps mutable state that the other changes. Each reads the wavelength track by name, which gives the same number in both, and the one shared value (the spacing) is a pure function of time. So the split does not change any value or the order of any calculation. (The one place that could differ, the shared colour object `tmpC`, is no longer used by set L; see 16.7.)
+2. **The small chameleon is in `lattice`.** It sits inside set L's group, it shakes with the lattice's shake and uses the same time window, and no other scene needs it. It is chameleon-specific (listed in 16.9). The alternative, a separate "character" type, would be a new scene type that stage 3 is meant to design, so I did not make one.
+3. **Light order is kept by the list order.** Three.js adds lights in the order the scene graph is walked. The legacy order was: key light, rim light, the lattice's glow light, then the antenna's tip light (`meter_gadget`). `lattice` is listed first, so its glow light is still added before the tip light. A test checks the list order.
+4. **Colour rule.** `colour` must be `"by_wavelength"`. That is the only colour rule set L uses (the wavelength colour from `engine/colors.js`). The white light's colour is `in_colour`, a colour written as text (a number is refused).
+5. **`second_phase_at` = the word "territorial", 31 s.** In the legacy code one literal (31) switches two things at once: the growth ramps of both rows, and the beams' height. I kept one parameter for both, as the code did. Flagged: if Jacob wants them to switch at different times, this becomes two parameters.
+6. **Fade lengths (.4, .3, .325) and the beams' windows are parameters.** They are per-video timing. The beam count is limited to 1 to 4 per row, and the storyboard lists both beams of each row.
+7. **Shake amounts are parameters** (`crystal_amount` .05, `chameleon_amount` .04), because they differ between the crystals and the small chameleon.
+8. **Storyboard duplicates.** `light_rays` has the same window as `lattice` (16.4 to 40.2 s), written out again. The window is the same on purpose: the photons are only drawn while the lattice is drawn. Both are explicit in the storyboard, as the handoff asks.
+9. **Plan and schema limits** (not look): `per_side` 1 to 8; spacing 0 or more; crystal shake and chameleon scale 0 or more; beams 1 to 4 per row; fades 0 or more; a window's `from` before its `to`. These are the same limits in the schema and in `plan()`.
+
+### 16.3 Scene catalogue rows
+
+| Type | What it shows | Params | Word-anchored |
+|---|---|---|---|
+| `lattice` | The nanocrystal lattice (set L): a 4 by 4 by 4 cube of crystals whose spacing follows the `wavelength` track (.52 to 1.18), lines that join neighbours (they fade in from 18 s to 19 s), a glow light in the wavelength colour, and a small chameleon (scale .72, at [-0.9, 3.5, -7.5]) that grows in from 22 s to 22.8 s and shakes with the lattice. | `track`, `colour`, `per_side`, `spacing`, `grow`, `links`, `shake` (`ramp_in`, `ramp_out`, `crystal_amount`, `chameleon_amount`), `chameleon` (`appear`, `position`, `scale`, `yaw`, `colour_amount`) | all 12 time values (the window and the params) |
+| `light_rays` | The light in and out (set L): 64 white spheres come in from the side, and 64 spheres in the wavelength colour go out of the top of the lattice (their wavelength runs from .3 to .95 with the track). Each row has two beams (25.8 to 28.7 s and 34.8 to 38.4 s); each beam fades in and out, and each row grows along its path (an early ramp, then a late ramp from 31 s). | `track`, `colour`, `in_colour`, `out_wavelength`, `second_phase_at`, `incoming` and `outgoing` (`windows`, `grow_early`, `grow_late`) | all 19 time values (the window and the params) |
+
+The param tables are in `kit/README.md`, "Scene catalogue".
+
+### 16.4 Word anchors: counts
+
+- **Time values in the two scenes:** 31 (12 in `lattice`, 19 in `light_rays`). Each one is a word anchor. **Word anchors: 31 of 31. Plain `{time}` anchors: 0 of 31.** The chosen word edge is never more than 0.26 s from the time (the largest is 40.2 s, 0.26 s from the end of "microscopic", occurrence 2).
+- **Different times:** 20. Here is each one, with the anchor used. Every anchor was checked with the page's own resolver (`engine/anchors.js`) and `Object.is` gives the exact legacy number.
+
+| Time (s) | Used for | Anchor (word, occurrence, edge, offset in s) |
+|---|---|---|
+| 16.4 | window start (both scenes) | "mind-blowing", 1, end, +0.02 |
+| 40.2 | window end (both scenes) | "microscopic", 2, end, +0.26 |
+| 17.6 | crystals start to grow | "deeper", 1, end, +0.1 |
+| 18.5 | crystals fully grown | "tiny", 1, end, +0.06 |
+| 18.0 | lines start to fade in | "hold", 1, end, 0 |
+| 19.0 | lines fully in | "nanocrystals", 1, end, -0.22 |
+| 22.0 | small chameleon starts to appear | "grid", 1, end, +0.02 |
+| 22.8 | small chameleon fully in | "a", 3, end, +0.18 |
+| 30.4 | shake ramps in | "gets", 1, end, +0.09999999999999787 (the exact difference; see 16.5 for the earlier rounded value) |
+| 31.0 | shake fully on; second phase (`second_phase_at`) | "territorial", 1, start, -0.14 |
+| 33.3 | shake ramps out | "the", 5, start, -0.02 |
+| 34.0 | shake fully off | "spread", 2, end, -0.06 |
+| 25.777 | white light, first beam starts; early ramp starts | "together", 2, end, -0.023 |
+| 26.177 | white light, early ramp ends | "and", 1, end, -0.003 |
+| 26.18 | coloured light, first beam starts | "and", 1, end, 0 |
+| 26.677 | coloured light, early ramp ends | "reflect", 1, end, +0.177 |
+| 28.68 | first beam ends (both rows) | "greens.", 1, end, 0 |
+| 34.84 | second beam starts; late ramp starts (both rows) | "Bigger", 1, start, 0 |
+| 35.29 | late ramp ends (both rows) | "gaps", 1, end, +0.03 |
+| 38.4 | second beam ends (both rows) | "red.", 1, end, 0 |
+
+### 16.5 Regression (strict: zero differing pixels, tolerance 0)
+
+Command: `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json` (default), with `--times` for the sweep, and with `--cand` for the built page. Both runs (main, tag-code) for every check except the built-page check, which is the main run only, as the brief asks.
+
+| Check | Frames | Result | Log (kit/render/stage2-logs/) |
+|---|---|---|---|
+| (1) Default timestamps, main run | 22 | **PASS 22 of 22** | `groupH-regress-default.txt` |
+| (1) Default timestamps, tag-code run | 73 | **PASS 73 of 73** | `groupH-regress-default.txt` |
+| (2a) Sweep part 1 (52 times), main | 52 | **PASS 52 of 52** | `groupH-regress-sweep-part1.txt` (times: `groupH-times-part1.txt`) |
+| (2a) Sweep part 1, tag-code | 52 | **PASS 52 of 52** | same |
+| (2b) Sweep part 2 (52 times), main | 52 | **PASS 52 of 52** | `groupH-regress-sweep-part2.txt` (times: `groupH-times-part2.txt`) |
+| (2b) Sweep part 2, tag-code | 52 | **PASS 52 of 52** | same |
+| (2c) Sweep part 3 (52 times), main | 52 | **PASS 52 of 52** | `groupH-regress-sweep-part3.txt` (times: `groupH-times-part3.txt`) |
+| (2c) Sweep part 3, tag-code | 52 | **PASS 52 of 52** | same |
+| (3) Rebuilt single-file page (`kit/build/chameleon.html`), main run, default timestamps | 22 | **PASS 22 of 22** | `groupH-regress-built-main.txt` (build log: `groupH-build.txt`) |
+
+**What the sweep covers (156 different times, split into three runs of 52):** every 0.5 s from 14.5 s to 46 s (64 times); 0.01 s either side of each window start and end, each ramp start and end, and each second-phase time in the two scenes (20 times, so 40 values); and each of the 18 wavelength track key times in that range, the key time itself and 0.01 s either side (54 values). Some values fall on both lists, so the total is 156, not 64 + 40 + 54. The sweep runs both the main and the tag-code runs. The lists are saved in `groupH-times-part1.txt`, `part2` and `part3`.
+
+**Free memory** (PowerShell `Get-CimInstance Win32_OperatingSystem`, checked before each browser job): 4.24 GB (default run), 4.28 GB (sweep 1), 4.26 GB (sweep 2), 4.25 GB (sweep 3), 4.26 GB (build), 4.26 GB (built page), 4.18 GB (chapter-tags test), 4.10 GB (regress test), 4.10 GB (render test). All were above the 2 GB stop line. No process was killed. One browser job ran at a time. The chapter-tags test ran in the background: the tool moved it there after 180 s, and it was the only browser job running at that time. No other job overlapped it.
+
+**No regression frame failed in this group.** One problem did come up before any render: my own anchor generator wrote the shake start with a rounded offset (0.1). That resolved to 30.400000000000002, not 30.4. A separate check (every new anchor against its legacy number, with `Object.is`) caught it, and the offset was changed to the exact difference. The check now passes for all 31 anchors (16.4) and no render was made with the wrong value.
+
+### 16.6 Test results (each file run on its own)
+
+| File | Tests | Pass | Fail | Log (kit/render/stage2-logs/) |
+|---|---|---|---|---|
+| anchors | 33 | 33 | 0 | `groupH-test-anchors.txt` |
+| tracks | 27 | 27 | 0 | `groupH-test-tracks.txt` |
+| wavelength-track (the 34.84 exemption removed) | 11 | 11 | 0 | `groupH-test-wavelength-track.txt` |
+| colors | 31 | 31 | 0 | `groupH-test-colors.txt` |
+| storyboard (includes the Caption-text rule over every template file, including the two new modules) | 13 | 13 | 0 | `groupH-test-storyboard.txt` |
+| build (browser) | 20 | 20 | 0 | `groupH-test-build.txt` |
+| chapter-tags (browser) | 10 | 10 | 0 | `groupH-test-chapter-tags.txt` |
+| regress (browser) | 21 | 21 | 0 | `groupH-test-regress.txt` |
+| render (browser) | 10 | 10 | 0 | `groupH-test-render.txt` |
+| prop-bust | 16 | 16 | 0 | `groupH-test-prop-bust.txt` |
+| timeline | 14 | 14 | 0 | `groupH-test-timeline.txt` |
+| meter-gadget | 15 | 15 | 0 | `groupH-test-meter-gadget.txt` |
+| interaction | 15 | 15 | 0 | `groupH-test-interaction.txt` |
+| character-stage | 17 | 17 | 0 | `groupH-test-character-stage.txt` |
+| layer-stack | 16 | 16 | 0 | `groupH-test-layer-stack.txt` |
+| character-pair | 18 | 18 | 0 | `groupH-test-character-pair.txt` |
+| lattice (new; 15 after review round 1) | 15 | 15 | 0 | `groupH-fix1-test-lattice.txt` (first pass: `groupH-test-lattice.txt`, 13) |
+| light-rays (new; 17 after review round 1) | 17 | 17 | 0 | `groupH-fix1-test-light-rays.txt` (first pass: `groupH-test-light-rays.txt`, 12) |
+
+Total: **319 tests in 18 files** (258 without a browser, 61 with one: build, chapter-tags, regress, render). Before review round 1 the total was 312 (251 without a browser). `package.json` lists the two new files.
+
+What the new tests check (`tests/lattice.test.cjs`, `tests/light-rays.test.cjs`):
+- the module's schema is the same object as its schema file; the storyboard's params pass it; the schema refuses 10 (lattice) and 8 (light_rays) kinds of broken params;
+- `plan()` refuses a numeric colour, a wrong colour rule, and out-of-range counts, and names the scene and the field;
+- every window and anchor resolves to exactly the legacy number (`Object.is`);
+- every number in `build()` is 0, 1, 2 or .5 (the look numbers are in each module's `LOOK` table; every `LOOK` key is used);
+- a missing track or a missing lattice stops the build with a named message;
+- against the real three.js: the crystals, lines, glow light, small chameleon, white light, coloured light, their visibility, opacities and colour equal the legacy formulas bit for bit, at 20 (lattice) and 20 (light_rays) times, using a copy of the old expressions in the test;
+- the lattice is listed before `meter_gadget`.
+
+### 16.7 Creation-order notes
+
+1. **Object creation order.** The lattice's objects are made before the photons' (`light_rays`), and both are made after the stars and before every other scene (the list puts them first). The old code made the photons in the middle of set L (between the lines and the glow light). So the photon objects now come after the small chameleon's objects. Only the order of objects that never share a render list changed: the transparent objects (the stars, the lines, the photons) are still in the same relative order, and so are the opaque ones (the crystals before the small chameleon). The regression, which compares every sampled frame, found no pixel difference.
+2. **Light order.** The lights are still added in this order: key, rim, glow light (lattice), tip light (meter_gadget). `lattice` is the first scene in the list, so its glow light is in the scene graph before `meter_gadget`'s tip light. A test checks the list order.
+3. **Update order.** The legacy code ran set L's update after the camera and the lights. The timeline now runs the lattice and the photons after that same camera and light update (the timeline runs after the legacy update). Neither module writes to anything the lights or the camera read.
+4. **Shared working colours.** The lattice and the photons each have their own colour object. The legacy `tmpC` is not written by set L any more. The lights still use `tmpC`, and they always write it before they read it, as before.
+5. **Shared spacing (`ctx.shared.lattice`).** The lattice writes it once when it is built. The photons only read it, in their update, through a function of time. It is the same number the lattice uses for its crystals (both call the same interpolation on the same track value).
+6. **Dispose.** Each module frees the geometries and materials it made. The small chameleon's materials are not freed, the same as `character_stage` and `character_pair`. The page is not torn down, so this does not matter yet.
+
+### 16.8 Internal look (kept in the modules, one line each)
+
+These are not per-video values. Every video would use the same look for this scene type. Each one is in the module's `LOOK` table with a comment. Both tables are checked by a test: every number inside `build()` is either in `LOOK`, or is 0, 1, 2 or .5 (structural, see below).
+
+`scenes/lattice.js`:
+- `crystalRadius` .17: crystal size (the icosahedron's radius).
+- `crystalDetail` 1: facet detail of each crystal.
+- `crystalGlow` .28, `crystalRoughness` .4, `crystalMetalness` .2: the crystal's own glow, roughness and metalness (its finish).
+- `growStagger` .01: each crystal starts growing .01 s after the one before it, so they grow in turn.
+- `drift` {amp .03, x [2, 1.3], y [2.2, 1.1], z [1.9, 1.7]}: the small wobble of each crystal (size, and the speed and phase factors).
+- `shakeSeed` {speed 20, yOffset 70}: the random seed that makes the shake jitter; the offset keeps the y jitter different from the x jitter.
+- `pulse` {amp .1, speed 3}: each crystal's size pulses by .1 at speed 3.
+- `linkOpacity` .45: how see-through the lines are.
+- `linkLighten` .55: how far the lines are lightened toward white.
+- `glowStrength` 1.2 (times PI), `glowRange` 9, `glowDecay` 2: the glow light's strength, reach and falloff (the values the page always used).
+- `chameleonLookPhase` 1: the eye phase passed to the small chameleon's look (the same as before).
+- `chameleonJitter` {speedX 50, speedY 43}: how fast the small chameleon shakes.
+- `glowStartColour` 0xffffff (hexadecimal, review round 1): the glow light's colour before the first frame sets it; every frame overwrites it, so it never shows.
+- `XYZ` 3 (module top, not in `LOOK`): the number of coordinates in a point, a structural count.
+
+`scenes/light_rays.js`:
+- `photons` 64: how many spheres each row has (their density).
+- `sphereSegments` [12, 9]: the sphere's detail.
+- `inSize` .035 and `outSize` .04: the two rows' sphere sizes.
+- `inOpacity` .85: the white light's opacity at full strength.
+- `opacityCut` .01: below this strength a row is hidden.
+- `inWave` {amp .14, length .9, speed 1.1} and `outWave` {amp .15, speed 1.3}: the wiggle of each row (its size, the length of one wiggle for the white light, and the speed).
+- `liftAbove` .35: the beams start this far above the top of the lattice.
+- `heightFirst` 2.2 and `heightSecond` 1.2: how high the white light's source sits above the top of the lattice, before and after the second phase.
+- `source` [-2.5, .6], `bend` [-.2, .2], `outStart` [.2, .2], `outEnd` [1.2, .4], `outRise` 1.5: where the beams start, bend and end (the geometry of the light paths; chameleon-specific, see 16.9).
+
+Structural numbers (not look, not listed in the tables): 0 and 1 (indices, identities and the first and last sphere), 2 (halving, and the full turn `PI * 2`), .5 (centring a random number in -.5 to .5, the `hash(...) - .5` in the crystal jitter), and `(perSide - 1) / 2` (the lattice's middle, 1.5 for four per side).
+
+Numbers in `plan()` and in the schema are limits, not look (16.2, point 9).
+
+### 16.9 Chameleon-specific leftovers
+
+**In the new modules:**
+- `lattice` holds the small chameleon (a character from `assets/chameleon.js`, placed and shaken by this module). Stage 3 may want it as a character type of its own.
+- `light_rays` assumes the light comes in from the left side of the lattice (the `source` look numbers) and leaves toward the upper right (`outEnd`). A different layout needs these geometry numbers changed in code. Stage 3 should decide whether the layout becomes a storyboard parameter.
+- `light_rays` needs a `lattice` scene before it, and reads its spacing. It does not work on its own.
+- The second phase (`second_phase_at`, the word "territorial") is a story beat of this video.
+- `colour` accepts only `"by_wavelength"`. A second colour rule is needed for other topics.
+
+- **Internal look that is chameleon-specific (review round 1, flagged):** `LOOK.photons` (64 spheres per row) and the beam positions in `LOOK` (`source` [-2.5, .6], `bend` [-.2, .2], `outStart` [.2, .2], `outEnd` [1.2, .4], `outRise` 1.5). They are kept inside the module, because the handoff lets particle counts and sizes stay internal look. But the beam positions describe this video's layout (white light from the left side, bending into the lattice, coloured light leaving toward the upper right), and 64 is this video's density. A different layout needs these changed in code until stage 3 makes them parameters.
+
+**Still in `chameleon_legacy.js` or elsewhere (what else reads set L values, checked one by one):**
+- `placeCamera`: the camera shake `seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34)) * .035` uses the same four numbers as the lattice's shake ramps (30.4, 31, 33.3, 34). **This is a copy I did not remove:** the camera group owns that code, and the brief says to keep camera literals where they are. If someone changes the lattice's shake windows in the storyboard, the camera shake will not follow them. Jacob should decide whether the camera group fixes this (it should read the same windows from the storyboard).
+- The camera keys `ck(18.0 ... 38.6, OFF.L, ...)` (ten keys, in the legacy file) read only the set L position, `OFF.L`, which is the storyboard's `sets.L`. They stay for the camera group.
+- `applyLights`, the physics tint `t > 15.2 && t < 45.5` (with the ramps at 15.2, 16, 44.8 and 45.6), reads the `wavelength` track through `sWL(t)` and writes `tmpC`. This is the only remaining reader of `sWL`. It stays for the lights group.
+- `applyLights`, the rivals' red flash (49.3 to 50.8 s) and the finale rim (from 55.2 s): they do not read set L. They stay for the lights group.
+- `tmpC` and `wlColor` (legacy): used by the physics tint and the finale rim only.
+- `OFF` (legacy): used by the camera keys and the stars (`OFF.P`).
+- The literal `61.1` (camera, twice) and in `engine/core.js`: unchanged, as before.
+- Nothing else in the legacy file reads `bgCh`, `lam`, `winEnv`, `waveOut`, `gL`, `NN`, or the lattice's `shake`. Those were all set L's own and are now gone from the file.
+
+### 16.10 Not checked, or unsure
+
+- **The full 1080 by 1920 render** through `tools/render.cjs` was not run (the brief asked for the regression only).
+- **The camera shake copy** (16.9): the regression passes because the camera still has its own copy of the same numbers. If the storyboard's shake windows are changed, the camera will not follow until the camera group moves them.
+- **The message box for a missing lattice** (the page's error box) was not seen in a browser. It is tested in node (the message text), like the other scenes.
+- **Process note:** in the first pass, the `lattice` and `light-rays` test files were run in one shell call, not one call each as the brief asks for test runs. Neither file uses a browser, and each file's own log is saved on its own.
+- **The review loop** (fixer and skeptics) was not run here; the main conversation runs it.
+- **The git warnings** about line endings (LF to CRLF) are from git's settings. Nothing was committed or pushed.
+- **I did not read or touch the Pexels repo** (`E:\Youtube Project\youtube-shorts-pipeline`).
+- **The usage-limit check** in the Pexels repo's CLAUDE.md applies before the review loop, which the main conversation runs. I did not check `.claude/usage-latest.json`.
+
+### 16.11 Files changed in this group
+
+Modified (in `kit/`): `template/scenes/chameleon_legacy.js` (set L removed; the camera and lights only), `template/engine/timeline.js` (the `shared` object), `template/engine/core.js` (creates `shared`, passes it), `template/index.html` (two script tags, before `character_stage.js`), `storyboards/chameleon/storyboard.json` (two scene entries, first in the list), `tests/wavelength-track.test.cjs` (the 34.84 exemption removed), `tests/layer-stack.test.cjs` (the scene index: 4 becomes 6, and `scenes[5]` becomes `scenes[7]`), `tests/storyboard.test.cjs` (the two new files in the caption-rule list), `package.json` (the two new test files), `README.md`, `reports/stage2-report.md` (this section, and a pointer in 15.6).
+
+New: `template/scenes/lattice.js`, `template/scenes/light_rays.js`, `schema/scenes/lattice.schema.json`, `schema/scenes/light_rays.schema.json`, `tests/lattice.test.cjs`, `tests/light-rays.test.cjs`.
+
+Review round 1 changed also: `template/scenes/lattice.js` (glow colour moved into `LOOK`; a second lattice refused), `template/scenes/chameleon_legacy.js` (the message text of the missing-track check; the check is the same), `tests/lattice.test.cjs` (hex-aware literal scan, duplicate test), `tests/light-rays.test.cjs` (hex-aware literal scan; core.js order; timeline integration; shared-value failure; duplicate through the timeline), and `README.md` (the items in 16.12).
+
+Not in git (ignored or generated): `kit/build/chameleon.html` (rebuilt), `kit/build/voice.mp3` (copied), and the regression outputs in `kit/render/stage2-groupH-*`.
+
+Anchors: the times used in the two scenes are word anchors (16.4). The anchor offsets are stored with full precision (for example `-0.14`, and `0.2600000000000051`), because each one must resolve to exactly the legacy number.
+
+### 16.12 Review round 1 fixes (the coordinator's list, fixed in full)
+
+Each item is one sentence, with the check that shows it. Test outputs are in `kit/render/stage2-logs/groupH-fix1-*`.
+
+1. **README storyboard row and track check.** The row now lists the real order (lattice, light_rays, character_stage, meter_gadget, prop_bust, interaction, layer_stack, character_pair), and the track paragraph says that lattice, light_rays and meter_gadget each check their track at build time. Checked by reading README line 47 and the track paragraph; no code test reads README.
+2. **README tests row.** The tests row now names `lattice.test.cjs` and `light-rays.test.cjs`, and the test counts are 319 in 18 files (258 without a browser). Checked by `grep` of the count lines.
+3. **Legacy message text.** The comment and the thrown message now say that only the physics tint in the lights reads the track (the check and the named error are the same); `tests/wavelength-track.test.cjs` matches the message's named-error part and passes (11 of 11, `groupH-fix1-test-wavelength-track.txt`).
+4. **Hex literal.** The glow light's colour `0xffffff` moved into `LOOK.glowStartColour` with a reason (it is overwritten every frame); the literal scan in both test files now catches hexadecimal and exponent literals, and a test plants one of each to prove it (`literalsIn` in both files). Only that one hex literal was in either module (`grep` for `0x` and exponent forms: 1 in `lattice.js`, 0 in `light_rays.js`).
+5. **Shared-value failure modes.**
+   (a) A second `lattice` in the same list is refused before anything is made, with a named message ("a lattice scene is already listed before this one"); a test checks it directly and through the real timeline (lattice test 15 of 15; light-rays test, through `engine/timeline.js`, names `scenes[1]`). The chameleon storyboard has one lattice, so it is unchanged.
+   (b) A new test in `light-rays.test.cjs` builds `lattice` then `light_rays` through the real `engine/timeline.js`, with `shared` created as `core.js` creates it; both groups show at 20 s and are hidden at 5 s. Another checks that `light_rays` alone fails with the named message. A third reads `engine/core.js` and checks that it creates `shared` once and passes it to the timeline (17 of 17, `groupH-fix1-test-light-rays.txt`).
+   (c) The beam positions and the 64 photons are flagged in 16.9 as chameleon-specific internal look, with the reasons.
+   (d) The camera-shake copy is documented in `README.md` ("Known duplicate for the camera group") and in 16.9 and 16.10.
+6. **Process note.** Stated neutrally in 16.10: the first pass ran two test files in one shell call; this round ran each file in its own call.
+
+Regression after review round 1 (free memory before each browser job: 4.11 GB, then 4.07 GB, both above 2 GB; tolerance 0, zero differing pixels):
+- `--times 15.2,20,31,34.84,40.2,46`, both runs: main 6 of 6 PASS, tag-code 6 of 6 PASS. Log: `groupH-fix1-regress-times.txt`.
+- Rebuilt page (`groupH-fix1-build.txt`; the template changed in `lattice.js` and `chameleon_legacy.js`), main run at `--times 20,31.5,40`: 3 of 3 PASS. Log: `groupH-fix1-regress-built-main.txt`.
+
+Test results after review round 1 (each file on its own; logs in `kit/render/stage2-logs/`):
+
+| File | Tests | Pass | Fail | Log |
+|---|---|---|---|---|
+| lattice | 15 | 15 | 0 | `groupH-fix1-test-lattice.txt` |
+| light-rays | 17 | 17 | 0 | `groupH-fix1-test-light-rays.txt` |
+| timeline | 14 | 14 | 0 | `groupH-fix1-test-timeline.txt` |
+| storyboard (caption-text rule included) | 13 | 13 | 0 | `groupH-fix1-test-storyboard.txt` |
+| wavelength-track | 11 | 11 | 0 | `groupH-fix1-test-wavelength-track.txt` |
+
+The other 13 files were not changed in this round, and their first-pass logs (`groupH-test-*.txt`) stand. Totals: 319 tests in 18 files (258 without a browser, 61 with one).

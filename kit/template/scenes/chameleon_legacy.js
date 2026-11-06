@@ -1,17 +1,18 @@
-// Scene: what is left of the chameleon video's own scene code. It holds set L (the lattice), the stars, the lights, the camera
-// and the camera. The wavelength track is no longer here: it is the storyboard's "tracks" section (group G), defined by
-// engine/core.js before any scene is built, and read through the tracks module. Sets A, P, S and T and the icons were
-// moved into scene modules that the storyboard drives (see the list below). The wavelength colour comes from the colours
-// module, and the renderer is made by engine/core.js.
-// The parts still in this file (set L, the stars, the lights and the camera) are not yet scene modules. Later groups move
-// them, one at a time; until then this file holds their values for this one video (see kit/README.md, "Scene catalogue").
+// Scene: what is left of the chameleon video's own scene code. It holds the stars, the lights and the camera. The wavelength
+// track is no longer here: it is the storyboard's "tracks" section (group G), defined by engine/core.js before any scene is
+// built, and read through the tracks module. Sets A, L, P, S and T and the icons were moved into scene modules that the
+// storyboard drives (see the list below). The wavelength colour comes from the colours module, and the renderer is made by
+// engine/core.js.
+// The parts still in this file (the stars, the lights and the camera) are not yet scene modules. Later groups move them, one at
+// a time; until then this file holds their values for this one video (see kit/README.md, "Scene catalogue").
 // Stage 2, group A: the paint can, dye flask, X marks and atom
 // (set T) are now scenes/prop_bust.js, driven by the storyboard's "scenes" list. Stage 2, group B: the antenna and its
 // glow (the rest of set T) are now scenes/meter_gadget.js. Stage 2, group C: the x and question icons of set A are now
 // scenes/interaction.js. Stage 2, group D: the chameleon on its branch (set A, its backdrop, leaves and finale) is now
 // scenes/character_stage.js, and the chameleon model is assets/chameleon.js. Stage 2, group E: the skin slabs (set S)
 // are now scenes/layer_stack.js. Stage 2, group F: the two small chameleons, hearts, bolts, sun and grey pictures (set P)
-// are now scenes/character_pair.js. The set positions (OFF) come from the storyboard's "sets".
+// are now scenes/character_pair.js. Stage 2, group H: the lattice (set L) and the light going in and out are now scenes/lattice.js
+// and scenes/light_rays.js. The set positions (OFF) come from the storyboard's "sets".
 // Format: a plain script. It sets window.KIT.scenes.chameleon(THREE, env), called once by engine/core.js.
 (function () {
   'use strict';
@@ -20,11 +21,11 @@
 
   KIT.scenes = KIT.scenes || {};
   KIT.scenes.chameleon = function (THREE, env) {
-    // Build-time check (group G): the lattice, the photons and the physics tint read the "wavelength" track every frame, so it
-    // must be defined before this scene is built. Checked here, before anything else, so the page stops with a message.
+    // Build-time check (group G): the physics tint in the lights reads the "wavelength" track every frame, so it must be
+    // defined before this scene is built. Checked here, before anything else, so the page stops with a message.
     if (!KIT.tracks.has('wavelength')) {
-      throw new Error('legacy scene (chameleon_legacy.js): no number track named "wavelength" is defined; the lattice, the photons and the ' +
-        'physics tint read it. Add "wavelength" to the storyboard\'s "tracks" section.');
+      throw new Error('legacy scene (chameleon_legacy.js): no number track named "wavelength" is defined; the physics tint in the lights ' +
+        'reads it. Add "wavelength" to the storyboard\'s "tracks" section.');
     }
     const { scene, cam, W, H } = env;
     const wlColor = (s, c = new THREE.Color()) => KIT.colors.wlColor(s, c);   // by_wavelength colour rule (engine/colors.js)
@@ -40,15 +41,11 @@ const OFF = env.sets;
 // Texture helper (iconTex, used by the stars): assets/sprites.js, shared with the scene modules.
 const { iconTex } = env.sprites;
 
-/* ---------- chameleon built from simple primitives ---------- */
-const sphLo = new THREE.SphereGeometry(1, 12, 9);
-// The chameleon character is made by assets/chameleon.js (stage 2, group D). This alias keeps the old name.
-const makeChameleon2 = KIT.assets.chameleon.makeChameleon2;
 /* =====================================================================
    SETS  (each narration beat has its own 3D set, placed far apart on X
    so the camera can fly between them)
    ===================================================================== */
-const tmpC = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
+const tmpC = new THREE.Color();   // a working colour shared by the lights (applyLights writes it before it reads it)
 
 /* drifting dust / stars across the whole flight path */
 {
@@ -63,81 +60,13 @@ const tmpC = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
 /* ---------------- SET A (the chameleon on its branch, its backdrop and the finale) is scenes/character_stage.js ----------------
    Stage 2, group D. Its hero, backdrop, leaves and sparkles, and its timing, are built and drawn by that module. */
 
-/* ---------------- SET L : nanocrystal lattice ---------------- */
-const gL = new THREE.Group(); gL.position.x = OFF.L; scene.add(gL);
-const NN = 4;
-const cryMat = new THREE.MeshStandardMaterial({ color: 0x4aa8ff, emissive: 0x4aa8ff, emissiveIntensity: .28, roughness: .4, metalness: .2, flatShading: true });
-const cryGeo = new THREE.IcosahedronGeometry(.17, 1);
-const cry = [];
-for (let i = 0; i < NN; i++) for (let j = 0; j < NN; j++) for (let k = 0; k < NN; k++) {
-  const m = new THREE.Mesh(cryGeo, cryMat); gL.add(m); cry.push({ m, i, j, k, idx: cry.length });
-}
-const cryId = (i, j, k) => (i * NN + j) * NN + k;
-const pairs = [];
-for (let i = 0; i < NN; i++) for (let j = 0; j < NN; j++) for (let k = 0; k < NN; k++) {
-  if (i < NN - 1) pairs.push([cryId(i, j, k), cryId(i + 1, j, k)]);
-  if (j < NN - 1) pairs.push([cryId(i, j, k), cryId(i, j + 1, k)]);
-  if (k < NN - 1) pairs.push([cryId(i, j, k), cryId(i, j, k + 1)]);
-}
-const linkArr = new Float32Array(pairs.length * 6), linkGeo = new THREE.BufferGeometry();
-linkGeo.setAttribute('position', new THREE.BufferAttribute(linkArr, 3));
-const linkMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4 });
-const links = new THREE.LineSegments(linkGeo, linkMat); links.frustumCulled = false; gL.add(links);
-const waveOutMat = new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true }), waveInMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 });
-const WN = 64, waveOut = [], waveIn = [];
-for (let i = 0; i < WN; i++) {
-  const a = new THREE.Mesh(sphLo, waveOutMat); a.scale.setScalar(.04); gL.add(a); waveOut.push(a);
-  const b = new THREE.Mesh(sphLo, waveInMat); b.scale.setScalar(.035); gL.add(b); waveIn.push(b);
-}
-const latGlow = new THREE.PointLight(0x4aa8ff, 1.2 * PI, 9, 2); gL.add(latGlow);
-const bgCh = makeChameleon2(THREE); bgCh.group.scale.setScalar(.72); bgCh.group.position.set(-.9, 3.5, -7.5); bgCh.group.rotation.y = -.4; gL.add(bgCh.group);
-  // The chameleon's wavelength track (0 short/blue ... 1 long/red) is no longer defined here. It is the storyboard's
-  // "tracks.wavelength" (its keys and its cosine tail), defined by engine/core.js before this scene is built. This
-  // scene and the others read it by name through the tracks module.
-  function sWL(t) { return KIT.tracks.value('wavelength', t); }   // spacing / wavelength parameter for the whole physics story
-const winEnv = (t, a, b, fi, fo) => seg(t, a, a + fi) * (1 - seg(t, b - fo, b));   // on/off window with eased fades (0..1)
-function updL(t) {
-  const show = t > 16.4 && t < 40.2; gL.visible = show; if (!show) return;
-  const s = sWL(t), sp = lerp(.52, 1.18, s);
-  wlColor(s, tmpC); cryMat.color.copy(tmpC); cryMat.emissive.copy(tmpC); waveOutMat.color.copy(tmpC);
-  latGlow.color.copy(tmpC); linkMat.color.copy(tmpC).lerp(WHITE, .55);
-  const shake = seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34));
-  const pos = [];
-  for (const c of cry) {
-    const rv = seg(t, 17.6 + c.idx * .01, 18.5 + c.idx * .01);
-    const x = (c.i - 1.5) * sp + .03 * Math.sin(t * 2 + c.i * 1.3 + c.j) + shake * .05 * (hash(c.idx + t * 20) - .5);
-    const y = (c.j - 1.5) * sp + .03 * Math.sin(t * 2.2 + c.j * 1.1 + c.k) + shake * .05 * (hash(c.idx + 70 + t * 20) - .5);
-    const z = (c.k - 1.5) * sp + .03 * Math.sin(t * 1.9 + c.k * 1.7 + c.i);
-    c.m.position.set(x, y, z); c.m.visible = rv > 0; c.m.scale.setScalar(rv * (1 + .1 * Math.sin(t * 3 + c.idx)));
-    pos.push(x, y, z);
-  }
-  pairs.forEach(([a, b], n) => { for (let q = 0; q < 3; q++) { linkArr[n * 6 + q] = pos[a * 3 + q]; linkArr[n * 6 + 3 + q] = pos[b * 3 + q]; } });
-  linkGeo.attributes.position.needsUpdate = true; linkMat.opacity = .45 * seg(t, 18.0, 19.0);
-  // photons: white light in, coloured light out (wavelength grows with spacing)
-  // photons only while light is discussed: incoming from just before "reflect" (26.18 s) to "greens." (28.68 s),
-  // and again from "Bigger gaps" (34.84 s) to "red." (38.40 s); outgoing from "reflect" to "greens.", and again from "Bigger gaps" to "red."
-  const lam = lerp(.3, .95, s);
-  const wiOp = Math.max(winEnv(t, 25.777, 28.68, .4, .325), winEnv(t, 34.84, 38.4, .3, .325));
-  const wiGrow = t < 31 ? seg(t, 25.777, 26.177) : seg(t, 34.84, 35.29);
-  const woOp = Math.max(winEnv(t, 26.18, 28.68, .3, .325), winEnv(t, 34.84, 38.4, .3, .325));
-  const woGrow = t < 31 ? seg(t, 26.18, 26.677) : seg(t, 34.84, 35.29);
-  waveInMat.opacity = .85 * wiOp; waveOutMat.opacity = woOp;
-  const top = sp * 1.5 + .35;
-  for (let i = 0; i < WN; i++) {
-    const u = i / (WN - 1);
-    const a1 = new THREE.Vector3(-2.5, top + (t >= 31 ? 1.2 : 2.2), .6), b1 = new THREE.Vector3(-.2, top, .2);
-    const d1 = b1.clone().sub(a1), L1 = d1.length(), pr1 = new THREE.Vector3(d1.y, -d1.x, 0).normalize();
-    waveIn[i].position.copy(a1).addScaledVector(d1, u).addScaledVector(pr1, .14 * Math.sin(PI * 2 * (u * L1 / .9 - t * 1.1)));
-    waveIn[i].visible = wiOp > .01 && u < wiGrow;
-    const a2 = new THREE.Vector3(.2, top, .2), b2 = new THREE.Vector3(1.2, top + 1.5, .4);
-    const d2 = b2.clone().sub(a2), L2 = d2.length(), pr2 = new THREE.Vector3(d2.y, -d2.x, 0).normalize();
-    waveOut[i].position.copy(a2).addScaledVector(d2, u).addScaledVector(pr2, .15 * Math.sin(PI * 2 * (u * L2 / lam - t * 1.3)));
-    waveOut[i].visible = woOp > .01 && u < woGrow;
-  }
-  const chK = seg(t, 22, 22.8); bgCh.group.visible = chK > 0; bgCh.group.scale.setScalar(.72 * chK);
-  bgCh.setColor(tmpC, .05); bgCh.look(t, 1);
-  bgCh.group.position.set(-.9 + shake * .04 * Math.sin(t * 50), 3.5 + shake * .04 * Math.cos(t * 43), -7.5);
-}
+/* ---------------- SET L : the lattice, the light going in and out, and the small chameleon ----------------
+   Set L is no longer in this file. The crystals, the links, the glow light and the small chameleon are scenes/lattice.js, and
+   the photons (the white light in and the coloured light out) are scenes/light_rays.js. Both sit at OFF.L (the storyboard's
+   "sets"), with the times, colours and sizes from the storyboard's "scenes" list. */
+
+// The wavelength number at time t (the storyboard's "wavelength" track). The lights' physics tint below reads it.
+function sWL(t) { return KIT.tracks.value('wavelength', t); }   // spacing / wavelength parameter for the whole physics story
 
 /* ---------------- SET T : antenna / paint and dye crossed out ----------------
    Set T is no longer in this file. Its antenna (and the metal, the strip, the rings and the glow) is scenes/meter_gadget.js,
@@ -245,13 +174,12 @@ function placeCamera(t) {
   cam.position.copy(camP); cam.lookAt(camT);
   cam.setViewOffset(W, H * 1.14, 0, H * .14, W, H);             // lifts the subject above the caption zone
 }
-    // The per-frame part, in the order the page always used: camera, lights, then the sets that are still here.
-    // Sets A, P, S and T and the icons are drawn by their own scene modules after this, through the timeline.
+    // The per-frame part, in the order the page always used: camera, then lights. The sets (A, L, P, S and T) and the icons
+    // are drawn by their own scene modules after this, through the timeline.
     return {
       update(t) {
         placeCamera(t);
         applyLights(t, camT);
-        updL(t);
       },
     };
   };

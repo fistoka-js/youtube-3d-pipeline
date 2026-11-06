@@ -88,10 +88,12 @@
     }
     // A material a scene module shares with a later one (the antenna's metal, used by the prop lid). Filled in list order.
     const materials = {};
+    // Values a scene publishes for a later one (the lattice's spacing, for the light_rays beams). Filled in list order.
+    const shared = {};
     // The storyboard's scene list (stage 2): each scene is built by its scene module and shown in its own time window.
     let timeline;
     try {
-      timeline = K.timeline.build(D.sb.scenes || [], { THREE, scene, words: D.sb.words, sprites, materials, sets });
+      timeline = K.timeline.build(D.sb.scenes || [], { THREE, scene, words: D.sb.words, sprites, materials, shared, sets });
     } catch (err) {
       const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       showMsg('<b>Scene data is invalid.</b><br>' + reason);

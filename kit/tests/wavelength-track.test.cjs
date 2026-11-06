@@ -99,11 +99,7 @@ test('the switch points 38.405 s and 42.505 s and the tail after 42.505 s keep t
 });
 
 // The copy scan. sources: a list of [relative path, text]. Returns one message per copy found. Every key value must be absent from
-// every file, with ONE exemption: chameleon_legacy.js may hold the literal 34.84 on exactly the set L photon lines (their own timing,
-// see the group G report, section 15.6). Nothing else is exempt, in any file.
-const LEGACY_REL = 'template/scenes/chameleon_legacy.js';   // forward slashes, the same form the scan uses on every system
-const SET_L_PHOTON_TIME = '34.84';
-const PHOTON_LINE = /winEnv|seg\(t, 34\.84|Bigger gaps/;
+// every file. There is no exemption: group H moved the set L photon times (including 34.84) into the storyboard as word anchors.
 // The literal number as written in source (dots escaped, so "15.36" does not match "15x36"); whole numbers only.
 const keyPattern = value => new RegExp(`(^|[^0-9.])${String(value).replace(/\./g, '\\.')}(?![0-9])`);
 function copyViolations(sources) {
@@ -116,8 +112,7 @@ function copyViolations(sources) {
       const re = keyPattern(k);
       for (const line of lines) {
         if (!re.test(line)) continue;
-        const photon = k === Number(SET_L_PHOTON_TIME) && rel === LEGACY_REL && PHOTON_LINE.test(line);
-        if (!photon) problems.push(`${rel} holds the key time ${k}: ${line.trim()}`);
+        problems.push(`${rel} holds the key time ${k}: ${line.trim()}`);
       }
     }
   }
@@ -136,16 +131,12 @@ function templateSources() {
   return out;
 }
 
-test('the template has no copy of the wavelength track any more: no WAVE_KEYS, no define of "wavelength", no key time', () => {
+test('the template has no copy of the wavelength track any more: no WAVE_KEYS, no define of "wavelength", no key time (34.84 included)', () => {
   const sources = templateSources();
   assert.ok(sources.length >= 10, 'the template files were found');
   assert.deepEqual(copyViolations(sources), []);
-  // The one exemption is exactly the five set L photon lines in chameleon_legacy.js, and nothing else holds 34.84.
-  const legacy = sources.find(([rel]) => rel === LEGACY_REL)[1];
-  const photonLines = legacy.split('\n').filter(line => keyPattern(SET_L_PHOTON_TIME).test(line));
-  assert.equal(photonLines.length, 5, 'the only 34.84 in the legacy file is set L\'s photon windows (five lines)');
-  for (const line of photonLines) assert.match(line, PHOTON_LINE, 'each is a photon window (or its comment), not the track');
-  assert.equal(sources.filter(([, src]) => keyPattern(SET_L_PHOTON_TIME).test(src)).length, 1, '34.84 appears in one file only');
+  // 34.84 (the "Bigger" time) is in no template file: the photon timing is the storyboard's word anchors (group H).
+  assert.equal(sources.filter(([, src]) => keyPattern('34.84').test(src)).length, 0, '34.84 appears in no template file');
 });
 
 test('the copy scan catches a planted copy of any key value in any other file (the test would fail)', () => {
@@ -155,10 +146,10 @@ test('the copy scan catches a planted copy of any key value in any other file (t
     const planted = [...clean, ['template/scenes/character_stage.js', `const x = ${k};`]];
     assert.equal(copyViolations(planted).length, 1, `a copy of ${k} in another file is caught`);
   }
-  // 34.84 is exempt only in chameleon_legacy.js, and only on a photon line.
-  assert.equal(copyViolations([['template/scenes/chameleon_legacy.js', 'const x = [34.84];']]).length, 1, 'a 34.84 that is not a photon line is caught');
-  assert.equal(copyViolations([['template/scenes/meter_gadget.js', 'winEnv(t, 34.84, 38.4, .3, .325)']]).length, 1, 'a photon-looking 34.84 in another file is caught');
-  assert.equal(copyViolations([['template/scenes/chameleon_legacy.js', 'const wiGrow = seg(t, 34.84, 35.29);']]).length, 0, 'the photon line in the legacy file is allowed');
+  // 34.84 has no exemption in any file, not even on a photon-looking line (group H).
+  assert.equal(copyViolations([['template/scenes/chameleon_legacy.js', 'const x = [34.84];']]).length, 1, 'a 34.84 in the legacy file is caught');
+  assert.equal(copyViolations([['template/scenes/light_rays.js', 'winEnv(t, 34.84, 38.4, .3, .325)']]).length, 1, 'a photon-looking 34.84 in a scene module is caught');
+  assert.equal(copyViolations([['template/scenes/chameleon_legacy.js', 'const wiGrow = seg(t, 34.84, 35.29);']]).length, 1, 'a photon line with 34.84 is caught too (no exemption)');
   assert.equal(copyViolations([['template/engine/x.js', 'const a = 1; // WAVE_KEYS']]).length, 1, 'WAVE_KEYS is caught in any file');
   assert.equal(copyViolations([['template/engine/x.js', "K.tracks.define('wavelength', [], {});"]]).length, 1, 'a define of the track is caught in any file');
 });

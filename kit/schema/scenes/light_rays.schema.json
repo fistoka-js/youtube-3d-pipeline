@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type light_rays: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "track",
+    "colour",
+    "in_colour",
+    "out_wavelength",
+    "second_phase_at",
+    "incoming",
+    "outgoing"
+  ],
+  "properties": {
+    "track": {
+      "type": "string",
+      "minLength": 1
+    },
+    "colour": {
+      "enum": [
+        "by_wavelength"
+      ]
+    },
+    "in_colour": {
+      "$ref": "#/$defs/colour"
+    },
+    "out_wavelength": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 0
+        },
+        "to": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "second_phase_at": {
+      "$ref": "#/$defs/anchor"
+    },
+    "incoming": {
+      "$ref": "#/$defs/beams"
+    },
+    "outgoing": {
+      "$ref": "#/$defs/beams"
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "beam": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "fade_in",
+        "fade_out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        },
+        "fade_in": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fade_out": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "beams": {
+      "type": "object",
+      "required": [
+        "windows",
+        "grow_early",
+        "grow_late"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "windows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/beam"
+          }
+        },
+        "grow_early": {
+          "$ref": "#/$defs/window"
+        },
+        "grow_late": {
+          "$ref": "#/$defs/window"
+        }
+      }
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    }
+  }
+}

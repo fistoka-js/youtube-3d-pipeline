@@ -217,6 +217,60 @@
   },
   "scenes": [
     {
+      "type": "lattice",
+      "window": {"from": {"word": "mind-blowing", "occ": 1, "edge": "end", "offset": 0.02}, "to": {"word": "microscopic", "occ": 2, "edge": "end", "offset": 0.2600000000000051}},
+      "set": "L",
+      "params": {
+        "track": "wavelength",
+        "colour": "by_wavelength",
+        "per_side": 4,
+        "spacing": {"from": 0.52, "to": 1.18},
+        "grow": {"from": {"word": "deeper", "occ": 1, "edge": "end", "offset": 0.1}, "to": {"word": "tiny", "occ": 1, "edge": "end", "offset": 0.06}},
+        "links": {"from": {"word": "hold", "occ": 1, "edge": "end"}, "to": {"word": "nanocrystals", "occ": 1, "edge": "end", "offset": -0.22}},
+        "shake": {
+          "ramp_in": {"from": {"word": "gets", "occ": 1, "edge": "end", "offset": 0.09999999999999787}, "to": {"word": "territorial", "occ": 1, "edge": "start", "offset": -0.14}},
+          "ramp_out": {"from": {"word": "the", "occ": 5, "edge": "start", "offset": -0.02}, "to": {"word": "spread", "occ": 2, "edge": "end", "offset": -0.06}},
+          "crystal_amount": 0.05,
+          "chameleon_amount": 0.04
+        },
+        "chameleon": {
+          "appear": {"from": {"word": "grid", "occ": 1, "edge": "end", "offset": 0.02}, "to": {"word": "a", "occ": 3, "edge": "end", "offset": 0.18}},
+          "position": [-0.9, 3.5, -7.5],
+          "scale": 0.72,
+          "yaw": -0.4,
+          "colour_amount": 0.05
+        }
+      }
+    },
+    {
+      "type": "light_rays",
+      "window": {"from": {"word": "mind-blowing", "occ": 1, "edge": "end", "offset": 0.02}, "to": {"word": "microscopic", "occ": 2, "edge": "end", "offset": 0.2600000000000051}},
+      "set": "L",
+      "params": {
+        "track": "wavelength",
+        "colour": "by_wavelength",
+        "in_colour": "#ffffff",
+        "out_wavelength": {"from": 0.3, "to": 0.95},
+        "second_phase_at": {"word": "territorial", "occ": 1, "edge": "start", "offset": -0.14},
+        "incoming": {
+          "windows": [
+            {"from": {"word": "together", "occ": 2, "edge": "end", "offset": -0.023}, "to": {"word": "greens", "occ": 1, "edge": "end"}, "fade_in": 0.4, "fade_out": 0.325},
+            {"from": {"word": "Bigger", "occ": 1, "edge": "start"}, "to": {"word": "red", "occ": 1, "edge": "end"}, "fade_in": 0.3, "fade_out": 0.325}
+          ],
+          "grow_early": {"from": {"word": "together", "occ": 2, "edge": "end", "offset": -0.023}, "to": {"word": "and", "occ": 1, "edge": "end", "offset": -0.003}},
+          "grow_late": {"from": {"word": "Bigger", "occ": 1, "edge": "start"}, "to": {"word": "gaps", "occ": 1, "edge": "end", "offset": 0.03}}
+        },
+        "outgoing": {
+          "windows": [
+            {"from": {"word": "and", "occ": 1, "edge": "end"}, "to": {"word": "greens", "occ": 1, "edge": "end"}, "fade_in": 0.3, "fade_out": 0.325},
+            {"from": {"word": "Bigger", "occ": 1, "edge": "start"}, "to": {"word": "red", "occ": 1, "edge": "end"}, "fade_in": 0.3, "fade_out": 0.325}
+          ],
+          "grow_early": {"from": {"word": "and", "occ": 1, "edge": "end"}, "to": {"word": "reflect", "occ": 1, "edge": "end", "offset": 0.177}},
+          "grow_late": {"from": {"word": "Bigger", "occ": 1, "edge": "start"}, "to": {"word": "gaps", "occ": 1, "edge": "end", "offset": 0.03}}
+        }
+      }
+    },
+    {
       "type": "character_stage",
       "window": {"from": {"time": 0}, "to": {"time": 62}},
       "set": "A",

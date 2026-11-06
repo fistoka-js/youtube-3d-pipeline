@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type lattice: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "track",
+    "colour",
+    "per_side",
+    "spacing",
+    "grow",
+    "links",
+    "shake",
+    "chameleon"
+  ],
+  "properties": {
+    "track": {
+      "type": "string",
+      "minLength": 1
+    },
+    "colour": {
+      "enum": [
+        "by_wavelength"
+      ]
+    },
+    "per_side": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "spacing": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 0
+        },
+        "to": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "grow": {
+      "$ref": "#/$defs/window"
+    },
+    "links": {
+      "$ref": "#/$defs/window"
+    },
+    "shake": {
+      "type": "object",
+      "required": [
+        "ramp_in",
+        "ramp_out",
+        "crystal_amount",
+        "chameleon_amount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ramp_in": {
+          "$ref": "#/$defs/window"
+        },
+        "ramp_out": {
+          "$ref": "#/$defs/window"
+        },
+        "crystal_amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chameleon_amount": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "chameleon": {
+      "type": "object",
+      "required": [
+        "appear",
+        "position",
+        "scale",
+        "yaw",
+        "colour_amount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "appear": {
+          "$ref": "#/$defs/window"
+        },
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "colour_amount": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

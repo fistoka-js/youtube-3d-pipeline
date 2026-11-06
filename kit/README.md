@@ -8,7 +8,7 @@ pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks
 the antenna, colour strip, broadcast rings and glowing tip) and group C (the `interaction` scene: the red X and the yellow
 question icon of set A), group D (the `character_stage` scene: the chameleon on its branch, its backdrop, its leaves and
 the finale) and group E (the `layer_stack` scene: the skin slabs of set S) and group F (the `character_pair` scene: the two chameleons of set P) are built and driven by the storyboard's `scenes` list. The set
-positions now come from the storyboard's `sets`. Stage 2, group G: the chameleon's wavelength number track is now the storyboard's `tracks` section (no longer in the legacy scene file; see "Number tracks"). The rest of the chameleon scene (set L, the lights, the camera and the stars) is still in the legacy scene file (see
+positions now come from the storyboard's `sets`. Stage 2, group G: the chameleon's wavelength number track is now the storyboard's `tracks` section (no longer in the legacy scene file; see "Number tracks"). Stage 2, group H: set L is now two scene types, `lattice` (the crystals, their lines, the glow light and the small chameleon) and `light_rays` (the light going in and out). The rest of the chameleon scene (the lights, the camera and the stars) is still in the legacy scene file (see
 "Scene catalogue" and `reports/stage2-report.md`).
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
 (no internet needed), and the regression check finds no
@@ -25,7 +25,9 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 |---|---|
 | `template/index.html` | The page's shell: markup, styles, and the list of script files in the order they load. |
 | `template/engine/` | The engine: plain scripts for the data check, maths, word anchors, number tracks, colours, captions, chapter tags and the core (start-up, frame drawing, audio clock, play controls). See "How the page is put together". |
-| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (set L, the stars, lights and camera; sets A, P, S and T and the icons are now scene modules, and the wavelength track is the storyboard's `tracks` section), copied from the stage 1 page. Later groups move the rest into scene modules, one at a time. |
+| `template/scenes/chameleon_legacy.js` | The chameleon video's scene code (the stars, lights and camera; sets A, L, P, S and T and the icons are now scene modules, and the wavelength track is the storyboard's `tracks` section), copied from the stage 1 page. Later groups move the rest into scene modules, one at a time. |
+| `template/scenes/lattice.js` | The scene type `lattice` (the crystals, their lines, the glow light and the small chameleon of set L). Stage 2, group H. A scene module, like `prop_bust.js`. |
+| `template/scenes/light_rays.js` | The scene type `light_rays` (the white light going in and the coloured light coming out, set L). Stage 2, group H. A scene module. |
 | `template/scenes/prop_bust.js` | The scene type `prop_bust` (paint can, dye flask, X marks, atom). A scene module: it registers itself, and the storyboard's `scenes` list drives it. See "Scene catalogue". |
 | `template/scenes/meter_gadget.js` | The scene type `meter_gadget` (the antenna, colour strip, broadcast rings and glowing tip). Stage 2, group B. A scene module, like `prop_bust.js`. |
 | `template/scenes/interaction.js` | The scene type `interaction` (the red X and the yellow question icon of set A: pop-in, fades, bob and pulse). Stage 2, group C. A scene module, like `prop_bust.js`. |
@@ -42,7 +44,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `schema/scenes/layer_stack.schema.json` | JSON Schema of the `layer_stack` params (the same object as in `layer_stack.js`; a test checks they match). |
 | `schema/scenes/character_pair.schema.json` | JSON Schema of the `character_pair` params (the same object as in `character_pair.js`; a test checks they match). |
 | `schema/storyboard-tracks.schema.json` | JSON Schema of the storyboard's `tracks` section (the same object as `schema` in `engine/tracks.js`; a test checks they match). See "Number tracks". |
-| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), the `tracks` section (one number track, `wavelength`: 18 word-anchored keys, all `smooth`, and a cosine tail after the last key; see "Number tracks"), and the `scenes` list (a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
+| `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), the `tracks` section (one number track, `wavelength`: 18 word-anchored keys, all `smooth`, and a cosine tail after the last key; see "Number tracks"), and the `scenes` list (a `lattice` scene, then a `light_rays` scene, then a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
 | `vendor/THREE-LICENSE.txt` | The three.js license (MIT), copied from the same release. |
@@ -51,7 +53,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
-| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser (`tracks.test.cjs` also checks the storyboard `tracks` section against its schema); `wavelength-track.test.cjs` compares the chameleon's storyboard track with the old list, bit for bit; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
+| `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser (`tracks.test.cjs` also checks the storyboard `tracks` section against its schema); `wavelength-track.test.cjs` compares the chameleon's storyboard track with the old list, bit for bit; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `lattice.test.cjs` and `light-rays.test.cjs` do the same for the `lattice` and `light_rays` scenes (group H), and `light-rays.test.cjs` also runs both through the real `engine/timeline.js`. `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). |
 | `package.json`, `package-lock.json` | The Node packages the tools need and the npm scripts (`test`, `render`, `build`, `regress`). Installed by `npm install`. |
 | `handoffs/` | The stage instructions (overview and stages 1 to 5). |
 | `reports/` | Stage reports. `reports/stage1-report.md` is the stage 1 report. |
@@ -321,11 +323,12 @@ last camera key, and the camera offset). They are not the duration, so this rule
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 287 tests in sixteen files: `tests/anchors.test.cjs` (33),
+From the `kit` folder, run `npm test`. There are 319 tests in eighteen files: `tests/anchors.test.cjs` (33),
 `tests/tracks.test.cjs` (27), `tests/wavelength-track.test.cjs` (11), `tests/colors.test.cjs` (31), `tests/timeline.test.cjs` (14), `tests/prop-bust.test.cjs` (16),
 `tests/meter-gadget.test.cjs` (15), `tests/interaction.test.cjs` (15), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
-`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10) and `tests/storyboard.test.cjs` (13), `tests/character-stage.test.cjs` (17), `tests/layer-stack.test.cjs` (16) and `tests/character-pair.test.cjs` (18). That is 226 tests without a
-browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard) and 61 with one (build,
+`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (13), `tests/character-stage.test.cjs` (17), `tests/layer-stack.test.cjs` (16),
+`tests/character-pair.test.cjs` (18), `tests/lattice.test.cjs` (15) and `tests/light-rays.test.cjs` (17). That is 258 tests without a
+browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays) and 61 with one (build,
 chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
@@ -387,7 +390,7 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `engine/colors.js` | The wavelength colour rule (`wlHue`, `wlColor`), reading colours written as text, numbers or common colour names (`parseColor`), the name table (`NAMED`), and palettes (`makePalette`, `buildPalettes`). |
 | `engine/captions.js` | Groups the words into caption lines and highlights the spoken word. Moved unchanged. |
 | `engine/chapters.js` | The chapter tag line. It shows only when `chapter_tags` is true. Moved unchanged. |
-| `engine/timeline.js` | Scene types (`register`), and `build` / `update`: builds each storyboard scene and shows it only inside its window (see "Scene catalogue"). |
+| `engine/timeline.js` | Scene types (`register`), and `build` / `update`: builds each storyboard scene and shows it only inside its window (see "Scene catalogue"). It passes each scene the `materials` and `shared` objects (a scene may publish a value for a later scene, in list order). |
 | `engine/core.js` | Start-up, the renderer, the scene and camera objects, `window.__renderAt`, the frame function, the audio clock and the play controls. |
 | `assets/sprites.js` | Icon textures and sprite helpers, made once per page (`KIT.assets.sprites(THREE)`). Moved unchanged from the chameleon scene. |
 | `assets/chameleon.js` | The chameleon character (`makeChameleon2`) and its shared scale texture, `KIT.assets.chameleon`. Moved unchanged from the chameleon scene (stage 2, group D). |
@@ -397,7 +400,9 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `scenes/character_stage.js` | The `character_stage` scene module (stage 2, group D): the chameleon on its branch (set A), its backdrop, leaves and finale. |
 | `scenes/layer_stack.js` | The `layer_stack` scene module (stage 2, group E): the skin slabs of set S, their labels, granules, swatch and glows. |
 | `scenes/character_pair.js` | The `character_pair` scene module (stage 2, group F): the two chameleons of set P, their skin colours, the hearts, bolts, sun and grey pictures. |
-| `scenes/chameleon_legacy.js` | The chameleon video's scene code (set L, the stars, the lights and the camera), as it was in stage 1, minus the `character_stage`, `prop_bust`, `meter_gadget`, `interaction`, `layer_stack` and `character_pair` parts (set A is `character_stage`, set S is `layer_stack`, set P is `character_pair`). |
+| `scenes/lattice.js` | The `lattice` scene module (stage 2, group H): the crystals, their lines, the glow light and the small chameleon of set L. It publishes its spacing for `light_rays`. |
+| `scenes/light_rays.js` | The `light_rays` scene module (stage 2, group H): the white light going in and the coloured light coming out of set L. |
+| `scenes/chameleon_legacy.js` | The chameleon video's scene code (the stars, the lights and the camera), as it was in stage 1, minus the parts now in scene modules (set A is `character_stage`, set L is `lattice` and `light_rays`, set P is `character_pair`, set S is `layer_stack`, set T is `meter_gadget` and `prop_bust`, and the icons are `interaction`). |
 
 The last script tag runs `KIT.core.boot()`. Start-up order: data check, then three.js, then renderer, scene and camera, then
 the storyboard's number tracks (group G: `KIT.tracks.defineAll`, before any scene is built), then the scenes (the legacy scene,
@@ -528,7 +533,7 @@ The storyboard has an optional top-level `tracks` section. Each field is a track
   built**, so a scene that reads a track (for example `meter_gadget`, which names `"wavelength"`) finds it whatever the order
   of the scenes. A scene that names a track that is not defined stops with a message that names it.
 - A name can be defined once per page. The engine checks the whole section first; if one track is wrong, none is defined.
-- If the storyboard has no `wavelength` track, the page stops with a message box (under the heading "The scene could not be built.") before the first frame: the legacy scene checks at build time (`chameleon_legacy.js`, named error "no number track named "wavelength" is defined"), and `meter_gadget` checks its own track name. Both are tested in `tests/wavelength-track.test.cjs` (the legacy check in a sandbox; the message box itself is a browser behaviour, checked by reading `engine/core.js`).
+- If the storyboard has no `wavelength` track, the page stops with a message box (under the heading "The scene could not be built.") before the first frame: the legacy scene checks at build time (`chameleon_legacy.js`, named error "no number track named "wavelength" is defined"), and `lattice`, `light_rays` and `meter_gadget` each check their own track name when they are built. The legacy check is tested in `tests/wavelength-track.test.cjs` (in a sandbox); the three scenes' checks are tested in `tests/lattice.test.cjs`, `tests/light-rays.test.cjs` and `tests/meter-gadget.test.cjs`. The message box itself is a browser behaviour, checked by reading `engine/core.js`.
 - The checks are `plan(section, words)` in `engine/tracks.js`, the same code the page runs, and `tools/storyboard.cjs` runs it
   too, so `kit/tools/render.cjs` and the regression tools refuse a bad section with the same message.
 - The JSON Schema is `schema/storyboard-tracks.schema.json` (the same object as `T.schema` in `engine/tracks.js`; a test
@@ -542,9 +547,9 @@ no chameleon track. A test (`tests/wavelength-track.test.cjs`) compares the stor
 through the same module, at more than 2,000 times, with `Object.is`.
 
 The chameleon's number lists are all tracks now. `kf()` in `engine/math.js` is no longer used by any scene; the tracks module uses the same curve (`"smooth"`).
-`s1Keys` and `s2Keys` (set P) are gone: group F moved them to the storyboard as `scenes[5].params.first.skin.keys` and
+`s1Keys` and `s2Keys` (set P) are gone: group F moved them to the storyboard as `scenes[7].params.first.skin.keys` and
 `second.skin.keys`, read by `engine/tracks.js`. `grnKeys` (set S) is gone too: group E moved it to the
-storyboard as `scenes[4].params.darken.keys` (see the stage 2 report, section 13).
+storyboard as `scenes[6].params.darken.keys` (see the stage 2 report, section 13).
 
 ## Colours (`engine/colors.js`)
 
@@ -614,13 +619,14 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
   camera and the legacy scene read the same `sets`, so each set position is written once. The old `position` field is
   refused (the set name is the only way to place a scene).
 - `window.from` must be before `window.to`. A bad anchor names the scene and the field (for example
-  `scene "prop_bust" (scenes[2]) window.from: ...`).
+  `scene "prop_bust" (scenes[4]) window.from: ...`).
 - Stage 2, group D: a window whose `from` anchor resolves to 0 (for example `{"time": 0}`) is shown from the first frame (t = 0). Any other window is shown only
   strictly after its `from`, as before.
 - While a scene is not shown, its group is hidden and its update does not run. Its state is a function of time only (no
   state from the frame before), so a frame drawn cold and a frame drawn after others are the same.
 - `engine/timeline.js` does the window and placement. Each scene module (`scenes/<type>.js`) checks its own params when it is
   built and reads its times through the word anchors (see "Word anchors").
+- **Order matters for the lattice.** `lattice` must come before `light_rays` (the beams start at the top of the lattice, read through `ctx.shared`; `light_rays` refuses to build without it, and a second `lattice` in the same list is refused). The chameleon storyboard lists `lattice` first and `light_rays` second, so the lattice's glow light is added to the scene before the antenna's tip light (the light order the group H regression depends on). See the stage 2 report, Group H.
 - **Order matters for one link.** The scenes are built in the order of the `scenes` list. `meter_gadget` makes the antenna's
   metal material and publishes it for later scenes (through a shared `materials` object). `prop_bust`'s lid uses that metal,
   so `meter_gadget` must come before `prop_bust` in the list. A test checks this for the chameleon storyboard.
@@ -632,6 +638,8 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
 
 | Type | What it shows | Params | Word-anchored params |
 |---|---|---|---|
+| `lattice` | The nanocrystal lattice (set L): a cube of 4 by 4 by 4 crystals whose spacing follows a number track, lines joining neighbours, a glow in the wavelength colour, and a small background chameleon that shakes with the lattice. | `track`, `colour`, `per_side`, `spacing`, `grow`, `links`, `shake`, `chameleon` (see below) | all 12 time values are word anchors (the window and the params; none is a plain time) |
+| `light_rays` | The light in and out of the lattice (set L): a row of white spheres comes in from the side, and a row of spheres in the wavelength colour goes out of the top of the lattice. Each row fades in and out in beams and grows along its path. | `track`, `colour`, `in_colour`, `out_wavelength`, `second_phase_at`, `incoming`, `outgoing` (see below) | all 19 time values are word anchors (the window and the params; none is a plain time) |
 | `meter_gadget` | An antenna on a dark radio box. A colour strip (the wavelength colours) and a white cursor and knob on the box follow a number track. Seven broadcast rings travel up the antenna and fade in, and the tip glows and flashes. | `track`, `rings`, `radio`, `rings_in`, `glow_flash`, `glow_fade`, `glow_shrink` (see below) | all 10 time values (9 different times) |
 | `prop_bust` | A paint can (red) and a dye flask (purple), each with a red X mark above it. They pop in one after the other, wobble, then fade away together. Then a white atom (three orbit rings and an electron on each) pops in. | `fade_out`, `can`, `flask`, `atom` (see below) | all 22 time values (16 different times) |
 | `interaction` | Two icons of set A. A red X pops in above the chameleon's head, then fades out. A yellow question mark fades in, bobs up and down with its size pulsing, fades out, and comes back later (the finale use is a band of its own). | `x`, `q`: each has `sprite`, `color`, `position`, `size`, `bob`, `pulse`, `on`, `pop_to`, `opacity` (see below) | 12 anchors: 10 word anchors (the icon times), and the 2 window ends are plain `{time}` (no caption edge within 0.3 s) |
@@ -639,7 +647,7 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
 | `layer_stack` | The skin in cross-section (set S): four see-through slabs, each with its label, slide in one after another, and the labels fade out at 14.7 s to 15.2 s. Granules on the pigment slab spread and contract as the skin darkens (a number track), a swatch beside the stack gets lighter or darker, and the pigment and crystal slabs glow. | `slide_distance`, `skin_layer`, `pigment_layer`, `crystal_layer`, `layers`, `label_out`, `darken`, `skin_dark`, `swatch`, `granules`, `pigment_glow`, `nano_glow`, `hints` (see below) | all 46 time values are word anchors (none is a plain time) |
 | `character_pair` | Two chameleons side by side (set P). Hearts drift from the first to the second, two bolts flicker between them, a sun shines over the first, and three grey pictures fade out one after another. The first character is dimmed in its window, and both turn grey together. | `first`, `second`, `grey`, `hearts`, `bolts`, `sun`, `icons` (see below) | all 47 time values are word anchors (none is a plain time) |
 
-**`character_stage` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[0]`). The scene's window is
+**`character_stage` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[2]`). The scene's window is
 `{"time": 0}` to `{"time": 62}`, so the scene is built at the start and runs through the video. The set is `"A"`. The set itself is
 shown only in its two parts (see `shown`).
 
@@ -657,7 +665,7 @@ shown only in its two parts (see `shown`).
 
 **Word anchors in `character_stage`:** 20 of the 23 times are word anchors. The 3 plain times are the window (0 s and 62 s) and the first backdrop key (0 s), where no caption edge is within 0.3 s.
 
-**`layer_stack` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, the last entry of `scenes`). The scene's window is `{"from": So end +0.04 s, "to": nanocrystals, end -0.02 s}`, so it is shown from 5.6 s to 19.2 s, and its set is `"S"`.
+**`layer_stack` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[6]`). The scene's window is `{"from": So end +0.04 s, "to": nanocrystals, end -0.02 s}`, so it is shown from 5.6 s to 19.2 s, and its set is `"S"`.
 
 | Param | Meaning |
 |---|---|
@@ -677,7 +685,7 @@ shown only in its two parts (see `shown`).
 
 **Word anchors in `layer_stack`:** all 46 times are word anchors (none is a plain `{time}`), and each resolves to exactly the legacy number.
 
-**`character_pair` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[5]`). The scene's window is
+**`character_pair` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[7]`). The scene's window is
 `{"from": Just start +0.08 s, "to": light end -0.04 s}`, so it is shown from 44.6 s to 56.6 s, and its set is `"P"`.
 
 | Param | Meaning |
@@ -693,7 +701,39 @@ shown only in its two parts (see `shown`).
 
 **Word anchors in `character_pair`:** all 47 times are word anchors (none is a plain `{time}`), and each resolves to exactly the legacy number.
 
-**`meter_gadget` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[1]`). The scene's
+**`lattice` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[0]`). The scene's window and set are on the scene itself. The scene must be listed before `light_rays` (see "Order matters" above).
+
+| Param | Meaning |
+|---|---|
+| `track` | the name of a number track that drives the lattice (text). The chameleon uses `"wavelength"`. |
+| `colour` | must be `"by_wavelength"`: the crystals, their lines, the glow light and the small chameleon take the wavelength colour (the colour rule in `engine/colors.js`). |
+| `per_side` | how many crystals along each edge of the cube (a whole number, 1 to 8). The chameleon uses 4, so 64 crystals. |
+| `spacing` | `{from, to}`: the gap between crystals goes from `from` to `to` as the track goes from 0 to 1 (0 or more). The chameleon uses .52 to 1.18. `light_rays` reads this gap, through the shared value. |
+| `grow` | window `{from, to}`: the crystals grow in, each one a little after the one before. |
+| `links` | window `{from, to}`: the lines that join neighbouring crystals fade in. |
+| `shake` | `ramp_in` and `ramp_out` windows (the shake grows, then dies away), `crystal_amount` (how far the crystals jump, 0 or more) and `chameleon_amount` (how far the small chameleon jumps, 0 or more). |
+| `chameleon` | the small background chameleon: `appear` window (it grows in), `position` [x, y, z] (in the set), `scale` (0 or more), `yaw` (radians, the way it turns) and `colour_amount` (how much of the wavelength colour it takes, 0 or more). |
+
+**Internal look of `lattice`** (in `scenes/lattice.js`, the `LOOK` table, not in the storyboard): the crystal's size, detail, glow, roughness and metalness; the grow stagger (.01 s); the small wobble (its size and its speed and phase factors); the shake's seed speed and offset; the crystal pulse (size .1, speed 3); the lines' opacity (.45) and lightening (.55); the glow light's strength (1.2 times PI), range (9) and decay (2); the small chameleon's eye phase (1) and its shake speeds (50 and 43). Each one is listed with its reason in `reports/stage2-report.md`, Group H.
+
+**`light_rays` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[1]`). The scene's window and set are on the scene itself. Its window is the same as the lattice's, so it is shown exactly when the lattice is.
+
+| Param | Meaning |
+|---|---|
+| `track` | the name of the number track that drives the light (text). The chameleon uses `"wavelength"`. |
+| `colour` | must be `"by_wavelength"`: the coloured light takes the wavelength colour. |
+| `in_colour` | the colour of the white light, written as text (`"#ffffff"` or a colour name). A number is refused. |
+| `out_wavelength` | `{from, to}`: the wavelength of the coloured light (on the 0 to 1 scale of the track) goes from `from` to `to` as the track goes from 0 to 1. The chameleon uses .3 to .95. |
+| `second_phase_at` | an anchor: from this time on, each row uses its later growth ramp and the lower beam height. The chameleon uses the word "territorial" (31 s). |
+| `incoming`, `outgoing` | each has `windows` (1 to 4 beams, each `{from, to, fade_in, fade_out}`: the beam rises over `fade_in` seconds from its start and falls over `fade_out` seconds before its end; the row uses the largest of its beams), `grow_early` and `grow_late` (windows: how far the row has grown along its path before and after `second_phase_at`). |
+
+The beams start at the top of the lattice. The height is read from the `lattice` scene through `ctx.shared.lattice` (the scene publishes its spacing there), so `light_rays` fails with a clear message if no lattice comes before it.
+
+**Internal look of `light_rays`** (in `scenes/light_rays.js`, the `LOOK` table): 64 spheres per row; the spheres' detail (12 by 9) and sizes (.035 for the white light, .04 for the coloured light); the white light's opacity (.85); the cut-off below which a row is hidden (.01); the wiggle of each row (size, length and speed); the beam's lift above the lattice (.35) and its two heights (2.2 and 1.2); the two ends and the source of each beam; and how far the coloured beam rises (1.5). Each one is listed with its reason in `reports/stage2-report.md`, Group H.
+
+**Known duplicate for the camera group.** `placeCamera` in `template/scenes/chameleon_legacy.js` still has its own copy of the lattice's shake windows: `seg(t, 30.4, 31) * (1 - seg(t, 33.3, 34)) * .035` (the same four times as the lattice's `shake.ramp_in` and `shake.ramp_out` in the storyboard, and the amplitude .035). It is left for the camera group, as the brief asks. If the lattice's shake windows are changed in the storyboard, the camera shake does not follow until that group moves it (see the stage 2 report, section 16.9).
+
+**`meter_gadget` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[3]`). The scene's
 window and set are on the scene itself (`window`, `set`):
 
 | Param | Meaning |
@@ -715,7 +755,7 @@ glow and light, the ring speed (.9), ring opacity (.9), ring size (starts at .15
 pulse (base .55, size .35, speed 6), the flash's size (.8) and shrink (.5), the cursor range (2.2) and knob turn (4), and
 the small cursor and knob parts. The full list with reasons is in `reports/stage2-report.md`, Group B.
 
-**`prop_bust` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[2]`):
+**`prop_bust` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[4]`):
 
 | Param | Meaning |
 |---|---|
@@ -742,7 +782,7 @@ three.js draw order of opaque objects. If `ctx.materials.metal` is missing (no `
 `prop_bust.js` makes a separate material, which may render differently. The chameleon storyboard lists `meter_gadget` first.
 See the stage 2 reports, Group A and Group B (the "Creation-order dependencies" list).
 
-**`interaction` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[3]`). The scene's window
+**`interaction` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[5]`). The scene's window
 and set are on the scene itself. Each icon (`x` and `q`) has:
 
 | Param | Meaning |
@@ -773,7 +813,7 @@ anchor's offset is the time minus the word's time, chosen so the resolved time i
 made with the same resolver the page uses). Otherwise the time is `{"time": ...}`.
 
 Stage 2 turns the chameleon scene code (`template/scenes/chameleon_legacy.js`) into scene types one group at a time
-(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`), group B (`meter_gadget`), group C (`interaction`), group D (`character_stage`), group E (`layer_stack`) and group F (`character_pair`) are done. Group G (the wavelength track moved into the storyboard's `tracks` section) is done too.
+(see `handoffs/02-stage2-scene-library.md`). Group A (`prop_bust`), group B (`meter_gadget`), group C (`interaction`), group D (`character_stage`), group E (`layer_stack`) and group F (`character_pair`) are done. Group G (the wavelength track moved into the storyboard's `tracks` section) is done too. Group H (set L: `lattice` and `light_rays`, with the small chameleon in `lattice`) is done too.
 
 ## How three.js gets into the page
 
