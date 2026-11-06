@@ -1,0 +1,22 @@
+[
+  { "file": "00-control-valid.patch.json", "exit": 0, "path": null, "message": "is valid" },
+  { "file": "01-unknown-scene-type.patch.json", "exit": 1, "path": "scenes[2].type", "message": "unknown scene type \"hologram\" (known: character_pair, character_stage, interaction, lattice, layer_stack, light_rays, meter_gadget, prop_bust)" },
+  { "file": "02-numeric-colour.patch.json", "exit": 1, "path": "scenes[4].params.can.color", "message": "a colour must be written as text" },
+  { "file": "03-word-anchor-not-in-captions.patch.json", "exit": 1, "path": "camera.keys[5].at", "message": "no caption word matches \"unicorn\"" },
+  { "file": "04-word-anchor-occ-too-high.patch.json", "exit": 1, "path": "tracks.wavelength.keys[3].at", "message": "occurrence 99 is out of range" },
+  { "file": "05-unknown-set.patch.json", "exit": 1, "path": "scenes[1].set", "message": "you gave \"Q\"" },
+  { "file": "06-unknown-track.patch.json", "exit": 1, "path": "scenes[3].params.track", "message": "no number track named \"wavelngth\" is defined" },
+  { "file": "07-camera-last-key-before-duration.patch.json", "exit": 1, "path": "camera.keys[31].at", "message": "the last key is at 60.5 s, before the end of the video (61.03 s)" },
+  { "file": "08-duplicate-lattice.patch.json", "exit": 1, "path": "scenes[8].type", "message": "a second \"lattice\" scene (the first is scenes[0])" },
+  { "file": "09-light-rays-before-lattice.patch.json", "exit": 1, "path": "scenes[0].type", "message": "needs a \"lattice\" scene listed before it" },
+  { "file": "10-prop-bust-before-meter-gadget.patch.json", "exit": 1, "path": "scenes[3].type", "message": "\"prop_bust\" is listed before \"meter_gadget\" (scenes[4])" },
+  { "file": "11-missing-camera-section.patch.json", "exit": 1, "path": "camera", "message": "missing (the scene needs a \"camera\" section" },
+  { "file": "12-duration-as-text.patch.json", "exit": 1, "path": "meta.duration", "message": "wrong value \"61.03\" (expected a number above 0 (seconds))" },
+  { "file": "13-negative-number.patch.json", "exit": 1, "path": "captions.gap_em", "message": "wrong value -0.5 (expected a number of 0 or more (em))" },
+  { "file": "14-non-finite-number.patch.json", "exit": 1, "path": "captions.active_scale", "message": "wrong value Infinity" },
+  { "file": "15-extra-field-meta.patch.json", "exit": 1, "path": "meta.music", "message": "unknown field \"music\"" },
+  { "file": "16-extra-field-scene.patch.json", "exit": 1, "path": "scenes[0].colour", "message": "unknown field \"colour\"" },
+  { "file": "17-window-from-after-to.patch.json", "exit": 1, "path": "scenes[5].window.from", "message": "window.from (20 s) must be before window.to (10 s)" },
+  { "file": "18-empty-scenes-list.patch.json", "exit": 1, "path": "scenes", "message": "the list is empty" },
+  { "file": "19-bad-json.txt", "exit": 1, "path": "(whole file)", "message": "line 3, column 10: not valid JSON" }
+]

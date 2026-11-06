@@ -1,0 +1,6 @@
+{
+  "about": "prop_bust is listed before meter_gadget (scenes[3] and scenes[4] swapped). Its lid needs the antenna's metal first.",
+  "patch": [
+    { "swap": ["scenes[3]", "scenes[4]"] }
+  ]
+}

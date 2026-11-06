@@ -1,0 +1,6 @@
+{
+  "about": "An extra field (colour) on a scene entry. The colour belongs in the scene's params.",
+  "patch": [
+    { "set": "scenes[0].colour", "value": "red" }
+  ]
+}

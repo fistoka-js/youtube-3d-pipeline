@@ -1,0 +1,6 @@
+{
+  "about": "The camera's last key is at 60.5 s, but the video is 61.03 s long. The path must run to the end.",
+  "patch": [
+    { "set": "camera.keys[31].at", "value": { "time": 60.5 } }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "meta" {
+    "title": "Missing colon before the object"
+  }
+}

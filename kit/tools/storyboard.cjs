@@ -31,8 +31,10 @@ const isColor = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 function validateStoryboard(sb) {
   const errs = [];
   // Message for a field that is missing or has the wrong type.
+  // JSON.stringify turns Infinity and NaN into null, so those two are written out as words.
+  const shown = v => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : JSON.stringify(v));
   const bad = (p, v, expected) => errs.push(
-    v === undefined ? `${p}: missing (expected ${expected})` : `${p}: wrong value ${JSON.stringify(v)} (expected ${expected})`);
+    v === undefined ? `${p}: missing (expected ${expected})` : `${p}: wrong value ${shown(v)} (expected ${expected})`);
   if (!isObj(sb)) return ['top level: must be a JSON object'];
   if (sb.schema_version !== SCHEMA_VERSION) bad('schema_version', sb.schema_version, `${SCHEMA_VERSION}`);
   // Optional switch for the small chapter tag line at the top of the picture. Left out = false (hidden).
@@ -71,21 +73,37 @@ function validateStoryboard(sb) {
     if (!isColor(cap.active_color)) bad('captions.active_color', cap.active_color, 'a colour like "#ffe14d"');
   }
 
-  const duration = isObj(meta) && isNum(meta.duration) ? meta.duration : Infinity;
+  // A duration that is not a number above 0 is reported once (in meta.duration above) and then ignored here, so the checks that
+  // compare against it (the word times, the camera's last key) do not repeat that one problem for every word.
+  const duration = isObj(meta) && isNum(meta.duration) && meta.duration > 0 ? meta.duration : Infinity;
+  // The checks that resolve word anchors (tracks, lights, camera) need a non-empty word list; with none, each anchor would fail
+  // for the same reason, and the words problem below already says what is wrong.
+  const wordsUsable = Array.isArray(sb.words) && sb.words.length > 0;
+  let wordsOkForAnchors = false;   // set by the words loop below: true only when every word entry passes its checks
+  // Each word is checked once, field by field. A field that is already reported (wrong value, missing) is not compared again
+  // with the others: a start that is negative gives only its own line, not an "earlier than the previous word" line too. A word
+  // whose start is after the end of the video, or earlier than the word before it, is not used as the "previous" word, so
+  // one bad time does not make every later word look out of order.
   if (!Array.isArray(sb.words) || sb.words.length === 0) bad('words', sb.words, 'a non-empty list of words');
   else {
+    const wordErrorsBefore = errs.length;
     let prev = -Infinity;
     sb.words.forEach((w, i) => {
       const p = `words[${i}]`;
       if (!isObj(w)) return bad(p, w, 'an object with text, start and end');
       if (!isStr(w.text)) bad(`${p}.text`, w.text, 'a non-empty string');
-      if (!isNum(w.start) || w.start < 0) bad(`${p}.start`, w.start, 'a number of 0 or more (seconds)');
-      if (!isNum(w.end) || w.end < 0) bad(`${p}.end`, w.end, 'a number of 0 or more (seconds)');
-      if (isNum(w.start) && isNum(w.end) && w.end < w.start) errs.push(`${p}: end (${w.end}) is before start (${w.start})`);
-      if (isNum(w.start) && w.start > duration) errs.push(`${p}.start: ${w.start} is after the end of the video (${duration} s)`);
-      if (isNum(w.start) && w.start < prev) errs.push(`${p}.start: ${w.start} is earlier than the previous word (${prev})`);
-      if (isNum(w.start)) prev = w.start;
+      const startOk = isNum(w.start) && w.start >= 0;
+      const endOk = isNum(w.end) && w.end >= 0;
+      if (!startOk) bad(`${p}.start`, w.start, 'a number of 0 or more (seconds)');
+      if (!endOk) bad(`${p}.end`, w.end, 'a number of 0 or more (seconds)');
+      if (!startOk) return;
+      if (w.start > duration) return errs.push(`${p}.start: ${w.start} is after the end of the video (${duration} s)`);
+      if (endOk && w.end < w.start) errs.push(`${p}: end (${w.end}) is before start (${w.start})`);
+      if (w.start < prev) return errs.push(`${p}.start: ${w.start} is earlier than the previous word (${prev})`);
+      prev = w.start;
     });
+    // True when every word is fine. The anchor checks below (tracks, lights, camera) resolve word times, so they need this.
+    wordsOkForAnchors = errs.length === wordErrorsBefore;
   }
 
   if (!Array.isArray(sb.chapters) || sb.chapters.length === 0) bad('chapters', sb.chapters, 'a non-empty list of chapters');
@@ -125,26 +143,29 @@ function validateStoryboard(sb) {
   }
   // Optional "tracks" section (group G): the page's own check (engine/tracks.js plan) decides, and its message names the track.
   // It needs the caption words for the word anchors, so it runs only when the words are a list.
-  if (sb.tracks !== undefined && Array.isArray(sb.words)) {
+  // The anchor checks (tracks, lights, camera) resolve word times. They are skipped when the words list is empty or not a list
+  // (the words problem says so), and when some word entry has a problem (one note below says so instead of one per section).
+  const anchorsSkipped = wordsUsable && !wordsOkForAnchors;
+  if (sb.tracks !== undefined && wordsOkForAnchors) {
     try {
       tracks.plan(sb.tracks, sb.words);
     } catch (e) {
       errs.push(e.message);
     }
-  } else if (sb.tracks !== undefined) {
+  } else if (sb.tracks !== undefined && !wordsUsable) {
     errs.push('tracks: not checked, because "words" is not a list (see the words problem above)');
   }
   // The "lights" section is required (the page cannot light the scene without it). The page's own check (engine/lights.js plan)
   // decides, and its message names the path of the bad value, for example lights.moods[2].background.
   if (sb.lights === undefined) {
     errs.push('lights: missing (the scene needs a "lights" section with "blend" and "moods"; see kit/README.md, "Lights")');
-  } else if (Array.isArray(sb.words)) {
+  } else if (wordsOkForAnchors) {
     try {
       lights.plan(sb.lights, sb.words);
     } catch (e) {
       errs.push(e.message);
     }
-  } else {
+  } else if (!wordsUsable) {
     errs.push('lights: not checked, because "words" is not a list (see the words problem above)');
   }
   // The "camera" section is required (the page cannot place the camera without it). The page's own check (engine/camera.js plan)
@@ -152,14 +173,18 @@ function validateStoryboard(sb) {
   // and the duration, so it runs only when those are in the right form.
   if (sb.camera === undefined) {
     errs.push('camera: missing (the scene needs a "camera" section with "mode", "view" and "keys"; see kit/README.md, "Camera")');
-  } else if (Array.isArray(sb.words) && isObj(sb.sets) && duration !== Infinity) {
+  } else if (wordsOkForAnchors && isObj(sb.sets) && duration !== Infinity) {
     try {
       camera.plan(sb.camera, { words: sb.words, sets: sb.sets, duration });
     } catch (e) {
       errs.push(e.message);
     }
-  } else {
+  } else if (!anchorsSkipped) {
     errs.push('camera: not checked, because "words", "sets" or "meta.duration" is not in the right form (see the problems above)');
+  }
+  if (anchorsSkipped) {
+    errs.push('anchor-based checks: not checked, because some entries in "words" have problems (see the words problems above); ' +
+      'the word anchors in tracks, lights and camera cannot be resolved until those entries are fixed');
   }
   return errs;
 }
@@ -174,7 +199,10 @@ function loadStoryboard(file) {
   } catch (e) {
     throw new Error(`Storyboard ${abs} is not valid JSON: ${e.message}`);
   }
-  const problems = validateStoryboard(data);
+  // The full check (tools/validate.cjs): the checks above, plus the ones only the validator makes (unknown fields, every scene's
+  // params, scene order, track names). build, render and regress all load storyboards through here, so they all get the same checks.
+  // Required here, not at the top, because validate.cjs needs this file.
+  const problems = require('./validate.cjs').problemList(data);
   if (problems.length) throw new StoryboardError(abs, problems);
   return { data, file: abs, dir: path.dirname(abs), audioFile: path.join(path.dirname(abs), data.meta.audio) };
 }

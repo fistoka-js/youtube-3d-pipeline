@@ -101,6 +101,18 @@
 
   const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+  // Short text of a value for an error message: a number as itself, text in quotes, a list or an object as JSON with its kind.
+  // The same wording as engine/colors.js describeKind (for example 'an object {"a":1}').
+  function describeValue(x) {
+    let json;
+    try { json = JSON.stringify(x); } catch (e) { json = '(cannot be shown)'; }
+    if (typeof x === 'number' || typeof x === 'boolean' || x === null) return String(x);
+    if (typeof x === 'string') return json;
+    if (Array.isArray(x)) return `a list ${json}`;
+    if (typeof x === 'object') return `an object ${json}`;
+    return `a ${typeof x}`;
+  }
+
   // Turns a list of keys into a track: resolves every anchor to seconds and checks every key.
   // options: { words: caption words (for word anchors), where: label for errors, tail: optional tail (see above) }
   function compile(name, keys, options = {}) {
@@ -115,8 +127,9 @@
       }
       if (!('at' in k)) throw new TrackError(`${at}: "at" is missing (a key needs "at" and "v")`);
       if (!('v' in k)) throw new TrackError(`${at}: "v" is missing (a key needs "at" and "v")`);
-      // String, not JSON.stringify: JSON turns Infinity and NaN into null, which would name the wrong value.
-      if (typeof k.v !== 'number' || !Number.isFinite(k.v)) throw new TrackError(`${at}: "v" must be a number (you gave ${String(k.v)})`);
+      // A number is written with String (JSON turns Infinity and NaN into null, which would name the wrong value). Anything
+      // else is written as JSON with its kind: '"q"', 'an object {}', 'a list [1]', so an object never shows as [object Object].
+      if (typeof k.v !== 'number' || !Number.isFinite(k.v)) throw new TrackError(`${at}: "v" must be a number (you gave ${describeValue(k.v)})`);
       const ease = k.ease === undefined ? 'smooth' : k.ease;
       if (!EASES.includes(ease)) throw new TrackError(`${at}: "ease" must be one of ${EASES.join(', ')} (you gave ${JSON.stringify(ease)})`);
       const t = anchors.resolve(k.at, options.words, `${at}.at`);

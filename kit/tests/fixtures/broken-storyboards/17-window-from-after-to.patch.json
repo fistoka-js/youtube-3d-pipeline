@@ -1,0 +1,6 @@
+{
+  "about": "scenes[5] (interaction) has its window the wrong way round: from 20 s, to 10 s.",
+  "patch": [
+    { "set": "scenes[5].window", "value": { "from": { "time": 20 }, "to": { "time": 10 } } }
+  ]
+}

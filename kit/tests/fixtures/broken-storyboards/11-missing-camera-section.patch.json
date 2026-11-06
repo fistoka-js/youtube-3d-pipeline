@@ -1,0 +1,6 @@
+{
+  "about": "The required camera section is left out.",
+  "patch": [
+    { "delete": "camera" }
+  ]
+}

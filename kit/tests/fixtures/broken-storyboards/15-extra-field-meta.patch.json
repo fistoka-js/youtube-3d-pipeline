@@ -1,0 +1,6 @@
+{
+  "about": "An extra field (meta.music) that the storyboard does not have. The page would ignore it silently.",
+  "patch": [
+    { "set": "meta.music", "value": "piano" }
+  ]
+}

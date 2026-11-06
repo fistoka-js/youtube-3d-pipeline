@@ -1,0 +1,6 @@
+{
+  "about": "meta.duration written as text (\"61.03\") instead of a number.",
+  "patch": [
+    { "set": "meta.duration", "value": "61.03" }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "about": "light_rays is listed before the lattice it reads (scenes[0] and scenes[1] swapped).",
+  "patch": [
+    { "swap": ["scenes[0]", "scenes[1]"] }
+  ]
+}

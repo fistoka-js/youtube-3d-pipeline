@@ -1,0 +1,6 @@
+{
+  "about": "A colour written as a number (16711680) instead of text, in the paint can's colour.",
+  "patch": [
+    { "set": "scenes[4].params.can.color", "value": 16711680 }
+  ]
+}

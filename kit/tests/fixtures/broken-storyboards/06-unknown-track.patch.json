@@ -1,0 +1,6 @@
+{
+  "about": "meter_gadget reads a track named wavelngth (typo), which the tracks section does not define.",
+  "patch": [
+    { "set": "scenes[3].params.track", "value": "wavelngth" }
+  ]
+}

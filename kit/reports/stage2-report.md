@@ -999,7 +999,7 @@ Each file was run on its own. Logs in `kit/render/stage2-logs/`.
 | regress | 21 | 21 | 0 | `groupE-test-regress.txt` |
 | render | 10 | 10 | 0 | `groupE-test-render.txt` |
 | prop-bust | 16 | 16 | 0 | `groupE-test-prop-bust.txt` |
-| timeline | 14 | 14 | 0 | `groupE-test-timeline.txt` |
+| timeline | 15 | 15 | 0 | `groupE-test-timeline.txt` |
 | meter-gadget | 15 | 15 | 0 | `groupE-test-meter-gadget.txt` |
 | interaction | 15 | 15 | 0 | `groupE-test-interaction.txt` |
 | character-stage | 17 | 17 | 0 | `groupE-test-character-stage.txt` |
@@ -1194,7 +1194,7 @@ Each file was run on its own, in its own command. Logs in `kit/render/stage2-log
 | regress | 21 | 21 | 0 | `groupF-test-regress.txt` |
 | render | 10 | 10 | 0 | `groupF-test-render.txt` |
 | prop-bust | 16 | 16 | 0 | `groupF-test-prop-bust.txt` |
-| timeline | 14 | 14 | 0 | `groupF-test-timeline.txt` |
+| timeline | 15 | 15 | 0 | `groupF-test-timeline.txt` |
 | meter-gadget | 15 | 15 | 0 | `groupF-test-meter-gadget.txt` |
 | interaction | 15 | 15 | 0 | `groupF-test-interaction.txt` |
 | character-stage | 17 | 17 | 0 | `groupF-test-character-stage.txt` |
@@ -1377,7 +1377,7 @@ The handoff sketched `tracks: { name: [ {at, v, ease} ] }`. A list alone cannot 
 | regress | 21 | 21 | 0 | `groupG-test-regress.txt` |
 | render | 10 | 10 | 0 | `groupG-test-render.txt` |
 | prop-bust | 16 | 16 | 0 | `groupG-test-prop-bust.txt` |
-| timeline | 14 | 14 | 0 | `groupG-test-timeline.txt` |
+| timeline | 15 | 15 | 0 | `groupG-test-timeline.txt` |
 | meter-gadget | 15 | 15 | 0 | `groupG-test-meter-gadget.txt` |
 | interaction | 15 | 15 | 0 | `groupG-test-interaction.txt` |
 | character-stage | 17 | 17 | 0 | `groupG-test-character-stage.txt` |
@@ -1434,7 +1434,7 @@ Test results after review round 1 (each file on its own; logs in `kit/render/sta
 | wavelength-track | 10 | 10 | 0 | `groupG-fix1-test-wavelength-track.txt` |
 | tracks | 27 | 27 | 0 | `groupG-fix1-test-tracks.txt` |
 | storyboard (caption-text rule included) | 13 | 13 | 0 | `groupG-fix1-test-storyboard.txt` |
-| timeline | 14 | 14 | 0 | `groupG-fix1-test-timeline.txt` |
+| timeline | 15 | 15 | 0 | `groupG-fix1-test-timeline.txt` |
 | meter-gadget | 15 | 15 | 0 | `groupG-fix1-test-meter-gadget.txt` |
 
 Regression after review round 1 (free memory before the browser jobs: 3.55 GB and 3.52 GB, both above 2 GB; zero differing pixels, tolerance 0):
@@ -1564,7 +1564,7 @@ Command: `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.j
 | regress (browser) | 21 | 21 | 0 | `groupH-test-regress.txt` |
 | render (browser) | 10 | 10 | 0 | `groupH-test-render.txt` |
 | prop-bust | 16 | 16 | 0 | `groupH-test-prop-bust.txt` |
-| timeline | 14 | 14 | 0 | `groupH-test-timeline.txt` |
+| timeline | 15 | 15 | 0 | `groupH-test-timeline.txt` |
 | meter-gadget | 15 | 15 | 0 | `groupH-test-meter-gadget.txt` |
 | interaction | 15 | 15 | 0 | `groupH-test-interaction.txt` |
 | character-stage | 17 | 17 | 0 | `groupH-test-character-stage.txt` |
@@ -1697,7 +1697,7 @@ Test results after review round 1 (each file on its own; logs in `kit/render/sta
 |---|---|---|---|---|
 | lattice | 15 | 15 | 0 | `groupH-fix1-test-lattice.txt` |
 | light-rays | 17 | 17 | 0 | `groupH-fix1-test-light-rays.txt` |
-| timeline | 14 | 14 | 0 | `groupH-fix1-test-timeline.txt` |
+| timeline | 15 | 15 | 0 | `groupH-fix1-test-timeline.txt` |
 | storyboard (caption-text rule included) | 13 | 13 | 0 | `groupH-fix1-test-storyboard.txt` |
 | wavelength-track | 11 | 11 | 0 | `groupH-fix1-test-wavelength-track.txt` |
 
@@ -1756,7 +1756,7 @@ Status: built and checked. The pixel regression for this group is complete, and 
 | anchors | 33 | 33 | 0 |
 | tracks | 27 | 27 | 0 |
 | colors | 31 | 31 | 0 |
-| timeline | 14 | 14 | 0 |
+| timeline | 15 | 15 | 0 |
 | prop-bust | 16 | 16 | 0 |
 | meter-gadget | 15 | 15 | 0 |
 | interaction | 15 | 15 | 0 |
@@ -1854,7 +1854,7 @@ Status: built and checked. Every pixel check passes with zero differing pixels (
 | anchors | 33 | 33 | 0 |
 | tracks | 27 | 27 | 0 |
 | colors | 31 | 31 | 0 |
-| timeline | 14 | 14 | 0 |
+| timeline | 15 | 15 | 0 |
 | prop-bust | 16 | 16 | 0 |
 | meter-gadget | 15 | 15 | 0 |
 | interaction | 15 | 15 | 0 |
@@ -1957,7 +1957,7 @@ What each number means, module by module:
 | colors | 31 | 31 | 0 |
 | tracks | 28 | 28 | 0 |
 | wavelength-track | 12 | 12 | 0 |
-| timeline | 14 | 14 | 0 |
+| timeline | 15 | 15 | 0 |
 | prop-bust | 18 | 18 | 0 |
 | meter-gadget | 17 | 17 | 0 |
 | interaction | 17 | 17 | 0 |
@@ -1968,7 +1968,7 @@ What each number means, module by module:
 | light-rays | 19 | 19 | 0 |
 | lights | 53 | 53 | 0 |
 | camera | 54 | 54 | 0 |
-| storyboard | 13 | 13 | 0 |
+| storyboard | 21 | 21 | 0 |
 
 Total: 382 tests, all passing. Two files failed in the first run and were fixed and rerun: `tracks` (the pinned message, see 19.3) and `lights` (the test used `^` in a regular expression, but Node matches it against "Error: ...", so the anchor could never match). Both reruns passed.
 
@@ -2012,3 +2012,216 @@ These are rules the storyboard needs, so they stay. The schemas do not state the
   - Echoed values have no length cap, so a very long text or list makes a long message.
   - A circular object, or an object whose `toJSON` throws, is shown as `[object Object]`.
   - A Proxy whose traps throw would raise a raw error. This cannot come from JSON input, so it is accepted.
+
+## 20. Storyboard validator: `tools/validate.cjs`, its schema, and broken fixtures
+
+### 20.1 What was built (plain language)
+- `node tools/validate.cjs <storyboard.json>` checks a storyboard and prints every problem it finds in one run. Each problem is one line: `PATH: what is wrong and what is allowed`. Exit 0 = valid (one OK line), exit 1 = not valid, exit 2 = usage error.
+- Paths follow one rule everywhere: dots for fields, `[n]` for list items counted from 0 (for example `scenes[3].params.can.color`, `camera.keys[5].at`, `tracks.wavelength.keys[3].at`). The file as a whole is `(whole file)`.
+- The checks are the page's own code, not copies: each scene module's `plan()`, `engine/tracks.js`, `engine/lights.js`, `engine/camera.js`, and a new `timeline.planList()` (the scene-entry checks that `build()` already made, now collecting every problem instead of stopping at the first). `tools/storyboard.cjs` runs the same checks, and `loadStoryboard` (used by build, render and regress) now runs the validator too, so those tools refuse the same files. Their code was not edited.
+- `kit/schema/storyboard.schema.json` is generated by `tools/make-storyboard-schema.cjs` from the module and engine `schema` objects. The test suite checks that the file equals the generator's output.
+
+### 20.2 Choices I made (flagged)
+- **Validator-only rules (stricter than the page).** The page accepts these; the validator refuses them, as kit/README.md asks or as the task asks: an empty `scenes` list; `meter_gadget` listed after `prop_bust` (the README says it must come first; the page draws the lid with a different material instead of refusing); unknown fields in the top level, `meta`, `captions`, `words`, `chapters` and `sets` (the page ignores them silently). **Jacob or the main conversation should decide whether these stay.**
+- **Page change, behaviour for valid input unchanged.** `engine/timeline.js` `build()` now calls a new `planList()` that checks every scene entry and collects every problem; `build()` throws the first one, with the same message text as before (the existing timeline tests pin the text and pass). `planList()` takes an optional `types` list, so the validator checks types without registering anything on the page's timeline (a test pins this).
+- **Non-finite numbers.** `tools/storyboard.cjs` printed `Infinity` as `null`; it now prints `Infinity` (message text only, for invalid input).
+- **Handoff rules not implemented (conflict with the chameleon storyboard).** Stage 2 handoff section 02 proposed: scenes may overlap only with `"overlap": true`; no scene shorter than 1 s or longer than 20 s; every second covered. The chameleon storyboard has overlapping scenes with no `overlap` field, and `character_stage` and `interaction` each run 0 to 62 s. The page refuses unknown scene fields, so the flag cannot be added without a page change. These rules were not implemented. See 20.6.
+- **Camera with a bad duration.** The storyboard checker runs the camera only when the duration is right. The validator also runs the camera's own plan without the end check when the duration is bad, so a camera error is not hidden by an unrelated duration error.
+- **Chameleon storyboard unchanged** (`git status`: not modified). No schema gap forced a change.
+
+### 20.3 Checks run (real output)
+- `node tools/validate.cjs storyboards/chameleon/storyboard.json`: `OK: storyboards/chameleon/storyboard.json is valid (8 scenes, 165 words, 61.03 s, 32 camera keys).` exit 0.
+- Node-only test files, each run on its own (logs `render/stage2-logs/group-validate-node-<name>.txt`):
+
+| File | Tests | Pass | Fail |
+|---|---|---|---|
+| anchors | 33 | 33 | 0 |
+| colors | 33 | 33 | 0 |
+| tracks | 28 | 28 | 0 |
+| wavelength-track | 12 | 12 | 0 |
+| timeline | 15 | 15 | 0 |
+| prop-bust | 18 | 18 | 0 |
+| meter-gadget | 17 | 17 | 0 |
+| interaction | 17 | 17 | 0 |
+| character-stage | 19 | 19 | 0 |
+| layer-stack | 18 | 18 | 0 |
+| character-pair | 20 | 20 | 0 |
+| storyboard | 21 | 21 | 0 |
+| lattice | 16 | 16 | 0 |
+| light-rays | 20 | 20 | 0 |
+| lights | 53 | 53 | 0 |
+| camera | 54 | 54 | 0 |
+| validate (new) | 87 | 87 | 0 |
+
+Total without a browser: 481, all passing (figures after the review round, see 20.9). Two earlier failures were mine and were fixed before this run: the validator registering scene types on the page's timeline (which broke two other test files), and a wrong expected fragment in one fixture.
+
+- Browser test files, each on its own, foreground (free memory 4.4 GB before the first and 4.2 GB before the regress runs): build 20 of 20 (10.0 s, `group-validate-browser-build-test.txt`); render 10 of 10 (30.9 s, `group-validate-browser-render-test.txt`); regress 21 of 21 (154.0 s, `group-validate-browser-regress-test.txt`); chapter-tags 10 of 10 (327.3 s, `group-validate-browser-chapter-tags-test.txt`). Total 61 of 61.
+- `node tools/build.cjs --storyboard storyboards/chameleon/storyboard.json`: `built ...kit\build\chameleon.html (1736006 characters)`, exit 0 (`group-validate-build.txt`).
+- Default regress, both runs (`node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/validate-regress-default-20261106-145958`): `REGRESS PASS: 2 of 2 runs passed. main: PASS (22 of 22 frames passed), tag-code: PASS (73 of 73 frames passed)`, tolerance 0 (`group-validate-regress-default.txt`).
+- Rebuilt page regress (`node tools/regress.cjs --cand build/chameleon.html --only main --out render/validate-regress-rebuilt-20261106-150043`): `REGRESS PASS: 1 of 1 runs passed. main: PASS (22 of 22 frames passed)` (`group-validate-regress-rebuilt.txt`).
+- The browser files were run one at a time, not through `npm test` (see section 19.8, the concurrency warning).
+
+### 20.4 Fixture table (`tests/fixtures/broken-storyboards/`)
+Each `NN-*.patch.json` is a patch on the chameleon storyboard; `19-bad-json.txt` is a raw file. `expected.json` holds the exit code, path and message fragment. Every fixture's real output was read and checked (plain English, names the path, says what is allowed).
+
+| # | Fixture | Expected path | What the message says (fragment) |
+|---|---|---|---|
+| 00 | control (no change) | - | OK line, exit 0 |
+| 01 | unknown scene type | `scenes[2].type` | unknown scene type "hologram" (known: ... lists the 8 types) |
+| 02 | numeric colour | `scenes[4].params.can.color` | a colour must be written as text |
+| 03 | word anchor not in captions | `camera.keys[5].at` | no caption word matches "unicorn" |
+| 04 | word anchor occ too high | `tracks.wavelength.keys[3].at` | occurrence 99 is out of range |
+| 05 | unknown set | `scenes[1].set` | you gave "Q" |
+| 06 | unknown track name | `scenes[3].params.track` | no number track named "wavelngth" is defined; lists the defined tracks |
+| 07 | camera last key before duration | `camera.keys[31].at` | the last key is at 60.5 s, before the end (61.03 s) |
+| 08 | duplicate lattice | `scenes[8].type` | a second "lattice" scene |
+| 09 | light_rays before lattice | `scenes[0].type` | needs a "lattice" scene listed before it |
+| 10 | prop_bust before meter_gadget | `scenes[3].type` | "prop_bust" is listed before "meter_gadget" |
+| 11 | missing camera section | `camera` | missing (the scene needs a "camera" section ...) |
+| 12 | duration as text | `meta.duration` | wrong value "61.03" (expected a number above 0) |
+| 13 | negative number | `captions.gap_em` | wrong value -0.5 (expected a number of 0 or more) |
+| 14 | non-finite number (1e999) | `captions.active_scale` | wrong value Infinity |
+| 15 | extra field in meta | `meta.music` | unknown field "music" (allowed: ...) |
+| 16 | extra field in a scene | `scenes[0].colour` | unknown field "colour" (allowed: ...) |
+| 17 | window from after to | `scenes[5].window.from` | window.from (20 s) must be before window.to (10 s) |
+| 18 | empty scenes list | `scenes` | the list is empty |
+| 19 | bad JSON (missing colon) | `(whole file)` | line 3, column 10: not valid JSON (Expected ':' ...) |
+
+Also tested: one combined file with four independent problems (fixtures 01, 03, 06, 12) gives exactly four problem lines, in order, with no follow-on noise.
+
+### 20.5 What the tests check (`tests/validate.test.cjs`, 87 tests)
+- Every fixture: exit code, path and message fragment, through the CLI.
+- No stack trace or raw error in any output; errors go to stderr.
+- Every error line has a path in the documented form; every problem in-process has a path and a message.
+- The chameleon storyboard passes the CLI, the storyboard checker, `checkStoryboard`, the scene-list check and the loader.
+- The page's rules (light_rays before lattice, second lattice) are refused by the real `lattice` and `light_rays` modules through `timeline.build`, with the same meaning as the validator.
+- `planList` and `build` report the same first problem.
+- Checking a file registers nothing on the timeline.
+- The loader (used by build, render and regress) refuses a broken file with the validator's message.
+- Usage errors exit 2; the generated schema equals the generator's output and accepts the chameleon storyboard; the validator's scene types equal the scene files the page loads.
+
+### 20.6 What it cannot check, and leftovers
+- **Not implemented, from the handoff:** the overlap rule (needs an `overlap` flag the page refuses; the chameleon has overlapping scenes with no flag), the 1 s minimum and 20 s maximum scene lengths (the chameleon's `character_stage` is 62 s), and coverage of every second by some scene. Each conflicts with the chameleon storyboard as it stands. Jacob should decide whether to change the storyboard or drop the rules.
+- **One problem per section, sometimes.** A scene's params and the camera's keys report only their first bad value; a second bad value in the same section appears after the first is fixed. Anchors inside one track key are reported one at a time.
+- **Build-time checks copied, not called.** The track-name checks (`lattice`, `light_rays`, `meter_gadget`, `lights.physics`) and the lattice and light_rays order checks are written in the validator with the page's wording; the page's build makes the same checks. Two of them are tested against the real module code.
+- **Picture and audio are not checked.** Whether the voice file exists is checked by the render, not here. Whether a shot or colour looks right is not checked at all.
+- **Scene windows** are not checked against the video length (the page shows nothing outside its window).
+- **Schema battery for the new schema** was not run (the per-module batteries from section 19 still cover the module schemas).
+
+### 20.7 Not checked, or unsure
+- `npm test` was not run as one command (the browser files are run one at a time, as before). The new file is in the `test` line of `package.json`.
+- The fixtures are patches, not full copies (the task allowed either); to see one broken file as text, run the patch by hand.
+- I did not check how the page shows a validator-only refusal (the page does not run the validator).
+
+### 20.8 Files changed in this group
+- Changed: `kit/template/engine/timeline.js` (`planList`, `build` uses it), `kit/tools/storyboard.cjs` (non-finite wording; the loader runs the validator), `kit/package.json` (test list), `kit/README.md` (new section "Checking a storyboard"; test counts; two cross-references), this report (section 20).
+- New: `kit/tools/validate.cjs`, `kit/tools/make-storyboard-schema.cjs`, `kit/tools/scene-modules.cjs`, `kit/schema/storyboard.schema.json`, `kit/tests/validate.test.cjs`, `kit/tests/fixtures/broken-storyboards/` (21 files: `00-control-valid.patch.json` (the valid control), `01-` to `18-` (18 broken patches), `19-bad-json.txt` (the 19th broken storyboard, raw text), and `expected.json`).
+- Not changed: `tools/build.cjs`, `tools/render.cjs`, `tools/regress.cjs` (they inherit the checks through the loader), the chameleon storyboard, `render_test\`, the Pexels repo.
+- Logs: `kit/render/stage2-logs/group-validate-*.txt`.
+- Not committed or pushed.
+
+### 20.9 Review round (the coordinator's list, fixed in full)
+1. **Directory or unreadable file crashed with a stack trace.** `node tools/validate.cjs <folder>` gave a raw EISDIR error and exit 1. Now the read is guarded: a folder or an unreadable file prints `Cannot read the storyboard file <path> (<code>). Give the path of a file (not a folder) ...` with the usage line, and exits 2. Tests: a real folder (`tools\`, EISDIR, exit 2, no stack), and an unreadable file (the read is mocked to throw EACCES, because Windows has no chmod for this; exit 2, message, no stack).
+2. **A non-positive duration and an empty word list multiplied the problems.** `tools/storyboard.cjs`: a duration that is not a number above 0 is reported once and then ignored by the word-time check (it was compared with every word, giving one line per word). The word-anchor checks in tracks, lights and camera now need a non-empty word list. Valid inputs are unchanged. Tests: `duration -5` gives exactly one problem (`meta.duration`), and `words []` gives exactly one problem (`words`), both in `storyboard.test.cjs` (tools level, "not checked" notes excluded) and in `validate.test.cjs` (validator level, exact list of paths).
+3. **A scene with no type said "unknown scene type undefined".** `engine/timeline.js` `planList` now says `scene "?" (scenes[N]): missing "type" (every scene needs a "type" text; the scene types the page knows are: ...)`. The validator prints the same text at `scenes[N].type`. The unknown-type message is unchanged for a type that is given. Tests: `timeline.test.cjs` (page text) and `validate.test.cjs` (validator text, and no "undefined" anywhere).
+4. **Fixture count wording.** The folder holds 21 files: `00-control-valid.patch.json` (the control), `01-` to `18-` (18 broken patches), `19-bad-json.txt` (the 19th broken storyboard), and `expected.json`. So there are 19 broken storyboards and one control. The README and this section now say the same. No fixture file was changed.
+
+Found while fixing item 2: an edit briefly left a syntax error in `storyboard.cjs` (a `const` between an `if` and its `else`). It was caught by the first test run, fixed, and all tests were re-run.
+
+Node-only files, each alone, after the review round (logs `render/stage2-logs/group-validate-fix-node-<name>.txt`): validate 42/42 (was 37), storyboard 15/15 (was 13), timeline 15/15 (was 14), and unchanged: anchors 33, colors 33, tracks 28, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, lights 53, camera 54, all passing. Total 430 of 430.
+
+Browser files, each alone, foreground, free memory 3.8 to 4.0 GB before each: build.cjs exit 0 (`group-validate-fix-build.txt`), build 20/20 (`group-validate-fix-browser-build-test.txt`), render 10/10 (`...-render-test.txt`), regress 21/21 (`...-regress-test.txt`), chapter-tags 10/10 (`...-chapter-tags-test.txt`, 327 s). Default regress, both runs (`node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/validate-fix-regress-default-20261106-151925`): `REGRESS PASS: 2 of 2 runs passed. main: PASS (22 of 22 frames), tag-code: PASS (73 of 73 frames)` (`group-validate-fix-regress-default.txt`). The rebuilt-page regress of 20.3 was not repeated in this round (the page was rebuilt with build.cjs, and build.test passed).
+
+Files changed in this round: `kit/tools/storyboard.cjs`, `kit/tools/validate.cjs`, `kit/template/engine/timeline.js`, `kit/tests/validate.test.cjs`, `kit/tests/storyboard.test.cjs`, `kit/tests/timeline.test.cjs`, `kit/README.md` (test counts 491 total, 430 without a browser, 21 files; fixture wording), and this report. Not committed or pushed.
+### 20.10 Review round 2 (the coordinator's list, fixed in full)
+1. **A bad word entry caused a cascade, and a null word a raw JavaScript error.** Six cases from the review, real outputs before the fix: `words[47].text = -1` gave 4 lines (3 of them "time ... is not after the key before it" from the tracks, lights and camera anchors); `words[9].start = -1` repeated the value problem as an "earlier than the previous word" line and gave 2 anchor "before 0" lines; `words[21].end = -1` gave 4 lines; `words[31].start = 9999` gave 5 lines; `words[3] = null` gave the real line plus three raw `Cannot read properties of null (reading 'text')` lines (from the anchor code, which the tracks, lights and camera checks called on a null word); a word missing `start` added a camera "has no usable time" line. The fix, in `tools/storyboard.cjs` (words loop, and the three anchor checks):
+   - each word field is checked once, and a field already reported is not compared again with the others (a negative start gives only its own line; an end before start is checked only when the start is in range);
+   - a start after the end of the video, or out of order, is not used as the "previous" word, so one bad time does not make every later word look out of order;
+   - when any word entry has a problem, the anchor checks (tracks, lights, camera) are skipped, and ONE note says so: `anchor-based checks: not checked, because some entries in "words" have problems (see the words problems above); ...`. The note is filtered out of the problem list, like the other "not checked" notes. Empty or non-list words keep their old notes, which existing tests pin.
+   - the validator (`tools/validate.cjs`) also has a last-resort safety net around the storyboard checks: if one ever throws, the file is reported at `(whole file)` with a plain message that names the bug, instead of a raw error.
+   Valid inputs are unchanged (the same checks run when every word is valid).
+   Exact-count tests, one per case, both at the checker level (`tests/storyboard.test.cjs`, 6 cases: exactly one problem and one note) and at the validator level (`tests/validate.test.cjs`, 6 cases: exactly one problem, path and message exact, no raw text). A CLI test checks that the same word prints one problem line, and that the note is not printed among the problems.
+   Fuzz test (`tests/validate.test.cjs`): 448 bad word entries (one field replaced by 15 values, a field missing, a whole word replaced by 15 values, an extra field; at 7 word positions: 0, 3, 9, 21, 31, 47 and the last word). Checked: the checker never throws, no message contains a raw JavaScript error text (`Cannot read`, `TypeError`, `is not a function`, `is not iterable`, `(reading`, `Invalid array length`), and every validator problem has a path in the documented form.
+2. **Empty path.** `node tools/validate.cjs ""` said "Storyboard file not found: <current folder>". It now prints `An empty path is not a storyboard file. Give the path of a storyboard file.` with the usage line and exits 2. Tests: the function (`main([''])`) and the command line (`runCli('')`). The README's exit-2 description now lists every case: no file, more than one file, a file that does not exist, an empty path, a folder, or a file the system will not read.
+3. **Byte order mark.** Checked every changed and new file under `kit`: only `kit/reports/stage2-report.md` had a BOM (added by my PowerShell writes in the first round). The committed version (`git show HEAD:...`) has none. The BOM was removed from the working copy (first bytes now `# S`, the same as HEAD); the content is otherwise unchanged. No other changed file has a BOM.
+
+Counts after round 2 (each file run alone; logs `render/stage2-logs/group-validate-fix2-node-<name>.txt`): validate 51/51 (was 42), storyboard 21/21 (was 15), timeline 15/15, tracks 28, lights 53, camera 54, anchors 33, colors 33, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, all passing. Total 445 of 445 without a browser.
+
+Browser files, each alone, foreground, free memory 3.8 to 3.9 GB before each: `build.cjs` exit 0 (`group-validate-fix2-build.txt`); build 20/20 (`group-validate-fix2-browser-build-test.txt`); render 10/10 (`...-render-test.txt`); regress 21/21 (`...-regress-test.txt`); chapter-tags 10/10 (`...-chapter-tags-test.txt`, about 5 minutes). Default regress, both runs (`node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/validate-fix2-regress-default-20261106-153725`, log `group-validate-fix2-regress-default.txt`): `REGRESS PASS: 2 of 2 runs passed. main: PASS (22 of 22 frames passed), tag-code: PASS (73 of 73 frames passed)`.
+
+Files changed in round 2: `kit/tools/storyboard.cjs`, `kit/tools/validate.cjs`, `kit/tests/storyboard.test.cjs`, `kit/tests/validate.test.cjs`, `kit/README.md` (test counts 506 total, 445 without a browser; empty-path and exit-2 wording; a "Bad word entries" paragraph), `kit/reports/stage2-report.md` (BOM removed; section 20 counts; this record). Not committed or pushed.
+### 20.11 Review round 3 (the coordinator's list, fixed in full)
+1. **A bad caption word hid unrelated errors.** Before: with `words[2] = null`, the validator skipped the tracks, lights, camera and scene checks as a whole, so `lights.blend = -5`, `camera.mode = 'zzz'` and a bad track key value were not reported. The note that said so was also filtered out, so the CLI never printed it. Now (`tools/validate.cjs`, `checkStoryboardFull`):
+   - every check that does not need word times runs. The other sections are checked on the words with each bad entry replaced by a placeholder (an em dash, which no word anchor can match, with the start time of the word before it, so the order is kept). Valid words are used unchanged, so a valid storyboard is checked exactly as before;
+   - a result that depends on a word time (an anchor that does not match, a key or window out of order, the camera's last key) is not trusted: it is listed under **Not checked**, not reported as a problem. The match is by message (`WORD_TIME_MESSAGE`), which is conservative: a plain-number window with "must be before" is also listed there when words are broken;
+   - the CLI prints, after the problem list, a `Not checked (...)` section: one line per skipped or untrusted check, with its path and the reason. The lines are NOT counted in `N problem(s)`, and the exit code stays 1. The first line is always `words`, which says the word anchors were resolved with the bad entries replaced.
+   Exact output, `words[2] = null`, `lights.blend = -5`, `camera.mode = 'zzz'`, `tracks.wavelength.keys[0].v = 'q'` (`node tools/validate.cjs <file>`, exit 1):
+   ```
+   <file> has 4 problem(s). Each line is PATH: what is wrong and what is allowed.
+     - words[2]: wrong value null (expected an object with text, start and end)
+     - tracks.wavelength.keys[0].v: "v" must be a number (you gave "q")
+     - lights.blend: must be a number above 0 (you gave -5)
+     - camera.mode: only "raw" is supported (you gave "zzz"); named camera shots come in a later step
+
+   Not checked (these were skipped or not trusted because of the problems above. They are not counted as problems. Fix the problems and run again to check them):
+     - words: the word anchors were resolved with the bad caption entries replaced by placeholders, ...
+     - scenes[2].params.backdrop.keys[2].at: depends on word times, ... Checks after this one in the same section were not run.
+     - scenes[3].params.glow_shrink.to: ...
+     - scenes[7].params.first.skin.keys[0].at: ...
+   ```
+   Tests in `tests/validate.test.cjs`: this exact case gives 4 problem lines and the Not checked section (the four paths are checked); `words[2] = null` with `meta.duration = 'x'` and `chapters = []` gives exactly 3 problem lines (`words[2]`, `meta.duration`, `chapters`). The pin from round 2 ("the note is not printed") is replaced by the new behaviour: one word problem, then a Not checked section that is not counted.
+   The storyboard checker (`tools/storyboard.cjs`) is unchanged in this round. Its own word-time note remains for code that calls it directly; the CLI and the loader use the validator's list.
+2. **`[object Object]` in a track value.** `engine/tracks.js` wrote the value with `String(k.v)`. Now a number is written as before (so `NaN` and `Infinity` pins are unchanged), text in JSON quotes, a list as `a list [...]`, and an object as `an object {...}`, with the same wording as `engine/colors.js` `describeKind`. A key-level message that names a field ('"v" must be a number') now gives the field in the path: `tracks.wavelength.keys[0].v`. Tests: `{}` gives `"v" must be a number (you gave an object {})`, and `'q'` gives `(you gave "q")`.
+
+Counts after round 3 (each file run alone; logs `render/stage2-logs/group-validate-fix3-node-<name>.txt`): validate 54/54, storyboard 21/21, timeline 15/15, tracks 28, lights 53, camera 54, anchors 33, colors 33, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, all passing. Total 448 of 448 without a browser.
+
+Browser files, each alone, foreground, free memory 3.85 to 4.0 GB before each: `build.cjs` exit 0 (`group-validate-fix3-build.txt`); build 20/20; render 10/10; regress 21/21; chapter-tags 10/10 (about 5 minutes). Default regress, both runs (`node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/validate-fix3-regress-default-20261106-160033`): `REGRESS PASS: 2 of 2 runs passed. main: PASS (22 of 22 frames passed), tag-code: PASS (73 of 73 frames passed)`. Rebuilt page (`node tools/build.cjs ...`, then `node tools/regress.cjs --cand build/chameleon.html --only main --out render/validate-fix3-regress-rebuilt-20261106-160117`): `REGRESS PASS: 1 of 1 runs passed. main: PASS (22 of 22 frames passed)`.
+
+Files changed in round 3: `kit/tools/validate.cjs` (rewritten flow: `checkStoryboardFull`, `sanitisedWords`, `checkScenes` returns problems and not-checked, the Not checked section in the CLI, key-field paths); `kit/template/engine/tracks.js` (`describeValue`, the `v` message; this is page code, so the browser runs above were repeated); `kit/tests/validate.test.cjs` (pin replaced; four new tests; `problemLines` stops at the Not checked section); `kit/README.md` (Bad word entries, Not checked, exit 1 wording, counts 509 total and 448 without a browser); `kit/reports/stage2-report.md` (counts; this record). Not committed or pushed.
+### 20.12 Review round 4 (the coordinator's list, fixed in full)
+1. **A bad word hid later errors in the same section.** A word anchor that did not resolve made the section's plan stop at that anchor, so later independent errors in the same section (camera keys, camera shake and orbit, lights moods) were dropped with only a vague note. Now (`tools/validate.cjs`, `neutraliseAnchors`): when the words are broken, each word anchor under tracks, lights, camera and scenes that does not resolve against the words is replaced, in a copy of the storyboard, by a plain time: the last time that did resolve earlier in the same section, plus 0.001 s (0 when there is none). Bad plain times are not replaced (they are real problems). Each replacement is listed under Not checked with its path and the time. The section checks then run, and independent errors appear as problems. Exact output for `words[9].start = "x"` with `camera.keys[5].pos = "q"` (one of five such cases; each is its own test):
+   ```
+   has 2 problem(s).
+     - words[9].start: wrong value "x" (expected a number of 0 or more (seconds))
+     - camera.keys[5].pos: must be a list of three numbers [x, y, z] (you gave "q")
+   Not checked (...)
+     - words: the word anchors were resolved with the bad caption entries replaced by placeholders, ...
+     - lights.moods[1].at: the word anchor did not resolve (some caption words have problems), so it was replaced by the plain time ... s ...
+     - camera.keys[1].at: the word anchor did not resolve ...
+     - ...
+   ```
+   The other four cases are `camera.keys[5].ease = "q"`, `camera.shake = 5`, `camera.orbit.radius = 5` and `lights.moods[3].key.colour = 12`; each reports exactly its own problem, plus `words[9].start`. Tests: five exact-output tests in `tests/validate.test.cjs`.
+   Limit: a check that is stopped by a word time ordering (for example a key that is now out of order because of a replaced time) is still listed under Not checked, and the rest of that section is not run for that message.
+2. **A bad word hid a scene's track name.** A scene whose params failed only because of a word time was still counted as failed, so its `params.track` name was not checked. Now only a failure that is not a word time stops the track-name check. Exact output for `words[10].start = "x"` with `scenes[0].params.track = "nope"`: `words[10].start: wrong value "x" ...` and `scenes[0].params.track: no number track named "nope" is defined. The defined tracks are: wavelength. ...` Test: `tests/validate.test.cjs`.
+3. **Two lines for one bad value.** `sets.A = "q"` gave `wrong value "q" (expected a number ...)` and `must be a number (you gave "q")` at the same path. The validator now keeps one line per path (`oneLinePerPath`): the first message, which is the storyboard checker's own. Exact output: one line, `sets.A: wrong value "q" (expected a number (the set's x position))`. A sweep test (`tests/validate.test.cjs`) runs about 150 leaves of the main sections, each set to text, to -1 and to null (450 single-value mutations), and checks that no two problem lines share a path, that every path matches the path rule, and that no raw JavaScript error text appears.
+
+Counts after round 4 (each file run alone; logs `render/stage2-logs/group-validate-fix4-node-<name>.txt`): validate 62/62 (was 54), storyboard 21/21, timeline 15/15, tracks 28, lights 53, camera 54, anchors 33, colors 33, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, all passing. Total 456 of 456 without a browser.
+
+Browser: not re-run this round, because no page code changed (`storyboard.cjs`, `tracks.js` and `timeline.js` are unchanged since round 3, and their browser runs passed then). `build.cjs` was run (exit 0, `group-validate-fix4-build.txt`), because the page is rebuilt from the loader. Default regress, both runs (`--out render/validate-fix4-regress-default-20261106-161307`, log `group-validate-fix4-regress-default.txt`): REGRESS PASS 2 of 2 runs passed. main 22/22 frames, tag-code 73/73 frames. Rebuilt page (`regress --cand build/chameleon.html --only main --out render/validate-fix4-regress-rebuilt-20261106-161351`, log `group-validate-fix4-regress-rebuilt.txt`): REGRESS PASS 1 of 1, 22/22 frames.
+
+Files changed in round 4: `kit/tools/validate.cjs` (`neutraliseAnchors`, `oneLinePerPath`, track-name fix in `checkScenes`, the replacement step in `checkStoryboardFull`); `kit/tests/validate.test.cjs` (import; five independent-error tests; the track-name test; the one-line test; the sweep test; the `problemLines` helper from round 3 unchanged); `kit/README.md` ("Bad word entries" paragraph, counts 517 total and 456 without a browser); `kit/reports/stage2-report.md` (counts, this record). Not committed or pushed.
+### 20.13 Review round 5 (the coordinator's list, fixed in full)
+1. **A replaced time produced a false window problem.** Replaced anchors could make a window or an order check fail on a time that the validator had made up. Fix: the classification is now structural (`tools/validate.cjs`, `replacedDependencies`), not a match on message words. A message goes to Not checked only when its path is a replaced path, or when it is an order or window message (`must be before`, `is not after the key before it`, `must go forward`) and its involved anchors include a replaced path (the key before it, or the other end of its window). Otherwise it is a problem. Exact output (words[10].end = -1 and `scenes[3].window.from` = `{word: "zzz"}`): one problem (`words[10].end`), and `scenes[3].window.from` under Not checked. The same holds for `scenes[1]` with `window.from` replaced and `window.to = "what"` (a malformed value): that one is a problem at `scenes[1].window.to`, and nothing else. Tests: two tests in `tests/validate.test.cjs`.
+2. **The bare word `anchor` moved real errors to Not checked.** The round-4 message list matched the word `anchor`, so plain-time and malformed anchors were demoted. The message list is gone. A bad plain time, a malformed anchor (a bad `occ`, `edge` or `offset`) and any other error stay problems, because a replaced anchor is only one that is well formed and does not resolve. Exact output for each (with words[10].end = -1, so the words problem is also there): `tracks.wavelength.keys[3].at = {"time":-3}`, `lights.moods[2].at = {"time":-3}`, `camera.keys[5].at = {"time":-3}`, `camera.keys[7].at.edge = "middle"`, `scenes[2].window.to = {"time":-3}`, `scenes[0].window.to.occ = 0` — each gives exactly two problems, the words problem and that path. Also an order error between two untouched anchors (`camera.keys[5].at = {"time":1}`) stays a problem. Tests: six tests plus one, in `tests/validate.test.cjs`.
+   Note: the round-5 list named `scenes[0].params.grow.to.occ`, which is a number in the chameleon (not an anchor), so the test uses `scenes[0].window.to.occ`, a real word anchor.
+3. **A bad word can silently shift a later anchor.** Removing a bad entry removes one occurrence of its word, so a later anchor for the same word can resolve without error to a later occurrence. The validator found this only through the false order problems in the probe. Fix: a well-formed word anchor that resolves at or after a bad entry, and shares a word with it (or whose entry has no readable text), is replaced in the same way as an unresolved one, and listed under Not checked with the reason "resolves after a bad caption entry with the same word". The key lookup for "the key before it" also accepts a module's `keys[N]` path.
+4. **Fuzz: problems hidden by two mistakes together (bug 3 of the list).** Bounded fuzz, scratch script `scratchpad/fuzz-r5.cjs` (copy saved as `render/stage2-logs/group-validate-fix5-fuzz-script.txt`), seed 20261106, 2,249 leaves of the storyboard, values q, -1, null, true, 5, {}, [], "middle", {time:-3}, {word:"zzz"}, Infinity. Single mistakes: 5,000 runs. Pairs: 4,997 runs (2,500 at distinct paths, 2,497 in the same section). Each pair is run together, and each mistake alone. Every problem path of a mistake alone must still be present with both applied. Results (`render/stage2-logs/group-validate-fix5-fuzz.txt`): dropped in the same section: 925; dropped across sections: 8 (down from 11 before item 3); dropped to Not checked: 124; raw JavaScript error texts: 0; time limit reached: no (about 140 s).
+   The remaining 8 cross-section drops (round 5) were NOT one mechanism: the round-6 review showed that two mechanisms were mixed up here, and both are now described in section 20.14.
+   Regression test: `tests/validate.test.cjs`, "regression (fuzz): two mistakes in different sections keep each other's problems" (two pairs: sets.A with lights.blend, tracks key value with lights.blend).
+
+Counts after round 5 (each file run alone; logs `render/stage2-logs/group-validate-fix5-node-<name>.txt`): validate 72/72 (was 62), storyboard 21/21, timeline 15/15, tracks 28, lights 53, camera 54, anchors 33, colors 33, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, all passing. Total 466 of 466 without a browser.
+
+Browser: not re-run, because no page code changed (the validator only; `storyboard.cjs`, `tracks.js` and `timeline.js` are unchanged since round 3). Default regress, both runs (`--out render/validate-fix5-regress-default-20261106-163313`, log `group-validate-fix5-regress-default.txt`): REGRESS PASS 2 of 2 runs passed. main 22/22 frames, tag-code 73/73 frames. Rebuilt page (`build.cjs` exit 0, then `regress --cand build/chameleon.html --only main --out render/validate-fix5-regress-rebuilt-20261106-163357`, log `group-validate-fix5-regress-rebuilt.txt`): REGRESS PASS 1 of 1, 22/22 frames.
+
+Files changed in round 5: `kit/tools/validate.cjs` (the classifier `replacedDependencies` and `involvedPaths`; `neutraliseAnchors` with the well-formed check and the shifted check; `sanitisedWords` returns the bad entries; the message-list constant removed; the key lookup); `kit/tests/validate.test.cjs` (import of `checkStoryboardFull`; ten new tests in round 5, one of them the fuzz regression; the earlier tests are unchanged); `kit/README.md` ("Bad word entries", "Known limit", counts 527 total and 466 without a browser); `kit/reports/stage2-report.md` (counts; this record). Not committed or pushed.
+### 20.14 Review round 6 (the coordinator's list, fixed in full; this is round 7 of the cap)
+1. **A bad dependency hid another section's problems (the class, fixed).** Before: a bad `sets` value made the camera plan throw first, so every camera problem vanished silently (no Not checked line). A bad `meta.duration` made the camera plan stop at the end check, hiding its shake and orbit problems. Fix (`tools/validate.cjs`, `checkStoryboardFull`): each section comes from the check that owns it. The structural sections (meta, captions, words, chapters, sets, schema) come from the storyboard as it is. The sections that resolve times (tracks, lights, camera, scenes) come from a copy in which the bad words are replaced, a bad `sets` is replaced by fixed set names, and the duration is switched off for the storyboard checker (its camera end check is done separately). The camera's plan runs once in full, and the end check runs once more on the keys alone (without its shake and orbit), with the real duration. Without a usable duration, the end check is listed under Not checked. A bad tracks section no longer disables the track-name checks: the names are the keys of the tracks section, and without that section each name check is listed under Not checked (`tracks`, `lights.physics.track` and each scene's `params.track`). Exact outputs: `sets.A` set to "q", [], {}, null, {"time":-3} or true, with `camera.shake = 5`, gives exactly two problems (`sets.A`, `camera.shake`); `meta.duration = 1000000` with `camera.orbit.radius = 5` gives the orbit problem and `camera.keys[31].at` (the last key is before the end of a 1,000,000 s video); `meta.duration = "x"` with `camera.shake = 5` gives `meta.duration` and `camera.shake`, and the last-key check is listed under Not checked; `tracks = 5` gives one problem (`tracks`), and the scene and lights track names are listed under Not checked. Tests: ten in `tests/validate.test.cjs` (the six sets values, the orbit case, the two duration cases, the tracks case).
+2. **A word with empty, blank or non-text content gave a false order problem (fixed).** An entry whose text has no words (`""`, `"  "`, `5`, `null`) was recorded with an empty token list, which meant "shares no word", so later anchors were not treated as possibly shifted. Now such an entry has unknown tokens (null), and any later well-formed anchor that resolves at or after it is replaced and listed under Not checked. Exact output for each of the four values: one problem (`words[5].text`). Tests: four, in `tests/validate.test.cjs`.
+3. **The wording of the cause was wrong (fixed in README "Known limits" and in section 20.13).** The round-5 wording said that the 8 cross-section drops came from one mechanism (a routed error stopping a plan). The fuzz showed two different things. (a) In the earlier 5,000-run fuzz, 3 of the 8 were routed errors (replaced or shifted anchors) that stop a scene's module plan before a later malformed anchor in the same scene (confirmed by probe: `scenes[0].params.links.to.occ = "q"` with `words[0].text = []`; the routed `scenes[0].params.shake.ramp_in` error comes first in the plan). (b) A bad word and a bad duration on the same word entry: only the first of the two word problems is listed (one line per word entry; for example `words[133].end = 5` with `meta.duration = 5`). (b) is a reporting policy, not a plan stop. Section 20.13's sentence was corrected accordingly (it now points here).
+4. **Bounded cross-section fuzz, and the acceptance criterion (NOT met).** Acceptance: ZERO dropped cross-section problems. Fixed-seed regression test in `tests/validate.test.cjs` (300 pairs, seed 20261106, both with and without a bad word, sections sets, meta.duration, words, tracks, scenes, camera, lights): zero dropped; the test passes. Larger run, scratch script `scratchpad/fuzz-r6.cjs` (copy in `render/stage2-logs/group-validate-fix6-fuzz-script.txt`), 3,000 pairs, seed 7, 1,500 of them with a bad word, 9,000 validator runs, about 96 s: 5 dropped cross-section problems (mechanism (a): 3 cases, a plan stopped by a routed error in the same scene, lights or tracks; mechanism (b): 2 cases, one line per word entry), 2 dropped same-section problems (the one-error-per-plan limit), 0 raw JavaScript error texts. Results: `render/stage2-logs/group-validate-fix6-fuzz.txt`. Mechanism (a) is NOT fixed in this round: the fix is to re-run a plan after a routed stop, which changes every section plan and is larger than this round. Mechanism (b) is a policy choice (one line per word entry): Jacob should decide whether the second word problem should also be listed.
+
+Counts after round 6 (each file run alone; logs `render/stage2-logs/group-validate-fix6-node-<name>.txt`): validate 87/87 (was 72), storyboard 21/21, timeline 15/15, tracks 28, lights 53, camera 54, anchors 33, colors 33, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, all passing. Total 481 of 481 without a browser.
+
+Browser: not re-run (no page code changed; the validator only). build.cjs exit 0 (`group-validate-fix6-build.txt`). Default regress, both runs (`render/validate-fix6-regress-default-20261106-165446`, log `group-validate-fix6-regress-default.txt`): REGRESS PASS 2 of 2 (main 22/22 frames, tag-code 73/73 frames). Rebuilt page (`render/validate-fix6-regress-rebuilt-20261106-165524`, log `group-validate-fix6-regress-rebuilt.txt`): REGRESS PASS 1 of 1 (22/22 frames).
+
+Files changed in round 6: `kit/tools/validate.cjs` (dependency copy and camera end check; `routeProblem`; two-pass `neutraliseAnchors` with evenly spaced replaced times; unknown tokens for empty text; tracks names from the keys of the tracks section); `kit/tests/validate.test.cjs` (87 tests; the sets, duration, tracks, bad-text and bounded fuzz tests); `kit/README.md` ("Known limits" rewritten; counts 542 total, 481 without a browser); `kit/reports/stage2-report.md` (counts; 20.13 sentence corrected; this record). Not committed or pushed.

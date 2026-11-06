@@ -1,0 +1,6 @@
+{
+  "about": "scenes[1] (light_rays) names a set Q, which is not one of the five sets.",
+  "patch": [
+    { "set": "scenes[1].set", "value": "Q" }
+  ]
+}

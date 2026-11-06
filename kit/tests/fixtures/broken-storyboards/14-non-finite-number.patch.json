@@ -1,0 +1,6 @@
+{
+  "about": "A caption scale of 1e999, which JSON reads as Infinity. Not a usable number.",
+  "patch": [
+    { "set": "captions.active_scale", "value": 1e999 }
+  ]
+}

@@ -43,48 +43,90 @@
     return mod;
   }
 
-  // Turns the storyboard's scene list into built scenes. ctx: { THREE, scene (the three.js scene the groups are added to),
-  // words, sprites, materials (an object the scenes share: a scene may publish a material for a later one, in list order),
-  // shared (an object the scenes share in the same way, for values rather than materials), sets (the storyboard's set
-  // positions, {A, S, L, T, P}: x in the world) }. Returns { update(t), dispose(), scenes: [{type, from, to}] }
-  // where scenes lists the windows in list order.
-  function build(list, ctx) {
+  // Checks every entry of the scenes list without building anything. Every entry is checked, so one call finds every problem
+  // (the page's build stops at the first). ctx: { words, sets }. Returns { entries, errors }:
+  //   ctx.types   optional: the scene types to accept, as { type name: module } (default: the types registered on this page).
+  //               tools/validate.cjs passes its own list, so checking a file does not register anything on the timeline.
+  //   entries[i]  what build needs for entry i: { label, type, from, to, setX, params } (only the entries with no error are complete)
+  //   errors      every problem in list order: { index, label, field, message, error }. field is the path inside the entry: "" for
+  //               the entry itself, otherwise the field's name ("type", "window.from", "set", "params", or an unknown field's name).
+  //               label is the entry's name for messages (for example 'scene "lattice" (scenes[0])'). message is the text build()
+  //               throws, and error is the object build() throws (an AnchorError for an anchor).
+  // Used by build() below and by tools/validate.cjs, so the two cannot disagree.
+  function planList(list, ctx) {
     const sets = ctx.sets || {};
-    const shared = ctx.shared || {};                   // one object for the whole list (see the header)
-    if (!Array.isArray(list)) throw new TimelineError('"scenes" must be a list of scenes (leave it out for none)');
-    const built = [];
+    const registry = ctx.types || types;
+    const entries = [], errors = [];
+    if (!Array.isArray(list)) {
+      const message = '"scenes" must be a list of scenes (leave it out for none)';
+      errors.push({ index: undefined, field: '', message, error: new TimelineError(message) });
+      return { entries, errors };
+    }
     list.forEach((entry, i) => {
       const label = `scene "${entry && typeof entry.type === 'string' ? entry.type : '?'}" (scenes[${i}])`;
-      if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) throw new TimelineError(`scenes[${i}]: a scene must be an object`);
+      const fail = (field, message, error) => errors.push({ index: i, field, message, label, error: error || new TimelineError(message) });
+      if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+        fail('', `scenes[${i}]: a scene must be an object`);
+        return;
+      }
       for (const k of Object.keys(entry)) {
-        if (!ENTRY_FIELDS.includes(k)) throw new TimelineError(`${label}: unknown field "${k}" (allowed: ${ENTRY_FIELDS.join(', ')})`);
+        if (!ENTRY_FIELDS.includes(k)) fail(k, `${label}: unknown field "${k}" (allowed: ${ENTRY_FIELDS.join(', ')})`);
       }
-      if (!Object.prototype.hasOwnProperty.call(types, entry.type)) {
-        throw new TimelineError(`${label}: unknown scene type ${JSON.stringify(entry.type)} (known: ${Object.keys(types).join(', ') || 'none'})`);
+      const known = Object.keys(registry).join(', ') || 'none';
+      if (entry.type === undefined) {
+        fail('type', `${label}: missing "type" (every scene needs a "type" text; the scene types the page knows are: ${known})`);
+      } else if (!Object.prototype.hasOwnProperty.call(registry, entry.type)) {
+        fail('type', `${label}: unknown scene type ${JSON.stringify(entry.type)} (known: ${known})`);
       }
+      // An anchor that does not resolve: the anchor's own error (its text names the label and the field).
+      const resolveAt = (anchor, field) => {
+        try { return anchors.resolve(anchor, ctx.words, `${label} ${field}`); } catch (e) { fail(field, String(e.message), e); return null; }
+      };
+      let from = null, to = null;
       const win = entry.window;
       if (win === null || typeof win !== 'object' || Array.isArray(win) || !('from' in win) || !('to' in win)) {
-        throw new TimelineError(`${label}: "window" needs "from" and "to" anchors`);
+        fail('window', `${label}: "window" needs "from" and "to" anchors`);
+      } else {
+        from = resolveAt(win.from, 'window.from');
+        to = resolveAt(win.to, 'window.to');
+        if (from !== null && to !== null && !(from < to)) {
+          fail('window.from', `${label}: window.from (${from} s) must be before window.to (${to} s)`);
+        }
       }
-      const from = anchors.resolve(win.from, ctx.words, `${label} window.from`);
-      const to = anchors.resolve(win.to, ctx.words, `${label} window.to`);
-      if (!(from < to)) throw new TimelineError(`${label}: window.from (${from} s) must be before window.to (${to} s)`);
       const params = entry.params === undefined ? {} : entry.params;
-      if (params === null || typeof params !== 'object' || Array.isArray(params)) throw new TimelineError(`${label}: "params" must be an object`);
+      const paramsOk = !(params === null || typeof params !== 'object' || Array.isArray(params));
+      if (!paramsOk) fail('params', `${label}: "params" must be an object`);
       // The set's x position: a set name from the storyboard's "sets". Left out = the origin.
       let setX = null;
       if (entry.set !== undefined) {
         if (typeof entry.set !== 'string' || !Object.prototype.hasOwnProperty.call(sets, entry.set)) {
-          throw new TimelineError(`${label}: "set" must name a set from the storyboard's "sets" (${Object.keys(sets).join(', ') || 'none defined'}), you gave ${JSON.stringify(entry.set)}`);
+          fail('set', `${label}: "set" must name a set from the storyboard's "sets" (${Object.keys(sets).join(', ') || 'none defined'}), you gave ${JSON.stringify(entry.set)}`);
+        } else {
+          setX = sets[entry.set];
         }
-        setX = sets[entry.set];
       }
-      const made = types[entry.type].build(params, { THREE: ctx.THREE, words: ctx.words, label, sprites: ctx.sprites, materials: ctx.materials, shared });
-      if (!made || typeof made.update !== 'function' || !made.group) throw new TimelineError(`${label}: build must return { group, update, dispose }`);
-      if (setX !== null) made.group.position.set(setX, 0, 0);
+      entries[i] = { label, type: entry.type, from, to, setX, params: paramsOk ? params : null };
+    });
+    return { entries, errors };
+  }
+
+  // Turns the storyboard's scene list into built scenes. ctx: { THREE, scene (the three.js scene the groups are added to),
+  // words, sprites, materials (an object the scenes share: a scene may publish a material for a later one, in list order),
+  // shared (an object the scenes share in the same way, for values rather than materials), sets (the storyboard's set
+  // positions, {A, S, L, T, P}: x in the world) }. Returns { update(t), dispose(), scenes: [{type, from, to}] }
+  // where scenes lists the windows in list order. The checks are planList() above; the first problem is thrown.
+  function build(list, ctx) {
+    const shared = ctx.shared || {};                   // one object for the whole list (see the header)
+    const checked = planList(list, ctx);
+    if (checked.errors.length) throw checked.errors[0].error;
+    const built = [];
+    checked.entries.forEach(e => {
+      const made = types[e.type].build(e.params, { THREE: ctx.THREE, words: ctx.words, label: e.label, sprites: ctx.sprites, materials: ctx.materials, shared });
+      if (!made || typeof made.update !== 'function' || !made.group) throw new TimelineError(`${e.label}: build must return { group, update, dispose }`);
+      if (e.setX !== null) made.group.position.set(e.setX, 0, 0);
       made.group.visible = false;
       ctx.scene.add(made.group);
-      built.push({ type: entry.type, from, to, group: made.group, update: made.update, dispose: made.dispose });
+      built.push({ type: e.type, from: e.from, to: e.to, group: made.group, update: made.update, dispose: made.dispose });
     });
 
     return {
@@ -102,5 +144,5 @@
     };
   }
 
-  return { register, build, types, TimelineError };
+  return { register, build, planList, types, TimelineError };
 });

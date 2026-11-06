@@ -56,6 +56,18 @@ test('build refuses an unknown scene type, and names the scene and the known typ
     /scene "no_such_scene" \(scenes\[0\]\): unknown scene type "no_such_scene" \(known: /);
 });
 
+test('build says a scene with no type is missing its type (and lists the known types), not "unknown scene type undefined"', () => {
+  const mod = fakeModule(newLog());
+  const list = [{ window: { from: { time: 0 }, to: { time: 5 } } }];
+  assert.throws(() => timeline.build(list, { THREE: {}, scene: fakeScene(), words: WORDS }),
+    err => {
+      assert.match(err.message, /^scene "\?" \(scenes\[0\]\): missing "type" \(every scene needs a "type" text; the scene types the page knows are: /);
+      assert.ok(err.message.includes(mod.type), 'the known types are listed');
+      assert.ok(!/undefined/.test(err.message));
+      return true;
+    });
+});
+
 test('build refuses an unknown field in a scene entry', () => {
   const mod = fakeModule(newLog());
   const list = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, colour: 'red' }];

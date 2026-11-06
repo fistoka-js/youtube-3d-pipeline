@@ -1,0 +1,6 @@
+{
+  "about": "A camera key anchored to a word that is not in the caption words.",
+  "patch": [
+    { "set": "camera.keys[5].at", "value": { "word": "unicorn" } }
+  ]
+}

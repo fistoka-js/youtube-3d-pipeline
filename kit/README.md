@@ -324,14 +324,120 @@ later), so a new template file needs no change to the test. The test also checks
 
 Known (camera group): the literal `61.1` is no longer in the template. The frame clamp in `engine/core.js` and the camera's last key now read one storyboard value (the last key of the camera section, see "Camera"). That value is not the duration (61.03), so this rule would not flag it either way.
 
+## Checking a storyboard (`tools/validate.cjs`)
+
+Run it from the `kit` folder, with the storyboard's path:
+
+```
+node tools/validate.cjs storyboards/chameleon/storyboard.json
+```
+
+- **Exit code 0:** the file is valid. The last line is a short OK line, for example
+  `OK: storyboards/chameleon/storyboard.json is valid (8 scenes, 165 words, 61.03 s, 32 camera keys).`
+- **Exit code 1:** the file is not valid. Every problem the validator can find is printed in one run, one per line,
+  on the error output (stderr), in this form:
+  `  - PATH: what is wrong and what is allowed.`
+  A problem that would otherwise repeat itself is said once (a bad duration is not compared with every word, for example).
+  The checks that do not need caption words still run. The checks that do need word times are listed under "Not checked"
+  (see "Bad word entries" below), so there is no list of follow-on messages.
+- **Exit code 2:** a usage problem, with a plain message and no stack trace: no file given, more than one file given, a file
+  that does not exist, an empty path (`""`), a folder given instead of a file, or a file the system will not read.
+- **Bad JSON** (a missing comma, brace or colon): the path is `(whole file)`, and the line and the column of the mistake
+  are given, for example `(whole file): line 3, column 10: not valid JSON (Expected ':' after property name)`.
+
+**How to read a path.** Dots separate fields. `[n]` is a list item, counted from 0, so `scenes[0]` is the first scene.
+Examples:
+
+- `scenes[3].params.can.color`: the paint can's colour in the fourth scene.
+- `camera.keys[5].at`: the time of the sixth camera key.
+- `tracks.wavelength.keys[3].at`: the anchor of the fourth key of the `wavelength` track.
+- `meta.duration`: the duration in `meta`.
+- `(whole file)`: the file as a whole.
+
+**What is checked.** The same checks the page and the tools run, plus a few more:
+
+- the JSON syntax, and unknown fields in the top level, `meta`, `captions`, `words`, `chapters` and `sets` (the page would
+  ignore them silently; the validator reports them, so a typo such as `meta.fsp` is caught);
+- every section's own check, the page's own code: `tracks`, `lights` and `camera` (`plan()` in each engine file);
+- every scene: its `type` (it must be one of the scene types the page knows; the message lists them), its `window`, its
+  `set` (one of A, S, L, T, P), and its `params`, through the scene module's own `plan()`. The same code runs when the page
+  builds the scene;
+- every word anchor, in every section, resolved against the caption words (a word that is not in the captions, or an
+  `occ` that is too big, is reported with the anchor);
+- track names: a scene's `track` and `lights.physics.track` must name a track in the `tracks` section;
+- scene order: at most one `lattice`; `light_rays` after the `lattice`; `meter_gadget` before `prop_bust` (the README's
+  "Order matters" rule);
+- the camera's last key is at or after the duration;
+- an empty `scenes` list is refused (leave the section out for no scenes).
+
+**The page's own rules are the same code.** `timeline.planList` (in `engine/timeline.js`) checks each scene entry, and
+`build()` on the page throws the first of its problems, so the validator and the page cannot disagree about those.
+Three of the rules are checked by the validator only: the empty `scenes` list, the order of `meter_gadget` and `prop_bust`
+(the page draws the lid with a different material instead of refusing), and the unknown fields in the top-level sections.
+The page does not refuse these, so a file the validator refuses may still load in the page.
+
+**Bad word entries.** A word that is wrong (not an object, text that is not text, a missing or negative time, a start after
+the end of the video, or a start out of order) is reported once, at its own path. Every other check still runs, so an
+unrelated error (a bad `lights.blend`, a bad camera `mode`, a bad track value) is reported too. The words are then used with
+each bad entry replaced by a placeholder that no word anchor can match. A well-formed word anchor that does not resolve
+against those words is replaced by a plain time (the last time that did resolve in its section, plus 0.001 s), so the
+checks after it still run. A well-formed word anchor that resolves, but may have lost an occurrence to a bad entry with the
+same word, is replaced in the same way. Each replaced anchor is listed under **Not checked** with its path and the time.
+A message is listed under **Not checked** (not reported as a problem) only when it depends on a replaced time: it names a
+replaced path, or it is an order or window message whose involved anchors include a replaced path. Everything else is a
+problem: a plain time that is negative, a malformed anchor (a bad `occ`, `edge` or `offset`), or an order error between
+two anchors that were not replaced. One bad value gives one problem line at its path, so `N problem(s)` counts each mistake
+once.
+
+**Known limits.**
+- *One error per plan.* A section's check (a scene module's `plan()`, the camera, tracks or lights) stops at its first error,
+  so a second independent error in the same plan is not reported while the first is present. This is the same without bad
+  words, and it is the only reason a problem of a mistake in one place can be missing when another mistake in the same plan
+  is present.
+- *Bad dependencies.* A bad `sets` value, a bad `meta.duration`, a bad tracks section and a bad word text no longer hide other
+  sections' problems. Each is replaced in a copy for the checks that use it, and the dependent check is listed under Not
+  checked when it cannot run (for example, the last-key-versus-duration check when the duration is not a number above 0). The
+  camera's end check runs on the keys alone, so a shake or orbit problem cannot hide it.
+- *A routed stop.* With bad words, a replaced anchor can produce an order or window message that is listed under Not checked.
+  That message still stops its plan (see the first point), so an independent error later in the same plan can be missing
+  from the output. The bounded cross-section fuzz (validate.test.cjs, 300 pairs, fixed seed) finds none, but a larger
+  run (3,000 pairs) finds a few such cases; the numbers are in report section 20.14.
+- *One line per word entry.* A word entry with two bad values reports the first in document order, so the second is not
+  listed (for example, an end before its start and a start after the end of the video).
+
+**Not checked.** After the problems, the CLI prints a `Not checked` section: one line per check that was skipped or not
+trusted, with its path. These lines are not counted in the `N problem(s)` total, and they do not change the exit code (1
+when there are problems). The first line of the section is `words`, which says the word anchors were resolved with the bad
+entries replaced. Fix the problems, then run the validator again to check the listed items.
+
+**What it does NOT check.** The picture (whether a shot or colour looks right); whether the voice file exists (the render
+checks that); whether a scene's window lies inside the video (the page shows nothing outside it); and what a check does
+after its first problem: a scene's params and the camera's keys stop at the first bad value in that one section, so a
+second bad value in the same scene or camera shows up only after the first is fixed.
+
+**The tools use the same checks.** `tools/build.cjs`, `tools/render.cjs` and `tools/regress.cjs` load a storyboard
+through `tools/storyboard.cjs`, which runs the validator too. A file that fails here is refused by those tools as well,
+with the same messages.
+
+**The schema.** `schema/storyboard.schema.json` is the JSON Schema of a whole storyboard. It is generated by
+`node tools/make-storyboard-schema.cjs` from the scene modules' `schema` objects and the engine's `schema` objects, so
+the two cannot drift; `tests/validate.test.cjs` checks that the file equals what the generator makes. Do not edit it by
+hand: change the module, then run the generator.
+
+**Broken examples.** `tests/fixtures/broken-storyboards/` holds 21 files: `00-control-valid.patch.json` (the valid control),
+`01-…` to `18-…` (18 patch files, each a small patch on the chameleon storyboard, whose `about` line says what is broken),
+`19-bad-json.txt` (a raw file with a syntax error), and `expected.json`. So there are 19 broken storyboards (the 18 patches
+and the bad-JSON file) and one control. `expected.json` says, for each file, the exit code, the path and the message fragment
+the CLI must print.
+
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 446 tests in twenty files: `tests/anchors.test.cjs` (33),
-`tests/tracks.test.cjs` (28), `tests/wavelength-track.test.cjs` (12), `tests/colors.test.cjs` (33), `tests/timeline.test.cjs` (14), `tests/prop-bust.test.cjs` (18),
+From the `kit` folder, run `npm test`. There are 542 tests in twenty-one files: `tests/anchors.test.cjs` (33),
+`tests/tracks.test.cjs` (28), `tests/wavelength-track.test.cjs` (12), `tests/colors.test.cjs` (33), `tests/timeline.test.cjs` (15), `tests/prop-bust.test.cjs` (18),
 `tests/meter-gadget.test.cjs` (17), `tests/interaction.test.cjs` (17), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
-`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (13), `tests/character-stage.test.cjs` (19), `tests/layer-stack.test.cjs` (18),
-`tests/character-pair.test.cjs` (20), `tests/lattice.test.cjs` (16), `tests/light-rays.test.cjs` (20), `tests/lights.test.cjs` (53) and `tests/camera.test.cjs` (54). That is 385 tests without a
-browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera) and 61 with one (build,
+`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (21), `tests/character-stage.test.cjs` (19), `tests/layer-stack.test.cjs` (18),
+`tests/character-pair.test.cjs` (20), `tests/lattice.test.cjs` (16), `tests/light-rays.test.cjs` (20), `tests/lights.test.cjs` (53), `tests/camera.test.cjs` (54) and `tests/validate.test.cjs` (87). That is 481 tests without a
+browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera, validate) and 61 with one (build,
 chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
@@ -714,7 +820,7 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
   so `meter_gadget` must come before `prop_bust` in the list. A test checks this for the chameleon storyboard.
 - The storyboard checker (`tools/storyboard.cjs`) checks the shape of each entry (a `type` text, and `set` as one of the five
   names) and the `sets` (all five, numbers). The full check of each scene's params is done by the module when the page is
-  built; `validate.cjs` (a later stage) will do more.
+  built, and by `tools/validate.cjs` (see "Checking a storyboard").
 
 ### The scene types
 
@@ -928,4 +1034,4 @@ The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load
 | `lights` | page: the lighting (see "Lights"): the moods, the physics tint, the rivals' flash and the finale rim. Read by `engine/lights.js` before the legacy scene is built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
 | `camera` | page: the camera (see "Camera"): the path, the view, the shake and the finale orbit. Read by `engine/camera.js` before the scenes are built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page, with the words, the sets and the duration. |
 | `tracks` | page: the named number tracks (see "Number tracks"). Defined by `engine/core.js` before any scene is built. Left out = none. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
-| `scenes` | page: the scene list (see "Scene catalogue"). Each entry's `type`, `window` and `set` are read by `engine/timeline.js`; each scene's `params` by its module. Checker: the shape of each entry, and `set` must be one of the five set names. |
+| `scenes` | page: the scene list (see "Scene catalogue"). Each entry's `type`, `window` and `set` are read by `engine/timeline.js`; each scene's `params` by its module. Checker: `tools/validate.cjs` (the whole entry, each scene's params, the order rules); `tools/storyboard.cjs` checks the shape of each entry and that `set` is one of the five set names. |

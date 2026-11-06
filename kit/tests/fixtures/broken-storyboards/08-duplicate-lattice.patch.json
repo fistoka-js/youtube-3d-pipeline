@@ -1,0 +1,6 @@
+{
+  "about": "A second lattice scene at the end of the list (a copy of scenes[0]). Only one lattice is allowed.",
+  "patch": [
+    { "append": "scenes[0]" }
+  ]
+}

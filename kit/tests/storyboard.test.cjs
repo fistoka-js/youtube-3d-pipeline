@@ -178,3 +178,41 @@ test('the scenes list is optional, but when it is there each entry needs a type 
   sb.scenes = [{ type: 'prop_bust' }, { window: {} }];
   assert.ok(validateStoryboard(sb).some(p => /^scenes\[1\]: missing|^scenes\[1\]: wrong value/.test(p)), 'an entry without a type is refused');
 });
+
+// "not checked" lines are notes that a section was skipped because of another problem; they are not problems of their own.
+const problemsOnly = list => list.filter(p => !/: not checked, because /.test(p));
+
+test('a non-positive duration is one problem: the word times are not compared with it, word by word', () => {
+  const sb = clone(loadStoryboard(SB_FILE).data);
+  sb.meta.duration = -5;
+  const errs = problemsOnly(validateStoryboard(sb));
+  assert.deepEqual(errs, ['meta.duration: wrong value -5 (expected a number above 0 (seconds))']);
+});
+
+test('an empty word list gives the words problem and no anchor problems in tracks, lights or camera', () => {
+  const sb = clone(loadStoryboard(SB_FILE).data);
+  sb.words = [];
+  const errs = problemsOnly(validateStoryboard(sb));
+  assert.deepEqual(errs, ['words: wrong value [] (expected a non-empty list of words)']);
+});
+
+// Each bad word gives exactly its own problem. The anchor checks (tracks, lights, camera) are skipped, and one note says so.
+const WORD_STORY_CASES = [
+  ['words[47].text = -1', d => { d.words[47].text = -1; }, 'words[47].text: wrong value -1 (expected a non-empty string)'],
+  ['words[9].start = -1', d => { d.words[9].start = -1; }, 'words[9].start: wrong value -1 (expected a number of 0 or more (seconds))'],
+  ['words[21].end = -1', d => { d.words[21].end = -1; }, 'words[21].end: wrong value -1 (expected a number of 0 or more (seconds))'],
+  ['words[31].start = 9999', d => { d.words[31].start = 9999; }, 'words[31].start: 9999 is after the end of the video (61.03 s)'],
+  ['words[3] = null', d => { d.words[3] = null; }, 'words[3]: wrong value null (expected an object with text, start and end)'],
+  ['words[3] without start', d => { delete d.words[3].start; }, 'words[3].start: missing (expected a number of 0 or more (seconds))'],
+];
+for (const [name, mutate, expected] of WORD_STORY_CASES) {
+  test(`a bad word (${name}) gives exactly one problem here, and one note that the anchor checks were skipped`, () => {
+    const sb = clone(loadStoryboard(SB_FILE).data);
+    mutate(sb);
+    const all = validateStoryboard(sb);
+    assert.deepEqual(problemsOnly(all), [expected], all.join(' | '));
+    const notes = all.filter(p => /anchor-based checks: not checked/.test(p));
+    assert.equal(notes.length, 1, 'one note for the anchor checks');
+    assert.ok(all.every(p => !/Cannot read|TypeError/.test(p)), 'no raw JavaScript error');
+  });
+}

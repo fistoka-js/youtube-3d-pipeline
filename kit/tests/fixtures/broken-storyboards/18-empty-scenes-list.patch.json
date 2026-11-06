@@ -1,0 +1,6 @@
+{
+  "about": "The scenes list is empty. Leave the section out for no scenes.",
+  "patch": [
+    { "set": "scenes", "value": [] }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "about": "scenes[2] has a type the page does not know. The error lists the known types.",
+  "patch": [
+    { "set": "scenes[2].type", "value": "hologram" }
+  ]
+}

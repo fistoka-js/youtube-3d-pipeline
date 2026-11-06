@@ -1,0 +1,6 @@
+{
+  "about": "A caption spacing of -0.5 em. Spacing cannot be negative.",
+  "patch": [
+    { "set": "captions.gap_em", "value": -0.5 }
+  ]
+}
