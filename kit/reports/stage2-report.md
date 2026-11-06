@@ -2225,3 +2225,86 @@ Counts after round 6 (each file run alone; logs `render/stage2-logs/group-valida
 Browser: not re-run (no page code changed; the validator only). build.cjs exit 0 (`group-validate-fix6-build.txt`). Default regress, both runs (`render/validate-fix6-regress-default-20261106-165446`, log `group-validate-fix6-regress-default.txt`): REGRESS PASS 2 of 2 (main 22/22 frames, tag-code 73/73 frames). Rebuilt page (`render/validate-fix6-regress-rebuilt-20261106-165524`, log `group-validate-fix6-regress-rebuilt.txt`): REGRESS PASS 1 of 1 (22/22 frames).
 
 Files changed in round 6: `kit/tools/validate.cjs` (dependency copy and camera end check; `routeProblem`; two-pass `neutraliseAnchors` with evenly spaced replaced times; unknown tokens for empty text; tracks names from the keys of the tracks section); `kit/tests/validate.test.cjs` (87 tests; the sets, duration, tracks, bad-text and bounded fuzz tests); `kit/README.md` ("Known limits" rewritten; counts 542 total, 481 without a browser); `kit/reports/stage2-report.md` (counts; 20.13 sentence corrected; this record). Not committed or pushed.
+
+## 21. Final checks: every-0.5 s regression, full render (2 and 4 chunks), and render times
+
+### 21.1 What was run (plain language, commands in order)
+1. **Whole-video regression, every 0.5 s (step A).** `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --every 0.5 --out render/stage2-final-every0.5 > render/stage2-logs/final-regress-every0.5.txt`. Two runs, tolerance 0, max 0 % differing pixels.
+2. **Full render, 2 chunks (step B).** `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 2 --out render/chameleon-1080-stage2.mp4`. Log: `render/stage2-logs/final-render-2chunks.txt`.
+3. **Full render, 4 chunks, stage 2 code (step C, like-for-like with stage 1).** `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 4 --out render/chameleon-1080-stage2-4chunks.mp4`. Log: `render/stage2-logs/final-render-4chunks.txt`.
+4. **File checks.** ffprobe and ffmpeg (`framemd5` per frame, `psnr` per frame), on the stage 1 file and both stage 2 files.
+
+Each render and regress was run one at a time. The first 2-chunk render was started in the background and the system stopped it for low memory (see 21.6). It was rerun in the foreground. The 4-chunk render was run in the foreground.
+
+### 21.2 Step A result: every-0.5 s regression (zero differing pixels)
+- Log: `kit/render/stage2-logs/final-regress-every0.5.txt`. Output: `kit/render/stage2-final-every0.5/main/` and `.../tag-code/` (each has `regress-report.json`).
+- Regression: 540x960, tolerance 0, max 0 % pixels (strict: identical render).
+- **main** (chapter tag line hidden in both pages): **PASS, 123 of 123 frames, 0 differing pixels.** The 123 timestamps are every 0.5 s from 0 to 61.0 s.
+- **tag-code** (chapter tag line visible in both pages, kit setting forced to true in memory): **PASS, 174 of 174 frames, 0 differing pixels.** The 174 timestamps are 123 standard + 51 tag probes from 17 chapters (no probe was already in the standard list). The tool printed this count itself: `tag-code run: 174 timestamps = 123 standard + 51 tag probes`.
+- Final lines of the log: `REGRESS PASS: 2 of 2 runs passed.`, `main: PASS (123 of 123 frames passed)`, `tag-code: PASS (174 of 174 frames passed)`. The log has no FAIL line.
+
+### 21.3 Render results
+The three `RENDER_DONE` lines, copied from the logs:
+
+```
+stage 1, 4 chunks:  RENDER_DONE frames=1831 seconds=109.7 fps=16.69 chunks=4 ... out=render/chameleon-1080.mp4 bytes=49964532
+stage 2, 2 chunks:  RENDER_DONE frames=1831 seconds=143.9 fps=12.73 chunks=2 ... out=render/chameleon-1080-stage2.mp4 bytes=49946974
+stage 2, 4 chunks:  RENDER_DONE frames=1831 seconds=112.1 fps=16.34 chunks=4 ... out=render/chameleon-1080-stage2-4chunks.mp4 bytes=49973791
+```
+
+All four worker logs of each render say `"pageErrors": "none"`. No FAILED line in either stage 2 log.
+
+| Render | Chunks | Time (s) | fps | File size (bytes) | Log |
+|---|---|---|---|---|---|
+| Stage 1 (reference, from section 2.4) | 4 | 109.7 | 16.69 | 49,964,532 | `render/chameleon-1080.log` |
+| Stage 2, 2 chunks | 2 | 143.9 | 12.73 | 49,946,974 | `render/stage2-logs/final-render-2chunks.txt` |
+| Stage 2, 4 chunks (like-for-like) | 4 | 112.1 | 16.34 | 49,973,791 | `render/stage2-logs/final-render-4chunks.txt` |
+
+**The 2-chunk time (143.9 s) is NOT comparable to the older 4-chunk time (109.7 s).** Two chunks means two Chrome windows at once instead of four, so the render has less parallel work and less memory in use. The like-for-like pair is the two 4-chunk runs: stage 1 109.7 s, stage 2 112.1 s (about 2.4 s, or 2 %, slower). Each figure is one run; I did not repeat them, so the 2.4 s difference may be run-to-run noise and is not shown to come from the code.
+
+**Old reference baseline, skipped.** `tools/render.cjs` renders only `kit/template/index.html` (its page is set in `tools/common.cjs`). It has no option for `render_test/index.html`, and I did not change the tool. So no reference 2-chunk baseline was made.
+
+### 21.4 File comparison: stage 1 against stage 2 (method and numbers)
+**Method.** The same method as stage 1 section 2.4: ffprobe for size, frame rate, frame count (`-count_frames`) and the length of video and audio. Then the decoded frames of each file were compared one by one (ffmpeg `-f framemd5`: one hash per decoded frame), and per-frame PSNR (ffmpeg `psnr` filter). PSNR is a measure of how close two frames are; `inf` means identical. The stage 1 file was not overwritten.
+
+| Item | `chameleon-1080.mp4` (stage 1, 4 chunks) | `chameleon-1080-stage2.mp4` (2 chunks) | `chameleon-1080-stage2-4chunks.mp4` (4 chunks) |
+|---|---|---|---|
+| Codec, profile, pixel format | H.264 High, yuv420p | same | not checked (see 21.5) |
+| Size | 1080x1920 | 1080x1920 | 1080x1920 |
+| Frame rate | 30/1 | 30/1 | 30/1 |
+| Frames (`nb_read_frames`) | 1831 | 1831 | 1831 |
+| Video length | 61.033333 s | 61.033333 s | 61.033333 s |
+| Audio length | 61.030000 s (AAC, 48000 Hz, 1 channel) | 61.030000 s (same) | 61.030000 s (same) |
+| File size (bytes) | 49,964,532 | 49,946,974 | 49,973,791 |
+
+**Result.** The metadata matches: same frame count (1831), same duration, same size, frame rate and audio format. The files are **not byte-identical**: `cmp` reports a difference, and the 2-chunk file is 17,558 bytes smaller than stage 1.
+
+**Decoded picture content (every frame, hash and PSNR):**
+
+| Pair | Identical frames | Different frames | Lowest PSNR of a differing frame | Mean PSNR of differing frames |
+|---|---|---|---|---|
+| Stage 1 vs stage 2, 2 chunks | 285 of 1831 | 1546 | 39.12 dB | 52.40 dB |
+| Stage 1 vs stage 2, 4 chunks | 566 of 1831 | 1265 | 41.15 dB | 63.32 dB |
+| Stage 2, 2 chunks vs stage 2, 4 chunks | 284 of 1831 | 1547 | not measured | not measured |
+
+Frames 0 to 8 (the first 9 frames, counting from 0) are identical in the stage 1 vs 2-chunk pair. From frame 9 on, many frames differ. Of the 1546 differing frames of the 2-chunk pair, 465 have PSNR below 45 dB, and the rest are between 45 dB and 101.6 dB. The differences are small in size but present in many frames; I did not measure how many pixels changed in each frame.
+
+**What the differences are, as far as measured.** The chunk boundaries do not explain all of them, and they do not show one clean pattern either. Frames are counted from 0. The 2-chunk file has one boundary, at frame 916. The 4-chunk file has three, at frames 458, 916 and 1373 (from `round(k * 1831 / chunks)` in `tools/render.cjs`). For the 21 frames around each boundary (boundary minus 10 to plus 10): stage 1 vs 2-chunk, window 916 has 11 identical frames and its differing frames average 45.20 dB (the whole 2-chunk pair averages 52.40 dB). Stage 1 vs 4-chunk: window 458 has 12 identical frames and averages 77.88 dB; window 916 has 11 identical frames and averages 59.02 dB (the whole pair averages 63.32 dB); window 1373 has 10 identical frames and averages 59.62 dB. So the 916 window is below the file average in both pairs, and the 458 window is above it, which is not one consistent boundary effect. The 4-chunk stage 2 file also differs from the 4-chunk stage 1 file, so the chunk count is not the only factor. I did **not** isolate the cause. The likely cause is run-to-run variation in the capture or the encoder. The stage 1 report (section 2.4) recorded that two renders of the same unchanged reference code were not byte-identical (691 of 1831 frames identical in round 2). To check this for stage 2, one would render the same code twice and compare; I did not do that.
+
+**Pixel evidence that does hold.** The every-0.5 s regression (21.2) is the proof that the page draws identically to the reference at 123 and 174 timestamps. The MP4 comparison above is a different check, on encoded files, and does not replace it.
+
+### 21.5 Checks that were NOT run
+- ffprobe codec and pixel-format details were printed for the stage 1 and 2-chunk files only; the 4-chunk file was checked for size, frame rate, frame count, duration and audio (not for profile or pixel format).
+- No repeat render was made, so the run-to-run variation of stage 2 is not measured.
+- Pixel-count checks of the caption and tag bands (stage 1 section 2.4 style) were not repeated on these files; the frame hashes and PSNR above cover the whole frame.
+
+### 21.6 Anything unexpected
+- **First 2-chunk render stopped by the system.** The first background attempt was stopped by Claude Code because the system was critically low on memory while the session was idle (the note said this was not a fault of the command). Its log was empty and no MP4 was written. The main conversation then ran the same command again in the foreground, and that run completed (RENDER_DONE above). Memory readings (Win32_OperatingSystem FreePhysicalMemory): 4.32 GB before the every-0.5 s regression, 4.49 GB before the first 2-chunk attempt, 5.17 GB before the frame checks, 5.36 GB before the 4-chunk render. No reading was taken before the foreground 2-chunk rerun by this agent.
+- **Chrome processes already running.** 20 Chrome processes were running before any job started. They were not stopped.
+- **README.** Checked, not changed. Its chunk note (`README.md` around line 126) describes the earlier 4-chunk attempt that did not finish, which is still true as history.
+
+### 21.7 Files changed in this section
+- Changed: `kit/reports/stage2-report.md` (this section 21 only).
+- New (generated, not in git): `kit/render/chameleon-1080-stage2.mp4` (2-chunk render), `kit/render/chameleon-1080-stage2-4chunks.mp4`, `kit/render/stage2-final-every0.5/` (main and tag-code regress output), logs `kit/render/stage2-logs/final-regress-every0.5.txt`, `kit/render/stage2-logs/final-render-2chunks.txt`, `kit/render/stage2-logs/final-render-4chunks.txt`. The frame hash and PSNR files were written to the scratchpad folder, not the project.
+- Not changed: `kit/render/chameleon-1080.mp4` (stage 1), `kit/README.md`, `render_test\`, the Pexels repo, any tool file.
+- Not committed or pushed.
