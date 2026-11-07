@@ -175,3 +175,52 @@ test('an empty scene list builds a timeline that shows nothing', () => {
   tl.update(5);
   assert.deepEqual(tl.scenes, []);
 });
+
+test('the strict flags "overlap" and "length_ok" are accepted (true and false) and ignored for drawing: same windows, same params, same visibility', () => {
+  const mod = fakeModule(newLog());
+  const plain = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, params: { k: 1 } },
+    { type: mod.type, window: { from: { word: 'one' }, to: { word: 'two' } }, params: { k: 2 } }];
+  const flagged = plain.map((e, i) => ({ ...e, overlap: i === 0, length_ok: false }));
+  const ctx = () => ({ THREE: {}, words: WORDS, sets: {} });
+  assert.deepEqual(timeline.planList(flagged, { words: WORDS, sets: {} }).errors, [], 'no problem with the flags');
+  const a = timeline.planList(plain, { words: WORDS, sets: {} }).entries;
+  const b = timeline.planList(flagged, { words: WORDS, sets: {} }).entries;
+  assert.deepEqual(b.map(e => [e.from, e.to, e.params]), a.map(e => [e.from, e.to, e.params]));
+  const la = newLog(), lb = newLog();
+  const ma = fakeModule(la), mb = fakeModule(lb);
+  const sa = fakeScene(), sb = fakeScene();
+  const ta = timeline.build(plain.map(e => ({ ...e, type: ma.type })), { ...ctx(), scene: sa });
+  const tb = timeline.build(flagged.map(e => ({ ...e, type: mb.type })), { ...ctx(), scene: sb });
+  for (const t of [0, 0.5, 1.5, 2.5, 4, 6]) {
+    ta.update(t); tb.update(t);
+    assert.deepEqual(sb.children.map(g => g.visible), sa.children.map(g => g.visible), `visibility at t=${t}`);
+  }
+  assert.deepEqual(lb.built.map(x => x.params), la.built.map(x => x.params), 'the scene modules get the same params');
+});
+
+test('a strict flag that is not true or false is refused with a path-named message (both flags, and the page build throws it)', () => {
+  const mod = fakeModule(newLog());
+  for (const f of ['overlap', 'length_ok']) {
+    const list = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, [f]: 'yes' }];
+    const pl = timeline.planList(list, { words: WORDS, sets: {} });
+    assert.equal(pl.errors.length, 1);
+    assert.equal(pl.errors[0].field, f);
+    assert.equal(pl.errors[0].message, `scene "${mod.type}" (scenes[0]): "${f}" must be true or false (you gave "yes")`);
+    assert.throws(() => timeline.build(list, { THREE: {}, scene: fakeScene(), words: WORDS }), new RegExp(`"${f}" must be true or false`));
+  }
+});
+
+test('a near miss of a flag name gets a hint; any other unknown field gets the same message as before (no hint)', () => {
+  const mod = fakeModule(newLog());
+  const one = f => timeline.planList([{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, [f]: true }], { words: WORDS, sets: {} }).errors[0].message;
+  assert.equal(one('overlp'), `scene "${mod.type}" (scenes[0]): unknown field "overlp" (allowed: type, window, set, params). Did you mean "overlap"? (it is a flag: true or false)`);
+  assert.equal(one('lenght_ok'), `scene "${mod.type}" (scenes[0]): unknown field "lenght_ok" (allowed: type, window, set, params). Did you mean "length_ok"? (it is a flag: true or false)`);
+  assert.equal(one('colour'), `scene "${mod.type}" (scenes[0]): unknown field "colour" (allowed: type, window, set, params)`);
+});
+
+test('the unknown-field message is unchanged: it still lists only the four fields (the flags are not in that list)', () => {
+  const mod = fakeModule(newLog());
+  const list = [{ type: mod.type, window: { from: { time: 0 }, to: { time: 5 } }, colour: 'red' }];
+  const pl = timeline.planList(list, { words: WORDS, sets: {} });
+  assert.equal(pl.errors[0].message, `scene "${mod.type}" (scenes[0]): unknown field "colour" (allowed: type, window, set, params)`);
+});

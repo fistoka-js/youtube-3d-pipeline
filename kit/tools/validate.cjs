@@ -1,8 +1,11 @@
 // The storyboard validator. Run from the kit folder:
-//   node tools/validate.cjs <storyboard.json>
+//   node tools/validate.cjs <storyboard.json> [--strict]
 // Exit codes: 0 = valid (one OK line); 1 = not valid (every problem is listed, and the checks that could not be trusted are
 // listed under "Not checked"); 2 = usage error (no file, more than one file, an empty path, a folder, a file that does not
-// exist or cannot be read).
+// exist or cannot be read, an unknown option).
+// --strict also runs the stage 2 handoff rules in tools/validate-strict.cjs (overlap, scene lengths, coverage of every second).
+// The flags of those rules ("overlap": true and "length_ok": true on a scene) are accepted by the page and by normal mode (they
+// must be true or false), and only --strict reads them for the rules. The page ignores them for drawing.
 //
 // Each problem is one line: PATH: what is wrong, and what is allowed. The path rule is the same everywhere in the kit:
 //   dots for fields, [n] for list items counted from 0, for example scenes[3].params.can.color, camera.keys[5].at,
@@ -35,6 +38,7 @@ const camera = require('../template/engine/camera.js');
 const timeline = require('../template/engine/timeline.js');
 const { buildStoryboardSchema } = require('./make-storyboard-schema.cjs');
 const { typeMap, moduleFor } = require('./scene-modules.cjs');
+const strictRules = require('./validate-strict.cjs');
 
 const WHOLE = '(whole file)';
 // Sections the page checks with its own plan(), so the unknown-field walk leaves them to those plans.
@@ -63,7 +67,9 @@ const WHY_SHIFTED = 'the word anchor resolves after a bad caption entry with the
   'so its time may be wrong; checks that depend on this time are not trusted';
 const WHY_REPLACED = time => `the word anchor did not resolve (some caption words have problems), so it was replaced by the plain time ${time} s ` +
   'for these checks; checks that depend on this time are not trusted';
-const USAGE = 'Usage: node tools/validate.cjs <storyboard.json>\n' +
+const USAGE = 'Usage: node tools/validate.cjs <storyboard.json> [--strict]\n' +
+  '  --strict: also check the stage 2 handoff rules: overlap (flag "overlap": true, at most 4 s, at most 2 scenes at once),\n' +
+  '  scene lengths (1 s to 20 s unless "length_ok": true) and coverage of every second of the video. Stage 4 must use --strict.\n' +
   '  Exit 0: valid. Exit 1: not valid (every problem is listed, one per line, as PATH: what is wrong). Exit 2: usage error.\n';
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -482,6 +488,19 @@ function checkStoryboard(data) {
   return checkStoryboardFull(data).problems;
 }
 
+// Strict mode (--strict): the normal checks, then the strict rules from tools/validate-strict.cjs. Same result shape as checkStoryboardFull.
+function checkStoryboardStrict(data) {
+  const normal = checkStoryboardFull(data);
+  const wordsProblem = normal.problems.some(isWordsPath);
+  let strict;
+  try {
+    strict = strictRules.checkStrict(data, { wordsProblem });
+  } catch (e) {
+    strict = { problems: [{ path: WHOLE, message: `the strict checks could not finish (a bug in tools/validate-strict.cjs: ${String(e.message).split('\n')[0]})` }], notChecked: [] };
+  }
+  return { problems: [...normal.problems, ...strict.problems], notChecked: [...normal.notChecked, ...strict.notChecked] };
+}
+
 // The same problems as checkStoryboard, as the text tools/storyboard.cjs puts in its errors ("path: what is wrong").
 function problemList(data) {
   return checkStoryboard(data).map(p => `${p.path}: ${p.message}`);
@@ -507,8 +526,16 @@ const formatProblem = p => `${p.path}: ${p.message}`;
 
 function main(argv, out = process.stdout, err = process.stderr) {
   if (argv.length === 1 && (argv[0] === '--help' || argv[0] === '-h')) { out.write(USAGE); return 0; }
-  if (argv.length !== 1) { err.write(USAGE); return 2; }
-  const file = argv[0];
+  // Options may come before or after the file. --strict may be given once; any other option that starts with "-" is refused.
+  const strictCount = argv.filter(a => a === '--strict').length;
+  if (strictCount > 1) { err.write(`--strict was given ${strictCount} times. Give it once.\n${USAGE}`); return 2; }
+  const strict = strictCount === 1;
+  const rest = argv.filter(a => a !== '--strict');
+  const unknown = rest.find(a => a.startsWith('-') && a.length > 1);
+  if (rest.some(a => a === '--help' || a === '-h')) { err.write(`"--help" must be given alone: it prints the usage and does nothing else.\n${USAGE}`); return 2; }
+  if (unknown !== undefined) { err.write(`Unknown option "${unknown}". The options are --strict and --help (--help must be given alone).\n${USAGE}`); return 2; }
+  if (rest.length !== 1) { err.write(USAGE); return 2; }
+  const file = rest[0];
   // An empty path is not a file. Without this check, the empty path would name the current folder in the message below.
   if (file.trim() === '') { err.write(`An empty path is not a storyboard file. Give the path of a storyboard file.\n${USAGE}`); return 2; }
   if (!fs.existsSync(file)) { err.write(`Storyboard file not found: ${path.resolve(file)}\n${USAGE}`); return 2; }
@@ -529,7 +556,7 @@ function main(argv, out = process.stdout, err = process.stderr) {
     err.write(`${file} has 1 problem:\n  - ${formatProblem(syntaxProblem(text, e))}\n`);
     return 1;
   }
-  const { problems, notChecked } = checkStoryboardFull(data);
+  const { problems, notChecked } = strict ? checkStoryboardStrict(data) : checkStoryboardFull(data);
   if (problems.length || notChecked.length) {
     let msg = problems.length
       ? `${file} has ${problems.length} problem(s). Each line is PATH: what is wrong and what is allowed.\n` +
@@ -545,10 +572,11 @@ function main(argv, out = process.stdout, err = process.stderr) {
   }
   const scenes = Array.isArray(data.scenes) ? data.scenes.length : 0;
   const camTxt = data.camera.mode === 'named' ? `${data.camera.segments.length} named camera shots` : `${data.camera.keys.length} camera keys`;
-  out.write(`OK: ${file} is valid (${scenes} scenes, ${data.words.length} words, ${data.meta.duration} s, ${camTxt}).\n`);
+  out.write(`OK: ${file} is valid (${scenes} scenes, ${data.words.length} words, ${data.meta.duration} s, ${camTxt}).` +
+    `${strict ? ' Strict checks (--strict) passed.' : ''}\n`);
   return 0;
 }
 
-module.exports = { checkStoryboard, checkStoryboardFull, problemList, formatProblem, syntaxProblem, main, WHOLE };
+module.exports = { checkStoryboard, checkStoryboardFull, checkStoryboardStrict, problemList, formatProblem, syntaxProblem, main, WHOLE };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

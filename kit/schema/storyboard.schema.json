@@ -269,6 +269,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_character_pair"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -303,6 +311,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_character_stage"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -337,6 +353,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_interaction"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -371,6 +395,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_lattice"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -405,6 +437,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_layer_stack"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -439,6 +479,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_light_rays"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -473,6 +521,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_meter_gadget"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           },
@@ -507,6 +563,14 @@
               },
               "params": {
                 "$ref": "#/$defs/scene_prop_bust"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
           }

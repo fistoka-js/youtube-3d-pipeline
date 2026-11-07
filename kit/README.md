@@ -432,14 +432,85 @@ hand: change the module, then run the generator.
 and the bad-JSON file) and one control. `expected.json` says, for each file, the exit code, the path and the message fragment
 the CLI must print.
 
+### Strict mode (`--strict`)
+
+**Stage 4 must call the validator with --strict.** Normal mode (no flag) checks what it always checked. Strict mode runs the
+same checks, then the stage 2 handoff rules for overlap, scene lengths and coverage. The flag may come before or after the path:
+
+```
+node tools/validate.cjs storyboards/chameleon/storyboard.json --strict
+node tools/validate.cjs --strict storyboards/chameleon/storyboard.json
+```
+
+The rules (the code is `tools/validate-strict.cjs`):
+
+| Rule | What is refused | Where the number comes from |
+|---|---|---|
+| Overlap flag | Two scenes shown at the same time, unless the **later-listed** scene of the pair has `"overlap": true` | The flag name `overlap` is in the handoff (`kit/handoffs/02-stage2-scene-library.md`). |
+| Overlap length | A flagged overlap longer than **4 s** | The handoff's 4 s is its own default, and the handoff asks for it to be flagged. |
+| Scenes at once | More than **2 scenes** shown at one moment | The handoff: an overlap of more than two scenes at once is refused. |
+| Scene length | A scene shorter than **1 s** or longer than **20 s**, unless it has `"length_ok": true` | The handoff's two numbers are its defaults, and it asks for them to be flagged. The flag name `length_ok` is mine: the handoff does not name one. |
+| Coverage | Any part of 0 to `meta.duration` that no scene is shown in (a gap), and any frame that no scene is drawn on (see "Frame coverage" below) | The handoff: every second of the video is covered by some scene. The frame check is mine. |
+
+How the rules read:
+- **"Shown"** is the page's own rule: a scene is shown at time t when `from < t < to` (and at t = 0 for a scene that starts at 0).
+  The `from` and `to` are the window times the page works out from the anchors (the same `planList` the page uses).
+- **Overlaps and crowding are counted inside the video** (0 to `meta.duration`). Nothing after the end is counted.
+- **Which scene needs the flag.** The handoff says a scene may overlap "the previous scene" only if it has the flag. This check
+  asks for the flag on the later-listed scene of every pair that overlaps, not only the scene right before it. That is stricter
+  than the handoff's wording; say if you want the narrower rule.
+- **`length_ok` exempts both limits** (short and long), because the handoff says "unless flagged" for both.
+- **Float noise.** A length or an overlap within 0.000001 s of a limit is not a problem. A gap shorter than 0.000001 s is not a
+  gap.
+- **Frame coverage.** Coverage is also checked at every frame. The renderer draws frame k at k / fps, for k from 0 to
+  round(duration × fps) − 1, and a scene is drawn at time t only when `from < t < to` (or at t = 0 for a scene that starts at 0).
+  So two scenes that only touch (one ends at 12 s and the next starts at 12 s) leave that frame with nothing drawn, and the check
+  reports it, with the time, the two scenes and the advice (make the later one start slightly earlier AND add
+  `"overlap": true`, or move the shared boundary to a time that is not a frame time). Touching at a time that is not a frame time (for example 12.01 s at 30 fps) is fine. `fps` is `meta.fps`;
+  if it is not a whole number above 0, the frame check is listed under "Not checked".
+- **Problem lines** have the same form as normal mode: `PATH: what is wrong and what is allowed`. The problem count includes the
+  strict problems. Exit codes are the same: 0 valid, 1 not valid, 2 usage.
+- **Usage.** `--strict` may be given once. Any other option that starts with `-` exits 2 with the usage line. `--help` prints usage (exit 0).
+- **Not checked.** The strict checks use the scene windows, and the windows use the caption words. If a caption word has a
+  problem, every strict window check is listed under "Not checked" (not reported). If one scene's window cannot be resolved,
+  that scene's length and overlap are listed under "Not checked", and so is the coverage check (a gap there could be a false alarm).
+
+**The flags in the page and in normal mode.** `"overlap"` and `"length_ok"` are optional scene fields that the page
+(`engine/timeline.js`, `planList`) accepts, and normal mode accepts them too. They must be `true` or `false`; `false` is allowed.
+Any other value is refused at the flag's own path, for example `scenes[1].overlap: "overlap" must be true or false (you gave "yes")`.
+The page ignores them for drawing: a storyboard with flags builds and renders exactly as the same storyboard without them. Only
+`--strict` reads them for the rules above. So a stage 4 storyboard with the flags builds, renders and passes `--strict`.
+Any other unknown scene field is still refused, with the same message as before (its list of allowed fields does not
+include the two flags). A near miss of a flag name (for example `overlp`) gets a hint: `Did you mean "overlap"?`.
+
+**The chameleon fails strict mode on purpose.** It was written before these rules, and it breaks them. Its `character_stage`
+and `interaction` scenes each run 0 to 62 s, which is longer than 20 s and has no flag (the video itself is 61.03 s). Its
+`lattice` and `light_rays` scenes both run 16.4 to 40.2 s, a 23.8 s overlap with no flag. Several other scenes overlap those,
+and more than two scenes are shown at one moment from 5.6 s to 56.6 s. The most shown at one moment is six, and only from 38.2 s to
+40.2 s. The chameleon storyboard is not changed. Its strict output has 43 problem
+lines. The first lines (real output):
+
+```
+storyboards/chameleon/storyboard.json has 43 problem(s). Each line is PATH: what is wrong and what is allowed.
+  - scenes[0].window: lasts 23.8 s (from 16.4 s to 40.2 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[1].window: lasts 23.8 s (from 16.4 s to 40.2 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[2].window: lasts 62 s (from 0 s to 62 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[5].window: lasts 62 s (from 0 s to 62 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[1].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. ...
+```
+
+The full output is pinned in `tests/fixtures/strict-storyboards/chameleon-strict.expected.txt`. The cases (valid, each rule
+broken, and several errors at once) are in `tests/fixtures/strict-storyboards/` with their expected results in `expected.json`.
+The test file is `tests/validate-strict.test.cjs`.
+
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 643 tests in twenty-three files: `tests/camera-named.test.cjs` (52), `tests/describe-value.test.cjs` (26), `tests/anchors.test.cjs` (33),
-`tests/tracks.test.cjs` (28), `tests/wavelength-track.test.cjs` (12), `tests/colors.test.cjs` (33), `tests/timeline.test.cjs` (15), `tests/prop-bust.test.cjs` (18),
+From the `kit` folder, run `npm test`. There are 681 tests in twenty-four files: `tests/camera-named.test.cjs` (52), `tests/describe-value.test.cjs` (26), `tests/anchors.test.cjs` (33),
+`tests/tracks.test.cjs` (28), `tests/wavelength-track.test.cjs` (12), `tests/colors.test.cjs` (33), `tests/timeline.test.cjs` (19), `tests/prop-bust.test.cjs` (18),
 `tests/meter-gadget.test.cjs` (17), `tests/interaction.test.cjs` (17), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
 `tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (21), `tests/character-stage.test.cjs` (19), `tests/layer-stack.test.cjs` (18),
-`tests/character-pair.test.cjs` (20), `tests/lattice.test.cjs` (16), `tests/light-rays.test.cjs` (20), `tests/lights.test.cjs` (53), `tests/camera.test.cjs` (72) and `tests/validate.test.cjs` (92). That is 582 tests without a
-browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera, camera-named, describe-value, validate) and 61 with one (build,
+`tests/character-pair.test.cjs` (20), `tests/lattice.test.cjs` (16), `tests/light-rays.test.cjs` (20), `tests/lights.test.cjs` (53), `tests/camera.test.cjs` (72) and `tests/validate.test.cjs` (92) and `tests/validate-strict.test.cjs` (34, strict mode). That is 620 tests without a
+browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera, camera-named, describe-value, validate, validate-strict) and 61 with one (build,
 chapter-tags, regress, render). The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
@@ -604,6 +675,9 @@ starts at 8.24 s, so that same anchor is fine there, at 6.74 s.) A result of exa
 - Nothing is guessed. A word that is not in the caption list, an `occ` that is too big, an unknown field (for example a
   misspelt `edg`), a bad value, or a time below 0 throws an error. The message names the anchor and where it is used, for
   example `scene "lattice": anchor {"word":"zebra"}: no caption word matches "zebra"`.
+- **Long anchors in messages are cut.** An error message shows an anchor as JSON, cut at 120 characters (with `...` after
+  it). The cut is in `describeValue` in `engine/math.js`, which `anchors.js` uses for its messages. Only the text of the message
+  is shortened; the anchor is still checked in full.
 
 ## Number tracks (`engine/tracks.js`)
 
@@ -698,6 +772,10 @@ the message box "Storyboard lights are invalid." (the page checks it with the sa
 - **Order.** Each frame: the moods, then the physics, then the rivals, then the finale. (The order matters: each step mixes into what the step before left.)
 - **Windows and fades** are written as anchors (see "Word anchors"). A window's `from` must be before its `to`.
 - **Colours** are text: `"#rrggbb"`, `"#rgb"` or a colour name from the table in "Colours". A number is refused, with its path in the message.
+- **Numbers that are not numbers.** A lights value that must be a number and is not one is refused with its path and what was
+  given, in the form `lights.X: must be a number (you gave ...)`. For example `lights.blend: must be a number (you gave "x")`,
+  and for a list `lights.moods[0].ambient: must be a number (you gave [1])`. These are the wording from `engine/lights.js`
+  (checked by `tests/lights.test.cjs`).
 - **Checks.** `plan()` (the same code in the page and in `tools/storyboard.cjs`) is at least as strict as the schema in `schema/storyboard-lights.schema.json`. It also checks what a schema cannot: that each anchor is found in the captions and is not before 0 s, that the moods go forward in time, that each window is in order, and that a colour name is in the table. Each message names the path, for example `lights.moods[2].background: must be a colour written as text`. `build()` also checks that the `physics` track is defined (`lights.physics.track: no number track named "wavelength" is defined`).
 - **The chameleon values** are in `storyboards/chameleon/storyboard.json`, under `lights`: ten moods, the physics effect on `wavelength`, the rivals' flash and the finale rim. All 23 anchors are written in the storyboard: 22 are word anchors and 1 is a plain `{"time": 0}` (the first mood: no caption word starts or ends within 0.3 s of 0 s).
 - **Renderer settings** (ACES tone mapping, exposure .78, one device pixel per pixel, the fog's near and far distances, and the start background) are not lighting data. They stay in `engine/core.js`, with the reference page's values. No shadow map or colour space is set, as in the reference.
@@ -849,6 +927,7 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
  "window": {"from": <anchor>, "to": <anchor>},   the scene is shown only when from < t < to (both ends are not shown)
  "set": "T",                                     optional: the set it sits in (a name from the storyboard's "sets")
  "params": { ... }}                              the scene module's own parameters
+ "overlap": true, "length_ok": true              optional booleans (true or false) for `--strict` (see "Strict mode"); the page ignores them for drawing
 ```
 
 - `type` must be a scene type the page knows. An unknown type is refused with its name and the known types.

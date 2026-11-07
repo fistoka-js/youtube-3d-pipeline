@@ -72,6 +72,9 @@ function sceneBranch(mod) {
       window: { $ref: '#/$defs/window' },
       set: { type: 'string', enum: SET_NAMES, description: 'a name from "sets"' },
       params: { $ref: `#/$defs/scene_${mod.type}` },
+      // Optional flags for tools/validate.cjs --strict. The page accepts them and ignores them for drawing.
+      overlap: { type: 'boolean', description: 'optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only' },
+      length_ok: { type: 'boolean', description: 'optional: this scene may be shorter than 1 s or longer than 20 s; --strict only' },
     },
   };
 }

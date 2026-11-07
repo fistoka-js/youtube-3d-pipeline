@@ -1,0 +1,181 @@
+[
+  {
+    "file": "00-valid-strict.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 0,
+    "strict_problems": [],
+    "what": "valid: five scenes, every boundary a 0.1 s flagged overlap, lengths 1 s to 20 s, every frame drawn; passes both modes"
+  },
+  {
+    "file": "01-overlap-without-flag.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[2].overlap",
+        "text": "is shown at the same time as scenes[1] (layer_stack) from 25 s to 27 s, but this scene has no \"overlap\": true flag"
+      }
+    ],
+    "what": "2 s overlap of layer_stack and character_pair with no flag"
+  },
+  {
+    "file": "02-overlap-longer-than-4s.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[2].window",
+        "text": "overlaps scenes[1] (layer_stack) for 5 s (from 25 s to 30 s). An overlap may be at most 4 s"
+      }
+    ],
+    "what": "flagged overlap of 5 s (longer than the 4 s limit)"
+  },
+  {
+    "file": "03-three-scenes-at-once.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[2].window",
+        "text": "more than 2 scenes are shown at one moment in the stretch from 11.2 s to 12 s"
+      }
+    ],
+    "what": "three scenes shown together from 11.2 s to 12 s; every pair overlap is flagged and at most 1 s; meter_gadget and prop_bust are exactly 20 s"
+  },
+  {
+    "file": "04-scene-shorter-than-1s.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[0].window",
+        "text": "lasts 0.5 s (from 0 s to 0.5 s). A scene must last at least 1 s"
+      }
+    ],
+    "what": "character_stage lasts 0.5 s with no flag"
+  },
+  {
+    "file": "05-scene-longer-than-20s-without-flag.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[0].window",
+        "text": "lasts 21 s (from 0 s to 21 s). A scene may last at most 20 s"
+      }
+    ],
+    "what": "character_stage lasts 21 s with no flag"
+  },
+  {
+    "file": "06-scene-longer-than-20s-with-flag.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 0,
+    "strict_problems": [],
+    "what": "the same 21 s scene with \"length_ok\": true: passes both modes"
+  },
+  {
+    "file": "07-gap-in-the-middle.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes",
+        "text": "no scene is shown from 25 s to 26 s (scenes[1] ends at 25 s and scenes[2] starts at 26 s)"
+      }
+    ],
+    "what": "nothing shown from 25 s to 26 s (a continuous gap; the frames inside it are not reported again)"
+  },
+  {
+    "file": "08-gap-at-the-start.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes",
+        "text": "no scene is shown from 0 s to 1 s (the first scene starts at 1 s: scenes[0])"
+      }
+    ],
+    "what": "nothing shown from 0 s to 1 s"
+  },
+  {
+    "file": "09-gap-at-the-end.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes",
+        "text": "no scene is shown from 58 s to 61.03 s (the last scene ends at 58 s: scenes[4])"
+      }
+    ],
+    "what": "nothing shown from 58 s to the end (61.03 s)"
+  },
+  {
+    "file": "10-several-strict-errors.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[3].window",
+        "text": "lasts 0.5 s (from 39.9 s to 40.4 s)"
+      },
+      {
+        "path": "scenes[4].window",
+        "text": "lasts 20.73 s (from 40.3 s to 61.03 s)"
+      },
+      {
+        "path": "scenes[1].overlap",
+        "text": "is shown at the same time as scenes[0] (character_stage) from 11 s to 12 s"
+      }
+    ],
+    "what": "three strict errors at once (a short scene, a long scene, an overlap with no flag); exactly 3 problem lines"
+  },
+  {
+    "file": "11-valid-overlap-flagged.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 0,
+    "strict_problems": [],
+    "what": "a 1 s overlap with \"overlap\": true on the later scene: passes both modes"
+  },
+  {
+    "file": "12-flag-not-true-or-false.patch.json",
+    "normal_exit": 1,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes[1].overlap",
+        "text": "must be true or false (you gave \"yes\")"
+      },
+      {
+        "path": "scenes[1].overlap",
+        "text": "is shown at the same time as scenes[0] (character_stage) from 11 s to 12 s, but this scene has no \"overlap\": true flag"
+      }
+    ],
+    "what": "overlap: \"yes\" is refused by the page (normal mode and strict mode); strict mode counts it as not set (2 problem lines in strict mode)"
+  },
+  {
+    "file": "13-touch-on-a-frame-time.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 1,
+    "strict_problems": [
+      {
+        "path": "scenes",
+        "text": "nothing is drawn at frame 360 (at 12 s): scenes[0] and scenes[1] only touch at 12 s"
+      }
+    ],
+    "what": "character_stage ends at 12 s and layer_stack starts at 12 s: frame 360 (12 s) is drawn by no scene"
+  },
+  {
+    "file": "14-touch-off-a-frame-time.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 0,
+    "strict_problems": [],
+    "what": "the same touch at 12.01 s, which is not a frame time at 30 fps: every frame is drawn; passes both modes"
+  },
+  {
+    "file": "15-tiny-overlap-fix.patch.json",
+    "normal_exit": 0,
+    "strict_exit": 0,
+    "strict_problems": [],
+    "what": "the fix for 13: layer_stack starts 0.2 s early with \"overlap\": true; passes both modes"
+  }
+]

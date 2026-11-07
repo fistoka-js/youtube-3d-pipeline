@@ -2172,6 +2172,7 @@ Files changed in round 2: `kit/tools/storyboard.cjs`, `kit/tools/validate.cjs`, 
    Tests in `tests/validate.test.cjs`: this exact case gives 4 problem lines and the Not checked section (the four paths are checked); `words[2] = null` with `meta.duration = 'x'` and `chapters = []` gives exactly 3 problem lines (`words[2]`, `meta.duration`, `chapters`). The pin from round 2 ("the note is not printed") is replaced by the new behaviour: one word problem, then a Not checked section that is not counted.
    The storyboard checker (`tools/storyboard.cjs`) is unchanged in this round. Its own word-time note remains for code that calls it directly; the CLI and the loader use the validator's list.
 2. **`[object Object]` in a track value.** `engine/tracks.js` wrote the value with `String(k.v)`. Now a number is written as before (so `NaN` and `Infinity` pins are unchanged), text in JSON quotes, a list as `a list [...]`, and an object as `an object {...}`, with the same wording as `engine/colors.js` `describeKind`. A key-level message that names a field ('"v" must be a number') now gives the field in the path: `tracks.wavelength.keys[0].v`. Tests: `{}` gives `"v" must be a number (you gave an object {})`, and `'q'` gives `(you gave "q")`.
+   **Status (added later, strict-mode group):** the list and object wording in this item is out of date. A list is now written as its JSON, so a list value gives `"v" must be a number (you gave [1])`, and an object gives `{}`. The change is described in section 22.15.
 
 Counts after round 3 (each file run alone; logs `render/stage2-logs/group-validate-fix3-node-<name>.txt`): validate 54/54, storyboard 21/21, timeline 15/15, tracks 28, lights 53, camera 54, anchors 33, colors 33, wavelength-track 12, prop-bust 18, meter-gadget 17, interaction 17, character-stage 19, layer-stack 18, character-pair 20, lattice 16, light-rays 20, all passing. Total 448 of 448 without a browser.
 
@@ -2960,3 +2961,289 @@ on a received value. It is a guard against the common mistake; the behaviour pro
 `tests/describe-value.test.cjs` (the probe, the registry test, the limits in the header; 26 tests); `tests/lights.test.cjs` (five expectations
 updated to the type-first wording); `README.md` (test counts: 643 in twenty-three files; 582 without a browser); `reports/stage2-report.md`
 (this section). Not committed, not pushed.
+
+
+## 23. Strict mode (`--strict`): the handoff's overlap, scene-length and coverage rules
+
+### 23.1 What was built (plain language)
+
+- `kit/tools/validate.cjs` takes `--strict`, before or after the file. Without it, the validator does what it did before.
+- `kit/tools/validate-strict.cjs` (new) holds the strict rules: overlap, scene length, and coverage, checked both as continuous time and at every frame.
+- Strict mode runs the normal checks first, then the strict rules on the same storyboard.
+- Two optional scene flags: `"overlap": true` (the handoff's name) and `"length_ok": true` (my name, because the handoff does not name one).
+  The page and normal mode accept both flags (they must be `true` or `false`), and the page ignores them for drawing (fix round 1, 23.11).
+- Strict problems are printed in the same form as the others (`PATH: what is wrong`), counted in the same total, and give exit 1.
+  A storyboard that passes gives exit 0 and an OK line that ends with "Strict checks (--strict) passed."
+- `README.md` has a "Strict mode" section with the line "Stage 4 must call the validator with --strict", the rules and defaults,
+  and the chameleon's failure.
+- The chameleon storyboard is not changed. It passes normal mode and fails strict mode, on purpose.
+
+### 23.2 The rules, and which numbers are the handoff's and which are mine
+
+| Rule | Value | Where it comes from |
+|---|---|---|
+| Overlap needs a flag | the later-listed scene of the pair has `"overlap": true` | Flag name from the handoff (02, "Known risks and tips"). The handoff says "a scene may overlap the previous scene only if it has the flag". I applied it to every earlier-listed scene, not only the one right before it (stricter). This is my reading. |
+| Overlap length (with the flag) | at most **4 s** | The handoff's own default, which it says to flag. Not my choice. |
+| Scenes shown at once | at most **2** | The handoff ("rejects an overlap of more than two scenes at once"). |
+| Scene length | at least **1 s** and at most **20 s** | The handoff's defaults ("these two numbers are your defaults; flag them"). They are defaults, not measured limits. |
+| Length flag | `"length_ok": true` exempts both limits | Flag name is **mine** (the handoff names none). Exempting both limits follows the handoff's "unless flagged" wording. |
+| Flag values | `true` or `false` only; anything else is refused at the flag's path | **Mine** (fix round 1). Refused by the page's scene check, so normal mode and `--strict` both report it. |
+| Continuous coverage | no part of 0 to `meta.duration` without a scene shown in it | The handoff. A gap is reported with its start and end. |
+| Frame coverage | every frame k is drawn: frame k is at k / `meta.fps`, for k from 0 to round(duration × fps) − 1 | **Mine** (fix round 2). The renderer's own frame times (`tools/render.cjs`). Scenes that only touch on a frame time leave that frame empty, so the continuous check alone was not enough. |
+| Frame limit | the frame check runs up to 2,000,000 frames | **Mine.** Longer videos are listed under "Not checked". |
+| Float tolerance | 0.000001 s | **Mine.** A length or overlap within it of a limit is not a problem; a gap shorter than it is not a gap. |
+| Counting inside the video | overlaps and crowding counted from 0 to `meta.duration` | **Mine.** |
+| "Shown" rule | `from < t < to`, and t = 0 for a scene that starts at 0 | The page's own rule (`engine/timeline.js`, `build().update`), with the windows from the page's own `planList`. |
+| Bad words | strict window checks listed under "Not checked", not reported | The task. |
+
+The README table gives the same split.
+
+### 23.3 Fixtures (`tests/fixtures/strict-storyboards/`) and the expected table
+
+Each fixture is a patch on the chameleon that replaces the scene list. The scenes are copies of the chameleon's own scenes with new
+windows, so their parameters are valid. Since fix round 2, the boundaries between scenes in the valid fixtures are 0.1 s overlaps with
+`"overlap": true` on the later scene, not exact touches. `expected.json` is the table: the exit code in each mode, and each strict
+problem's path and message. The test `tests/validate-strict.test.cjs` checks all of it, and checks that the number of problem lines is exact.
+
+| Fixture | Normal exit | Strict exit | Strict problems (count and paths) | What it is |
+|---|---|---|---|---|
+| `00-valid-strict` | 0 | 0 | 0 (none) | valid: five scenes, every boundary a 0.1 s flagged overlap, lengths 1 s to 20 s, every frame drawn; passes both modes |
+| `01-overlap-without-flag` | 0 | 1 | 1 (`scenes[2].overlap`) | 2 s overlap of layer_stack and character_pair with no flag |
+| `02-overlap-longer-than-4s` | 0 | 1 | 1 (`scenes[2].window`) | flagged overlap of 5 s (longer than the 4 s limit) |
+| `03-three-scenes-at-once` | 0 | 1 | 1 (`scenes[2].window`) | three scenes shown together from 11.2 s to 12 s; every pair overlap is flagged and at most 1 s; meter_gadget and prop_bust are exactly 20 s |
+| `04-scene-shorter-than-1s` | 0 | 1 | 1 (`scenes[0].window`) | character_stage lasts 0.5 s with no flag |
+| `05-scene-longer-than-20s-without-flag` | 0 | 1 | 1 (`scenes[0].window`) | character_stage lasts 21 s with no flag |
+| `06-scene-longer-than-20s-with-flag` | 0 | 0 | 0 (none) | the same 21 s scene with "length_ok": true: passes both modes |
+| `07-gap-in-the-middle` | 0 | 1 | 1 (`scenes`) | nothing shown from 25 s to 26 s (a continuous gap; the frames inside it are not reported again) |
+| `08-gap-at-the-start` | 0 | 1 | 1 (`scenes`) | nothing shown from 0 s to 1 s |
+| `09-gap-at-the-end` | 0 | 1 | 1 (`scenes`) | nothing shown from 58 s to the end (61.03 s) |
+| `10-several-strict-errors` | 0 | 1 | 3 (`scenes[3].window`, `scenes[4].window`, `scenes[1].overlap`) | three strict errors at once (a short scene, a long scene, an overlap with no flag); exactly 3 problem lines |
+| `11-valid-overlap-flagged` | 0 | 0 | 0 (none) | a 1 s overlap with "overlap": true on the later scene: passes both modes |
+| `12-flag-not-true-or-false` | 1 | 1 | 2 (`scenes[1].overlap`, `scenes[1].overlap`) | overlap: "yes" is refused by the page (normal mode and strict mode); strict mode counts it as not set (2 problem lines in strict mode) |
+| `13-touch-on-a-frame-time` | 0 | 1 | 1 (`scenes`) | character_stage ends at 12 s and layer_stack starts at 12 s: frame 360 (12 s) is drawn by no scene |
+| `14-touch-off-a-frame-time` | 0 | 0 | 0 (none) | the same touch at 12.01 s, which is not a frame time at 30 fps: every frame is drawn; passes both modes |
+| `15-tiny-overlap-fix` | 0 | 0 | 0 (none) | the fix for 13: layer_stack starts 0.2 s early with "overlap": true; passes both modes |
+
+Sixteen fixtures: five pass strict mode (00, 06, 11, 14 and 15), eleven fail it. Only fixture 12 (the flag set to `"yes"`) fails normal mode.
+Every fixture except 12 passes normal mode, the flagged ones included (normal mode accepts the flags).
+
+### 23.4 Worked example: the chameleon in strict mode (real output)
+
+This is the output of `node tools/validate.cjs storyboards/chameleon/storyboard.json --strict`, on stderr, exit 1. It is
+pinned in `tests/fixtures/strict-storyboards/chameleon-strict.expected.txt`, and the test compares it line for line.
+It has 43 problem lines, the same count as before fix round 2.
+
+```
+storyboards/chameleon/storyboard.json has 43 problem(s). Each line is PATH: what is wrong and what is allowed.
+  - scenes[0].window: lasts 23.8 s (from 16.4 s to 40.2 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[1].window: lasts 23.8 s (from 16.4 s to 40.2 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[2].window: lasts 62 s (from 0 s to 62 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[5].window: lasts 62 s (from 0 s to 62 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[1].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[1].window: overlaps scenes[0] (lattice) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[2].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[2].window: overlaps scenes[0] (lattice) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[3].overlap: is shown at the same time as scenes[0] (lattice) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].overlap: is shown at the same time as scenes[0] (lattice) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[0] (lattice) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[6].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[2].overlap: is shown at the same time as scenes[1] (light_rays) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[2].window: overlaps scenes[1] (light_rays) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[3].overlap: is shown at the same time as scenes[1] (light_rays) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].overlap: is shown at the same time as scenes[1] (light_rays) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].overlap: is shown at the same time as scenes[1] (light_rays) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[1] (light_rays) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[6].overlap: is shown at the same time as scenes[1] (light_rays) from 16.4 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[3].overlap: is shown at the same time as scenes[2] (character_stage) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[3].window: overlaps scenes[2] (character_stage) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[4].overlap: is shown at the same time as scenes[2] (character_stage) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].window: overlaps scenes[2] (character_stage) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[5].overlap: is shown at the same time as scenes[2] (character_stage) from 0 s to 61.03 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[2] (character_stage) for 61.03 s (from 0 s to 61.03 s). An overlap may be at most 4 s.
+  - scenes[6].overlap: is shown at the same time as scenes[2] (character_stage) from 5.6 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[6].window: overlaps scenes[2] (character_stage) for 13.6 s (from 5.6 s to 19.2 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[2] (character_stage) from 44.6 s to 56.6 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[7].window: overlaps scenes[2] (character_stage) for 12 s (from 44.6 s to 56.6 s). An overlap may be at most 4 s.
+  - scenes[4].overlap: is shown at the same time as scenes[3] (meter_gadget) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].window: overlaps scenes[3] (meter_gadget) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[5].overlap: is shown at the same time as scenes[3] (meter_gadget) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[3] (meter_gadget) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[3] (meter_gadget) from 44.6 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].overlap: is shown at the same time as scenes[4] (prop_bust) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[4] (prop_bust) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[4] (prop_bust) from 44.6 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[6].overlap: is shown at the same time as scenes[5] (interaction) from 5.6 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[6].window: overlaps scenes[5] (interaction) for 13.6 s (from 5.6 s to 19.2 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[5] (interaction) from 44.6 s to 56.6 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[7].window: overlaps scenes[5] (interaction) for 12 s (from 44.6 s to 56.6 s). An overlap may be at most 4 s.
+  - scenes[7].window: more than 2 scenes are shown at one moment in the stretch from 5.6 s to 56.6 s (scenes shown anywhere in this stretch: scenes[0] (lattice), scenes[1] (light_rays), scenes[2] (character_stage), scenes[3] (meter_gadget), scenes[4] (prop_bust), scenes[5] (interaction), scenes[6] (layer_stack), scenes[7] (character_pair)). The most shown at one moment is 6, from 38.2 s to 40.2 s. At most 2 may be shown at one moment.
+```
+
+What it says, in plain words:
+- The two scenes that start at 16.4 s (`lattice` and `light_rays`) overlap for 23.8 s, and neither carries the flag. The later one needs the flag, and it is also too long.
+- `character_stage` and `interaction` run from 0 s to 62 s. That is longer than 20 s (no flag), and it runs past the end of the video (61.03 s).
+- `meter_gadget`, `prop_bust` and `character_pair` overlap other scenes with no flag, and some of those overlaps are longer than 4 s.
+- More than two scenes are shown at one moment in the stretch from 5.6 s to 56.6 s. The most shown at one moment is six, and that happens only from
+  38.2 s to 40.2 s (the scenes `lattice`, `light_rays`, `character_stage`, `meter_gadget`, `prop_bust` and `interaction`). Elsewhere in the stretch
+  three to five are shown. The line's path is `scenes[7]`, the scene that started last in the stretch.
+- Nothing is reported under coverage: the two 0-to-62 s scenes cover the whole video, so every frame is drawn.
+- Nothing is under "Not checked": every window resolves, and the caption words have no problems.
+
+### 23.5 Normal mode (evidence)
+
+- Before any edit, I recorded the normal-mode output (stdout, stderr and exit code) of all 25 entries in `tests/fixtures/broken-storyboards/`
+  (24 patch files and the bad-JSON text file). The record is `tests/fixtures/strict-storyboards/normal-mode-snapshot.json`.
+  After fix round 2 the output is still byte-identical to the record (checked with `cmp`). The test `tests/validate-strict.test.cjs` repeats the comparison.
+- The chameleon in normal mode: the same OK line as before (`OK: storyboards/chameleon/storyboard.json is valid (8 scenes, 165 words, 61.03 s, 32 camera keys).`), exit 0.
+- No broken fixture uses the two flags, and no broken fixture has an unknown field whose name is within two edits of a flag name, so the
+  near-miss hint (fix round 2) changes none of the 25 outputs.
+- **Change to normal-mode output, on purpose (strict mode change):** the usage text. It now shows `[--strict]` and a line about it. An unknown
+  option (for example `--bogus`) prints `Unknown option "--bogus"...` before the usage text. The exit code is still 2.
+- **Normal mode accepts the two flags (fix round 1).** Before, a flagged scene was refused as an unknown field.
+
+### 23.6 Checks run (real output)
+
+Non-browser node test files, each run alone with `node --test`, from the kit folder, after fix round 2. Logs:
+`kit/render/stage2-logs/group-strict-mode-fix2-node-<name>.txt`, summary in `group-strict-mode-fix2-node-summary.txt`.
+
+| Test file | Tests | Pass | Fail |
+|---|---|---|---|
+| `tests/anchors.test.cjs` | 33 | 33 | 0 |
+| `tests/colors.test.cjs` | 33 | 33 | 0 |
+| `tests/tracks.test.cjs` | 28 | 28 | 0 |
+| `tests/wavelength-track.test.cjs` | 12 | 12 | 0 |
+| `tests/storyboard.test.cjs` | 21 | 21 | 0 |
+| `tests/prop-bust.test.cjs` | 18 | 18 | 0 |
+| `tests/meter-gadget.test.cjs` | 17 | 17 | 0 |
+| `tests/timeline.test.cjs` | 19 | 19 | 0 |
+| `tests/interaction.test.cjs` | 17 | 17 | 0 |
+| `tests/character-stage.test.cjs` | 19 | 19 | 0 |
+| `tests/layer-stack.test.cjs` | 18 | 18 | 0 |
+| `tests/character-pair.test.cjs` | 20 | 20 | 0 |
+| `tests/lattice.test.cjs` | 16 | 16 | 0 |
+| `tests/light-rays.test.cjs` | 20 | 20 | 0 |
+| `tests/lights.test.cjs` | 53 | 53 | 0 |
+| `tests/camera.test.cjs` | 72 | 72 | 0 |
+| `tests/camera-named.test.cjs` | 52 | 52 | 0 |
+| `tests/describe-value.test.cjs` | 26 | 26 | 0 |
+| `tests/validate.test.cjs` | 92 | 92 | 0 |
+| `tests/validate-strict.test.cjs` | 34 | 34 | 0 |
+
+Total: 620 tests in the 20 files above, all passing.
+
+Browser files, each run alone in the foreground after fix round 2. Free memory before each: 2.53 GB (build), 2.46 GB (render), 2.66 GB (regress),
+2.11 GB (chapter-tags), 2.35 GB (default regress), 2.28 GB (rebuild). Logs: `kit/render/stage2-logs/group-strict-mode-fix2-browser-<name>.txt`.
+
+| Browser test file | Tests | Pass | Fail | Note |
+|---|---|---|---|---|
+| `tests/build.test.cjs` | 20 | 20 | 0 | foreground |
+| `tests/render.test.cjs` | 10 | 10 | 0 | foreground |
+| `tests/regress.test.cjs` | 21 | 21 | 0 | foreground |
+| `tests/chapter-tags.test.cjs` | 10 | 10 | 0 | moved to the background by the tool after 180 s (not restarted, not killed); it ran to the end and passed |
+
+Regression runs (`node tools/regress.cjs`):
+- Default, both runs, `--storyboard storyboards/chameleon/storyboard.json`, into `kit/render/fix2-regress-default-20261106-223229`:
+  main 22 of 22 frames passed, tag-code 73 of 73 frames passed (tolerance 0). `REGRESS PASS: 2 of 2 runs passed.`
+- Rebuilt page: `node tools/build.cjs --storyboard storyboards/chameleon/storyboard.json` (exit 0), then
+  `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --cand build/chameleon.html --only main` into
+  `kit/render/fix2-regress-rebuilt-20261106-223317`: main 22 of 22 frames passed (tolerance 0). `REGRESS PASS: 1 of 1 runs passed.`
+- Flagged storyboard (build only, no render): a copy of the chameleon with `"overlap": true` on `scenes[1]`, in the system temp folder.
+  `validate.cjs` says OK (exit 0); `build.cjs` built it (exit 0). The real storyboard was not changed.
+
+### 23.7 Limits
+
+- **Flags are not drawn.** The page reads the two flags only to check them. A flagged storyboard is built and drawn the same as without the flags
+  (tested in `tests/timeline.test.cjs`). The flagged storyboard was built, not rendered, so no picture comparison was made for it.
+- **Frame coverage uses `meta.fps`.** Frames are the renderer's own times (k / fps), so a touch that is a frame time at one frame rate can be fine at
+  another (`tests/validate-strict.test.cjs` checks this with 12.04 s at 25 fps and 30 fps). The check covers up to 2,000,000 frames.
+- **Strict lines repeat per pair.** Each overlapping pair gets its own line (two lines when the later scene lacks the flag and the
+  overlap is too long). The chameleon's lines are that repetition. They are not merged.
+- **A crowded stretch names the union.** The "scenes shown anywhere in this stretch" list is every scene shown in the stretch. The
+  "most shown at one moment" gives the peak and the time range where it happens. The path is the scene that started last in the stretch.
+- **Only inside the video.** Overlaps, crowding and coverage stop at `meta.duration`. A scene's length is its window as written.
+- **Words.** The windows use the caption words. A word problem puts every strict window check under "Not checked".
+- **Messages cut at 120 characters.** An anchor in an error message is shown as JSON, cut at 120 characters with `...`. The cut is in
+  `describeValue` in `engine/math.js`, which `anchors.js` uses for its messages (the task said `anchors.js` `show()`; `show()` calls
+  that function). The anchor itself is checked in full. This limit is also in the README Anchors section.
+- **Unknown-field message (out-of-scope note, kept).** The unknown-field message in `engine/timeline.js` lists only `type, window, set, params`,
+  not `overlap` and `length_ok`. That is deliberate: the list is the same text as before, so the 25 broken-storyboards outputs stay byte-identical.
+  The one improvement made without changing those outputs: a near miss of a flag name (within two edits, for example `overlp` or `lenght_ok`)
+  gets the hint `Did you mean "overlap"?`. Any other unknown field gets the message as before.
+  Reviewer notes (recorded, not changed): (a) the hint also fires for `overlay` (one edit from `overlap`), because the rule is "within two edits",
+  so by design an unknown field such as `overlay` now gets the hint where HEAD gave the plain message. That changes that output against HEAD;
+  no existing broken fixture has such a field, and the 25 broken outputs are still byte-identical. (b) `inReportedGap` counts a frame at exactly the
+  END of a reported gap as part of the gap, so the first run skips that frame. If the gap is fixed by extending the earlier scene to touch the later
+  one exactly at the old gap end, the next run reports that touch frame (the fix takes two steps). Left as it is: the frame is real, and reporting it
+  in the first run would repeat the gap line. The advice text tells the user to add the overlap flag, which avoids the second step.
+- **Floats.** Tolerance is 0.000001 s (see 23.2).
+- **No picture checks** for the strict rules. Nothing here looks at the frames.
+
+### 23.8 Not checked, or unsure
+
+- "Previous scene" in the handoff: I read it as any earlier-listed scene. If Jacob means only the scene right before, the rule is narrower and the chameleon's count changes.
+- `length_ok` also exempts short scenes. The handoff's "unless flagged" covers both limits, but a short scene with a flag is not a case the handoff describes.
+- The frame check is my rule, not the handoff's. It follows the renderer's frame times and the page's shown rule. If the renderer ever draws frames differently, the check must follow it.
+- The in-process tests cover odd flag values, a null window, a bad caption word, an unresolved window, the frame rate, and the touch cases. They do not fuzz the strict checks.
+
+### 23.9 Files changed (in this group, after fix round 2)
+
+- `kit/tools/validate-strict.cjs` (new): the strict rules, now with the frame-time coverage check and the peak range in the crowding message.
+- `kit/tools/validate.cjs`: `--strict` parsing, the strict branch, the usage text; `--help` combined with another option now says it must be given alone.
+- `kit/template/engine/timeline.js`: accepts `overlap` and `length_ok` (booleans only), ignores them for drawing; the near-miss hint in the unknown-field message (the message is otherwise unchanged).
+- `kit/tools/make-storyboard-schema.cjs` and `kit/schema/storyboard.schema.json` (the flags, from fix round 1; unchanged in round 2).
+- `kit/tests/timeline.test.cjs`: 19 tests (the near-miss hint test added in round 2).
+- `kit/tests/validate-strict.test.cjs` (new): 34 tests (help combined with another option; frame rate; the chameleon wording).
+- `kit/tests/fixtures/strict-storyboards/`: 16 patch files (00 to 15, rewritten in round 2), `expected.json` (rewritten), `normal-mode-snapshot.json` (unchanged), `chameleon-strict.expected.txt` (re-pinned).
+- `kit/package.json` (test line, from before).
+- `kit/README.md`: the strict section (coverage row, frame coverage bullet, the crowding sentence, the near-miss hint); test counts (681 tests in 24 files, 620 without a browser).
+- `kit/reports/stage2-report.md`: this section 23.
+- `kit/render/stage2-logs/group-strict-mode-fix2-*`: the logs.
+- Not touched: `storyboards/chameleon/storyboard.json`, the render_test folder, the Pexels repo, `tools/storyboard.cjs`, `tools/regress.cjs`, `tools/build.cjs`.
+
+### 23.10 The three wording items from the last review
+
+- **Lights message.** The README Lights section gives `lights.X: must be a number (you gave ...)`, with the real examples `lights.blend: must be a number (you gave "x")` and `lights.moods[0].ambient: must be a number (you gave [1])` (both checked by running the validator).
+- **Old tracks wording (section 20.12, item 2).** A status note follows it, pointing to 22.15. The current wording for a list is `"v" must be a number (you gave [1])`.
+- **120-character cut.** Added to the README Anchors section and to 23.7 above.
+
+### 23.11 Fix round 1: the page accepts the two flags
+
+- **Why.** A stage 4 storyboard that uses `overlap` or `length_ok` passed `--strict`, but the page and normal mode refused it as an unknown scene field.
+- **What changed.** `engine/timeline.js` (`planList`) accepts `overlap` and `length_ok` as optional fields. A value that is not `true` or `false` is refused
+  at the flag's own path. The flags are not passed to the scene module, so drawing is unchanged. The schema generator adds the two flags as optional booleans.
+- **Fixtures.** Fixtures 02, 03, 06 and 11 pass normal mode. Fixture 12 ("yes") is refused in both modes.
+- **Checks.** Non-browser node tests, browser tests and the regress runs passed (see the fix round 1 logs, `group-strict-mode-fix1-*`).
+
+### 23.12 Fix round 2 (review round 1 of strict mode): the record
+
+The reviewer's findings, and what was done for each:
+
+1. **"Six scenes are shown at once from 5.6 s to 56.6 s" was wrong.** The stretch from 5.6 s to 56.6 s is where MORE THAN TWO scenes are shown
+   (it is not six throughout). The most shown at one moment is six, and only from 38.2 s to 40.2 s. An independent recount (splitting the
+   time at every window edge) confirms it: 3 to 5 scenes are shown in the rest of the stretch. The tool's message now gives the peak and its
+   time range (`The most shown at one moment is 6, from 38.2 s to 40.2 s.`). The docs (README and 23.4) say the same. The pinned file changed
+   only on that line; its count of 43 problem lines did not change.
+2. **Touching scenes leave a frame empty.** "Scenes that touch leave no gap" was false for drawn output: the page draws a scene only for
+   `from < t < to`, so two scenes that touch at t leave t with nothing drawn, and the renderer draws frame k at k / fps (12 s at 30 fps is
+   frame 360). Decision: coverage is checked at every frame as well as continuously. The frame times are k / `meta.fps` for k from 0 to
+   round(duration × fps) − 1, exactly as `tools/render.cjs` computes them. An undrawn frame is reported (path `scenes`) with its time, the
+   two scenes, and the advice (make the later one start slightly earlier AND add `"overlap": true`, or move the shared boundary to a time that is not a frame time). Frames inside a continuous
+   gap that is already reported are not reported again. Continuous gaps are still reported as before.
+   Fixtures: the valid and the other fixtures no longer rely on exact touches (the boundaries are 0.1 s flagged overlaps). New fixtures:
+   13 (touch at 12 s, a frame time: fails), 14 (touch at 12.01 s, not a frame time at 30 fps: passes), 15 (the fix for 13: a 0.2 s flagged
+   overlap: passes). A unit test shows the frame rate decides: a touch at 12.04 s passes at 30 fps and fails at 25 fps (frame 301).
+   Effect on the chameleon: none in count. Its `character_stage` covers the whole video, so no frame is empty. The pinned file is unchanged
+   apart from the stretch line in finding 1.
+3. **`--help --strict` said "Unknown option".** It now says `"--help" must be given alone: it prints the usage and does nothing else.`
+   (exit 2). A test covers `--help` with `--strict`, `--strict` with `--help` and `-h` with a file.
+4. **Out-of-scope note: the unknown-field message does not list the flags.** Kept as it was for the byte-identical broken outputs, but a
+   near miss of a flag name now gets a hint (`Did you mean "overlap"?`). The rest is unchanged. Recorded in 23.7.
+
+Wording round (the reviewer approved the logic; wording only):
+- Advice text for a touch on a frame time. Before (in tools/validate-strict.cjs, the test, README and this report): `Make scenes[1] start slightly earlier, or overlap them with "overlap": true on scenes[1].`
+  This was misleading: an earlier start with no flag makes a new strict error (`scenes[1].overlap`). After: `Make scenes[1] start slightly earlier AND add "overlap": true on scenes[1], or move the shared boundary to a time that is not a frame time (as fixture 14 does).`
+  Updated in the message, in the test assertion (validate-strict.test.cjs), in README, and here. The expected table and the pinned chameleon output do not contain the advice (the table holds only the start of the message, and the chameleon has no touches), so they did not change.
+
+Other changes in this round: README and report counts updated (681 tests in 24 files; 620 without a browser); the normal-mode snapshot is
+still byte-identical (25 broken-storyboards entries); the chameleon's normal output is unchanged; the chameleon storyboard is unchanged.

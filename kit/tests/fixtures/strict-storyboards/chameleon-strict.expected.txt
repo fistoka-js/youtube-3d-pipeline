@@ -1,0 +1,44 @@
+storyboards/chameleon/storyboard.json has 43 problem(s). Each line is PATH: what is wrong and what is allowed.
+  - scenes[0].window: lasts 23.8 s (from 16.4 s to 40.2 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[1].window: lasts 23.8 s (from 16.4 s to 40.2 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[2].window: lasts 62 s (from 0 s to 62 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[5].window: lasts 62 s (from 0 s to 62 s). A scene may last at most 20 s, unless it has "length_ok": true.
+  - scenes[1].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[1].window: overlaps scenes[0] (lattice) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[2].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[2].window: overlaps scenes[0] (lattice) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[3].overlap: is shown at the same time as scenes[0] (lattice) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].overlap: is shown at the same time as scenes[0] (lattice) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[0] (lattice) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[6].overlap: is shown at the same time as scenes[0] (lattice) from 16.4 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[2].overlap: is shown at the same time as scenes[1] (light_rays) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[2].window: overlaps scenes[1] (light_rays) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[3].overlap: is shown at the same time as scenes[1] (light_rays) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].overlap: is shown at the same time as scenes[1] (light_rays) from 38.2 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].overlap: is shown at the same time as scenes[1] (light_rays) from 16.4 s to 40.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[1] (light_rays) for 23.8 s (from 16.4 s to 40.2 s). An overlap may be at most 4 s.
+  - scenes[6].overlap: is shown at the same time as scenes[1] (light_rays) from 16.4 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[3].overlap: is shown at the same time as scenes[2] (character_stage) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[3].window: overlaps scenes[2] (character_stage) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[4].overlap: is shown at the same time as scenes[2] (character_stage) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].window: overlaps scenes[2] (character_stage) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[5].overlap: is shown at the same time as scenes[2] (character_stage) from 0 s to 61.03 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[2] (character_stage) for 61.03 s (from 0 s to 61.03 s). An overlap may be at most 4 s.
+  - scenes[6].overlap: is shown at the same time as scenes[2] (character_stage) from 5.6 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[6].window: overlaps scenes[2] (character_stage) for 13.6 s (from 5.6 s to 19.2 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[2] (character_stage) from 44.6 s to 56.6 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[7].window: overlaps scenes[2] (character_stage) for 12 s (from 44.6 s to 56.6 s). An overlap may be at most 4 s.
+  - scenes[4].overlap: is shown at the same time as scenes[3] (meter_gadget) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[4].window: overlaps scenes[3] (meter_gadget) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[5].overlap: is shown at the same time as scenes[3] (meter_gadget) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[3] (meter_gadget) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[3] (meter_gadget) from 44.6 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].overlap: is shown at the same time as scenes[4] (prop_bust) from 38.2 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[5].window: overlaps scenes[4] (prop_bust) for 8.8 s (from 38.2 s to 47 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[4] (prop_bust) from 44.6 s to 47 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[6].overlap: is shown at the same time as scenes[5] (interaction) from 5.6 s to 19.2 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[6].window: overlaps scenes[5] (interaction) for 13.6 s (from 5.6 s to 19.2 s). An overlap may be at most 4 s.
+  - scenes[7].overlap: is shown at the same time as scenes[5] (interaction) from 44.6 s to 56.6 s, but this scene has no "overlap": true flag. A scene may overlap a scene listed before it only with that flag.
+  - scenes[7].window: overlaps scenes[5] (interaction) for 12 s (from 44.6 s to 56.6 s). An overlap may be at most 4 s.
+  - scenes[7].window: more than 2 scenes are shown at one moment in the stretch from 5.6 s to 56.6 s (scenes shown anywhere in this stretch: scenes[0] (lattice), scenes[1] (light_rays), scenes[2] (character_stage), scenes[3] (meter_gadget), scenes[4] (prop_bust), scenes[5] (interaction), scenes[6] (layer_stack), scenes[7] (character_pair)). The most shown at one moment is 6, from 38.2 s to 40.2 s. At most 2 may be shown at one moment.

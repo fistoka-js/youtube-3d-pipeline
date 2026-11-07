@@ -7,7 +7,10 @@
 //                                                      Stage 2, group D: a window whose from anchor resolves to 0 is also shown at t = 0
 //                                                      (the first frame), because no time is before 0 to start from.
 //    "set": "T",                                       optional: the storyboard's set name; the group sits at sets.T along x
-//    "params": { ... }                                 the scene module's own parameters (checked by the module)}
+//    "params": { ... }                                 the scene module's own parameters (checked by the module)
+//    "overlap": true, "length_ok": true                optional booleans for tools/validate.cjs --strict (the stage 2 overlap and
+//                                                      length rules). The page accepts them (false too) and ignores them for drawing;
+//                                                      any other value is refused with a path-named message.}
 // The storyboard's "sets" (one object: A, S, L, T, P, each an x position) is given in ctx.sets.
 // A scene module registers itself with register(module). A module has:
 //   type    its name, the same as the storyboard "type"
@@ -33,6 +36,21 @@
   // not a change to the object's prototype or a lookup of an inherited property.
   const types = Object.create(null);
   const ENTRY_FIELDS = ['type', 'window', 'set', 'params'];
+  // Optional flags for the strict checks (tools/validate.cjs --strict). Accepted here and ignored for drawing. Kept apart from
+  // ENTRY_FIELDS so the unknown-field message (which lists ENTRY_FIELDS) is the same text as before.
+  const FLAG_FIELDS = ['overlap', 'length_ok'];
+  // The number of single-character edits between two texts (used only to suggest a flag name for a near miss, such as "overlp").
+  function editDistance(a, b) {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
 
   // Adds a scene module. A type can be registered once.
   function register(mod) {
@@ -72,7 +90,14 @@
         return;
       }
       for (const k of Object.keys(entry)) {
-        if (!ENTRY_FIELDS.includes(k)) fail(k, `${label}: unknown field "${k}" (allowed: ${ENTRY_FIELDS.join(', ')})`);
+        if (FLAG_FIELDS.includes(k)) {
+          if (typeof entry[k] !== 'boolean') fail(k, `${label}: "${k}" must be true or false (you gave ${M.describeValue(entry[k])})`);
+        } else if (!ENTRY_FIELDS.includes(k)) {
+          // A near miss of a flag name gets a hint. Any other unknown field gets the same message as before (the broken fixtures check it).
+          const near = FLAG_FIELDS.find(f => editDistance(k, f) <= 2);
+          const hint = near ? `. Did you mean "${near}"? (it is a flag: true or false)` : '';
+          fail(k, `${label}: unknown field "${k}" (allowed: ${ENTRY_FIELDS.join(', ')})${hint}`);
+        }
       }
       const known = Object.keys(registry).join(', ') || 'none';
       if (entry.type === undefined) {

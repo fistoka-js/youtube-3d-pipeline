@@ -1,0 +1,152 @@
+[
+  {
+    "file": "00-control-valid.patch.json",
+    "exit": 0,
+    "stdout": "OK: storyboard.json is valid (8 scenes, 165 words, 61.03 s, 32 camera keys).\n",
+    "stderr": ""
+  },
+  {
+    "file": "01-unknown-scene-type.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[2].type: unknown scene type \"hologram\" (known: character_pair, character_stage, interaction, lattice, layer_stack, light_rays, meter_gadget, prop_bust)\n"
+  },
+  {
+    "file": "02-numeric-colour.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[4].params.can.color: a colour must be written as text such as \"#4faa4a\" or \"red\", not as a number (you gave the number 16711680)\n"
+  },
+  {
+    "file": "03-word-anchor-not-in-captions.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.keys[5].at: anchor {\"word\":\"unicorn\"}: no caption word matches \"unicorn\" (capitals and punctuation are ignored, and the whole word must match)\n"
+  },
+  {
+    "file": "04-word-anchor-occ-too-high.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - tracks.wavelength.keys[3].at: anchor {\"word\":\"wavelengths\",\"occ\":99,\"edge\":\"end\",\"offset\":0.015}: occurrence 99 is out of range, \"wavelengths\" occurs 2 time(s) in the caption words\n"
+  },
+  {
+    "file": "05-unknown-set.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[1].set: \"set\" must name a set from the storyboard's \"sets\" (A, S, L, T, P), you gave \"Q\"\n"
+  },
+  {
+    "file": "06-unknown-track.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[3].params.track: no number track named \"wavelngth\" is defined. The defined tracks are: wavelength. Add the track to the \"tracks\" section, or use one of the defined names.\n"
+  },
+  {
+    "file": "07-camera-last-key-before-duration.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.keys[31].at: the last key is at 60.5 s, before the end of the video (61.03 s); the camera path must run to the end of the video\n"
+  },
+  {
+    "file": "08-duplicate-lattice.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[8].type: a second \"lattice\" scene (the first is scenes[0]). Only one lattice is allowed per storyboard, because light_rays reads the lattice's spacing from one shared value. Remove this one.\n"
+  },
+  {
+    "file": "09-light-rays-before-lattice.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[0].type: needs a \"lattice\" scene listed before it (the beams start at the top of the lattice). Put the lattice scene earlier in the \"scenes\" list.\n"
+  },
+  {
+    "file": "10-prop-bust-before-meter-gadget.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[3].type: \"prop_bust\" is listed before \"meter_gadget\" (scenes[4]). The prop_bust lid uses the antenna's metal, which meter_gadget publishes, so \"meter_gadget\" must come first in the \"scenes\" list.\n"
+  },
+  {
+    "file": "11-missing-camera-section.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera: missing (the scene needs a \"camera\" section with \"view\" and a \"mode\": \"raw\" (with \"keys\") or \"named\" (with \"start\" and \"segments\"); see kit/README.md, \"Camera\")\n"
+  },
+  {
+    "file": "12-duration-as-text.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - meta.duration: wrong value \"61.03\" (expected a number above 0 (seconds))\n\nNot checked (these were skipped or not trusted because of the problems above. They are not counted as problems. Fix the problems and run again to check them):\n  - camera.keys: not checked, because meta.duration is not a number above 0 (see the meta.duration problem above), so the last key was not compared with the end of the video\n"
+  },
+  {
+    "file": "13-negative-number.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - captions.gap_em: wrong value -0.5 (expected a number of 0 or more (em))\n"
+  },
+  {
+    "file": "14-non-finite-number.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - captions.active_scale: wrong value Infinity (expected a number above 0)\n"
+  },
+  {
+    "file": "15-extra-field-meta.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - meta.music: unknown field \"music\" (allowed: title, audio, duration, fps, canvas)\n"
+  },
+  {
+    "file": "16-extra-field-scene.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[0].colour: unknown field \"colour\" (allowed: type, window, set, params)\n"
+  },
+  {
+    "file": "17-window-from-after-to.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[5].window.from: window.from (20 s) must be before window.to (10 s)\n"
+  },
+  {
+    "file": "18-empty-scenes-list.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes: the list is empty; leave the \"scenes\" section out for no scenes\n"
+  },
+  {
+    "file": "19-bad-json.txt",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem:\n  - (whole file): line 3, column 10: not valid JSON (Expected ':' after property name)\n"
+  },
+  {
+    "file": "20-named-control.patch.json",
+    "exit": 0,
+    "stdout": "OK: storyboard.json is valid (8 scenes, 165 words, 61.03 s, 9 named camera shots).\n",
+    "stderr": ""
+  },
+  {
+    "file": "21-named-fly-to-same-set.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.segments[7].set: fly_to goes to another set, but the camera is already in \"A\" (use push_in, pull_out, orbit, pan, tilt, drift or whip inside a set)\n"
+  },
+  {
+    "file": "22-named-push-in-farther.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.segments[0].distance: push_in must end closer than the camera is now (11.5 units), but you gave 14\n"
+  },
+  {
+    "file": "23-named-unknown-shot.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.segments[1].shot: must be one of hold, push_in, pull_out, orbit, pan, tilt, fly_to, drift, whip (you gave \"spiral\")\n"
+  },
+  {
+    "file": "24-named-orbit-angle-400.patch.json",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.segments[1].angle: must be a number from -360 to 360 (you gave 400)\n"
+  }
+]

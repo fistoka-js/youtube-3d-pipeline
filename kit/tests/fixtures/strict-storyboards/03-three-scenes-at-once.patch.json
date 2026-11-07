@@ -1,0 +1,1769 @@
+{
+  "about": "Three scenes are shown together from 11.2 s to 12 s (each pair overlaps for at most 1 s and carries the flag). meter_gadget and prop_bust are exactly 20 s, the longest allowed.",
+  "patch": [
+    {
+      "set": "scenes",
+      "value": [
+        {
+          "type": "character_stage",
+          "window": {
+            "from": {
+              "time": 0
+            },
+            "to": {
+              "time": 12
+            }
+          },
+          "set": "A",
+          "params": {
+            "hero": {
+              "position": [
+                -0.25,
+                0.1,
+                0
+              ],
+              "tilt": 1,
+              "yaw": -0.6,
+              "skin": "#4faa4a"
+            },
+            "backdrop": {
+              "keys": [
+                {
+                  "at": {
+                    "time": 0
+                  },
+                  "color": "#2f7d3a"
+                },
+                {
+                  "at": {
+                    "word": "chameleons",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.07999999999999985
+                  },
+                  "color": "#2f7d3a"
+                },
+                {
+                  "at": {
+                    "word": "to",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.08
+                  },
+                  "color": "#d9722a"
+                },
+                {
+                  "at": {
+                    "word": "their",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.1
+                  },
+                  "color": "#d9722a"
+                },
+                {
+                  "at": {
+                    "word": "thats",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.2799999999999998
+                  },
+                  "color": "#6a3fb0"
+                },
+                {
+                  "at": {
+                    "word": "thats",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.04
+                  },
+                  "color": "#6a3fb0"
+                },
+                {
+                  "at": {
+                    "word": "they",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.2
+                  },
+                  "color": "#d9722a"
+                },
+                {
+                  "at": {
+                    "word": "dont",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.18
+                  },
+                  "color": "#d9722a"
+                },
+                {
+                  "at": {
+                    "word": "so",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.06
+                  },
+                  "color": "#2f7d3a"
+                },
+                {
+                  "at": {
+                    "word": "skin",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.1
+                  },
+                  "color": "#2f7d3a"
+                }
+              ]
+            },
+            "leaves": {
+              "count": 20,
+              "spread_x": 11,
+              "spread_y": 14,
+              "depth_near": -1.5,
+              "depth": 4.5
+            },
+            "myth": {
+              "fade_in": {
+                "from": {
+                  "word": "chameleons",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.18
+                },
+                "to": {
+                  "word": "to",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.08
+                }
+              },
+              "fade_out": {
+                "from": {
+                  "word": "thats",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.1599999999999997
+                },
+                "to": {
+                  "word": "thats",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.06
+                }
+              },
+              "skin_lag": 0.12,
+              "skin_lift": 0.12
+            },
+            "pulse": {
+              "window": {
+                "from": {
+                  "word": "so",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.04
+                },
+                "to": {
+                  "word": "do",
+                  "occ": 2,
+                  "edge": "end",
+                  "offset": -0.06
+                }
+              },
+              "amount": 0.14
+            },
+            "shown": {
+              "myth_until": {
+                "word": "skin",
+                "occ": 1,
+                "edge": "end",
+                "offset": -0.10000000000000053
+              },
+              "finale_from": {
+                "word": "language",
+                "occ": 1,
+                "edge": "end",
+                "offset": 0
+              }
+            },
+            "finale": {
+              "from": {
+                "word": "its",
+                "occ": 2,
+                "edge": "start",
+                "offset": -0.12
+              },
+              "colour_speed": 0.85,
+              "colour_phase": -1.2,
+              "emissive": 0.2,
+              "yaw_amp": 0.15,
+              "sparkles": {
+                "from": {
+                  "word": "its",
+                  "occ": 2,
+                  "edge": "start",
+                  "offset": -0.02
+                },
+                "to": {
+                  "word": "most",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.2
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "layer_stack",
+          "window": {
+            "from": {
+              "time": 11
+            },
+            "to": {
+              "time": 12.5
+            }
+          },
+          "set": "S",
+          "params": {
+            "slide_distance": 7,
+            "skin_layer": 0,
+            "pigment_layer": 1,
+            "crystal_layer": 2,
+            "layers": [
+              {
+                "name": "EPIDERMIS",
+                "y": 1.5,
+                "colour": "#8ee59a",
+                "opacity": 0.3,
+                "slide_from": 1,
+                "slide": {
+                  "from": {
+                    "word": "a",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.08000000000000007
+                  },
+                  "to": {
+                    "word": "are",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.040000000000000924
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "skin",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.09999999999999964
+                  },
+                  "to": {
+                    "word": "of",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.040000000000000924
+                  }
+                }
+              },
+              {
+                "name": "PIGMENT CELLS",
+                "y": 0.85,
+                "colour": "#e0a030",
+                "opacity": 0.62,
+                "slide_from": -1,
+                "slide": {
+                  "from": {
+                    "word": "skin",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.10000000000000053
+                  },
+                  "to": {
+                    "word": "of",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.0600000000000005
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "layers",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.019999999999999574
+                  },
+                  "to": {
+                    "word": "cells.",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.16000000000000014
+                  }
+                }
+              },
+              {
+                "name": "NANOCRYSTAL LAYER",
+                "y": 0.2,
+                "colour": "#3fb5d6",
+                "opacity": 0.55,
+                "slide_from": 1,
+                "slide": {
+                  "from": {
+                    "word": "are",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.0600000000000005
+                  },
+                  "to": {
+                    "word": "special",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.09999999999999964
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "special",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.09999999999999964
+                  },
+                  "to": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.09999999999999964
+                  }
+                }
+              },
+              {
+                "name": "DARK PIGMENT",
+                "y": -0.45,
+                "colour": "#3a2a22",
+                "opacity": 1,
+                "slide_from": -1,
+                "slide": {
+                  "from": {
+                    "word": "of",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.040000000000000924
+                  },
+                  "to": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.20000000000000107
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "cells.",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.03999999999999915
+                  },
+                  "to": {
+                    "word": "contain",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.16000000000000014
+                  }
+                }
+              }
+            ],
+            "label_out": {
+              "from": {
+                "word": "or",
+                "occ": 2,
+                "edge": "end",
+                "offset": 0.09999999999999964
+              },
+              "to": {
+                "word": "But",
+                "occ": 1,
+                "edge": "start",
+                "offset": -0.16000000000000014
+              }
+            },
+            "darken": {
+              "keys": [
+                {
+                  "at": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.20000000000000107
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "that",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "or",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.02000000000000135
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "pull",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.009999999999999787
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "making",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.10999999999999943
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "making",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": 0.040000000000000924
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "or",
+                    "occ": 2,
+                    "edge": "end",
+                    "offset": -0.1999999999999993
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "or",
+                    "occ": 2,
+                    "edge": "end",
+                    "offset": 0
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "But",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.16000000000000014
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "the",
+                    "occ": 3,
+                    "edge": "end",
+                    "offset": 0.16000000000000014
+                  },
+                  "v": 0
+                }
+              ]
+            },
+            "skin_dark": "#174a24",
+            "swatch": {
+              "position": [
+                2.1,
+                2.9,
+                0
+              ],
+              "in": {
+                "from": {
+                  "word": "together,",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.11999999999999922
+                },
+                "to": {
+                  "word": "making",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": 0.040000000000000924
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": 0.040000000000000924
+                },
+                "to": {
+                  "word": "the",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": 0.0600000000000005
+                }
+              }
+            },
+            "granules": {
+              "dark": "#1c0f06",
+              "light": "#f0cc40",
+              "disc": "#b8741c",
+              "pop": {
+                "window": {
+                  "from": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0
+                  },
+                  "to": {
+                    "word": "contain",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.1399999999999988
+                  }
+                },
+                "stagger": 0.9
+              }
+            },
+            "pigment_glow": {
+              "in": {
+                "from": {
+                  "word": "Some",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.09999999999999964
+                },
+                "to": {
+                  "word": "Some",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.09999999999999964
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.16000000000000014
+                },
+                "to": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.1399999999999988
+                }
+              }
+            },
+            "nano_glow": {
+              "in": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.16000000000000014
+                },
+                "to": {
+                  "word": "the",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": -0.03999999999999915
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "part:",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.14000000000000057
+                },
+                "to": {
+                  "word": "layers",
+                  "occ": 2,
+                  "edge": "end",
+                  "offset": 0.060000000000002274
+                }
+              }
+            },
+            "hints": {
+              "colour": "#8be8ff",
+              "emissive": "#2fd0ff",
+              "window": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.05999999999999872
+                },
+                "to": {
+                  "word": "the",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": 0.16000000000000014
+                }
+              },
+              "stagger": 0.012
+            }
+          },
+          "overlap": true
+        },
+        {
+          "type": "character_pair",
+          "window": {
+            "from": {
+              "time": 11.2
+            },
+            "to": {
+              "time": 12.2
+            }
+          },
+          "set": "P",
+          "params": {
+            "first": {
+              "position": [
+                -0.4,
+                2.9,
+                0
+              ],
+              "yaw": -0.3,
+              "scale": 0.72,
+              "skin": {
+                "keys": [
+                  {
+                    "at": {
+                      "word": "Chameleons",
+                      "occ": 3,
+                      "edge": "start",
+                      "offset": -0.17999999999999972
+                    },
+                    "v": 0.18
+                  },
+                  {
+                    "at": {
+                      "word": "Chameleons",
+                      "occ": 3,
+                      "edge": "end",
+                      "offset": 0.10000000000000142
+                    },
+                    "v": 0.6
+                  },
+                  {
+                    "at": {
+                      "word": "to",
+                      "occ": 4,
+                      "edge": "end",
+                      "offset": -0.060000000000002274
+                    },
+                    "v": 0.3
+                  },
+                  {
+                    "at": {
+                      "word": "communicate",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.20000000000000284
+                    },
+                    "v": 0.75
+                  },
+                  {
+                    "at": {
+                      "word": "attract",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": -0.11999999999999744
+                    },
+                    "v": 0.5
+                  },
+                  {
+                    "at": {
+                      "word": "attract",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": 0.0799999999999983
+                    },
+                    "v": 0.55
+                  },
+                  {
+                    "at": {
+                      "word": "fight",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": -0.14000000000000057
+                    },
+                    "v": 0.55
+                  },
+                  {
+                    "at": {
+                      "word": "fight",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.03999999999999915
+                    },
+                    "v": 1
+                  },
+                  {
+                    "at": {
+                      "word": "and",
+                      "occ": 3,
+                      "edge": "end",
+                      "offset": -0.03999999999999915
+                    },
+                    "v": 1
+                  },
+                  {
+                    "at": {
+                      "word": "body",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.0800000000000054
+                    },
+                    "v": 0.4
+                  },
+                  {
+                    "at": {
+                      "word": "Without",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": -0.12000000000000455
+                    },
+                    "v": 0.4
+                  }
+                ]
+              },
+              "dim": {
+                "colour": "#2c3a22",
+                "in": {
+                  "from": {
+                    "word": "and",
+                    "occ": 3,
+                    "edge": "end",
+                    "offset": 0.060000000000002274
+                  },
+                  "to": {
+                    "word": "body",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.0800000000000054
+                  }
+                },
+                "out": {
+                  "from": {
+                    "word": "Without",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.12000000000000455
+                  },
+                  "to": {
+                    "word": "this",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.0799999999999983
+                  }
+                }
+              }
+            },
+            "second": {
+              "position": [
+                0.4,
+                -2.3,
+                0
+              ],
+              "yaw": 3.441592653589793,
+              "scale": 0.72,
+              "skin": {
+                "keys": [
+                  {
+                    "at": {
+                      "word": "Chameleons",
+                      "occ": 3,
+                      "edge": "start",
+                      "offset": -0.17999999999999972
+                    },
+                    "v": 0.3
+                  },
+                  {
+                    "at": {
+                      "word": "shift",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.11999999999999744
+                    },
+                    "v": 0.15
+                  },
+                  {
+                    "at": {
+                      "word": "communicate",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.10000000000000142
+                    },
+                    "v": 0.4
+                  },
+                  {
+                    "at": {
+                      "word": "attract",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": -0.11999999999999744
+                    },
+                    "v": 0.4
+                  },
+                  {
+                    "at": {
+                      "word": "mates,",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.060000000000002274
+                    },
+                    "v": 0.65
+                  },
+                  {
+                    "at": {
+                      "word": "fight",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": -0.14000000000000057
+                    },
+                    "v": 0.7
+                  },
+                  {
+                    "at": {
+                      "word": "fight",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.14000000000000057
+                    },
+                    "v": 1
+                  },
+                  {
+                    "at": {
+                      "word": "and",
+                      "occ": 3,
+                      "edge": "end",
+                      "offset": -0.03999999999999915
+                    },
+                    "v": 0.95
+                  },
+                  {
+                    "at": {
+                      "word": "body",
+                      "occ": 1,
+                      "edge": "end",
+                      "offset": 0.0800000000000054
+                    },
+                    "v": 0.35
+                  },
+                  {
+                    "at": {
+                      "word": "Without",
+                      "occ": 1,
+                      "edge": "start",
+                      "offset": -0.12000000000000455
+                    },
+                    "v": 0.3
+                  }
+                ]
+              }
+            },
+            "grey": {
+              "colour": "#8c9298",
+              "window": {
+                "from": {
+                  "word": "Without",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.12000000000000455
+                },
+                "to": {
+                  "word": "system,",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.05999999999999517
+                }
+              }
+            },
+            "hearts": {
+              "count": 6,
+              "colour": "#ff5f8f",
+              "size": 1,
+              "from": [
+                1,
+                3.2
+              ],
+              "to": [
+                -1,
+                -1.8
+              ],
+              "z": 1,
+              "in": {
+                "from": {
+                  "word": "attract",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.11999999999999744
+                },
+                "to": {
+                  "word": "attract",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.060000000000002274
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "fight",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.14000000000000057
+                },
+                "to": {
+                  "word": "rivals,",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.10000000000000142
+                }
+              }
+            },
+            "bolts": {
+              "colour": "#ffe040",
+              "size": 2.3,
+              "positions": [
+                [
+                  -0.5,
+                  0.2,
+                  1.2
+                ],
+                [
+                  0.5,
+                  0.2,
+                  1.2
+                ]
+              ],
+              "in": {
+                "from": {
+                  "word": "fight",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.14000000000000057
+                },
+                "to": {
+                  "word": "fight",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.010000000000005116
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "and",
+                  "occ": 3,
+                  "edge": "start",
+                  "offset": -0.04000000000000625
+                },
+                "to": {
+                  "word": "and",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": 0.10999999999999943
+                }
+              },
+              "pop": {
+                "from": {
+                  "word": "fight",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.14000000000000057
+                },
+                "to": {
+                  "word": "fight",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.03999999999999915
+                }
+              }
+            },
+            "sun": {
+              "position": [
+                -1.8,
+                4.1,
+                0.4
+              ],
+              "colour": "#ffc640",
+              "ray_colour": "#ffa020",
+              "size": 0.7,
+              "in": {
+                "from": {
+                  "word": "and",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": 0.060000000000002274
+                },
+                "to": {
+                  "word": "body",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.11999999999999744
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "Without",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.12000000000000455
+                },
+                "to": {
+                  "word": "this",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.0799999999999983
+                }
+              }
+            },
+            "icons": {
+              "colour": "#9aa0a6",
+              "size": 1.5,
+              "z": 1.4,
+              "fade_in": {
+                "from": {
+                  "word": "Without",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.12000000000000455
+                },
+                "to": {
+                  "word": "this",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.0799999999999983
+                }
+              },
+              "fade_out": {
+                "from": {
+                  "word": "they'd",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.10000000000000142
+                },
+                "to": {
+                  "word": "language.",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0
+                },
+                "stagger": 0.3
+              },
+              "list": [
+                {
+                  "kind": "heart",
+                  "x": -1,
+                  "y": 0.7
+                },
+                {
+                  "kind": "bolt",
+                  "x": 0,
+                  "y": -0.2
+                },
+                {
+                  "kind": "sun",
+                  "x": 1,
+                  "y": 0.9
+                }
+              ]
+            }
+          },
+          "overlap": true
+        },
+        {
+          "type": "meter_gadget",
+          "window": {
+            "from": {
+              "time": 12.4
+            },
+            "to": {
+              "time": 32.4
+            }
+          },
+          "set": "T",
+          "params": {
+            "track": "wavelength",
+            "rings": 7,
+            "radio": "#20242c",
+            "rings_in": {
+              "from": {
+                "word": "It's",
+                "occ": 1,
+                "edge": "start",
+                "offset": 0.04
+              },
+              "to": {
+                "word": "a",
+                "occ": 4,
+                "edge": "end",
+                "offset": -0.02
+              }
+            },
+            "glow_flash": {
+              "from": {
+                "word": "Just",
+                "occ": 1,
+                "edge": "start",
+                "offset": -0.12000000000000455
+              },
+              "to": {
+                "word": "Just",
+                "occ": 1,
+                "edge": "start",
+                "offset": -0.02
+              }
+            },
+            "glow_fade": {
+              "from": {
+                "word": "Just",
+                "occ": 1,
+                "edge": "start",
+                "offset": -0.07
+              },
+              "to": {
+                "word": "physics.",
+                "occ": 1,
+                "edge": "end",
+                "offset": 0.1
+              }
+            },
+            "glow_shrink": {
+              "from": {
+                "word": "Just",
+                "occ": 1,
+                "edge": "start",
+                "offset": -0.07
+              },
+              "to": {
+                "word": "Chameleons",
+                "occ": 3,
+                "edge": "start",
+                "offset": -0.28
+              }
+            }
+          },
+          "overlap": true
+        },
+        {
+          "type": "prop_bust",
+          "window": {
+            "from": {
+              "time": 32.3
+            },
+            "to": {
+              "time": 52.3
+            }
+          },
+          "set": "T",
+          "params": {
+            "fade_out": {
+              "from": {
+                "word": "dye",
+                "occ": 1,
+                "edge": "end",
+                "offset": 0.17
+              },
+              "to": {
+                "word": "Just",
+                "occ": 1,
+                "edge": "end",
+                "offset": -0.01999999999999602
+              }
+            },
+            "can": {
+              "position": [
+                -0.8,
+                1,
+                0.5
+              ],
+              "color": "#d33a3a",
+              "pop_in": {
+                "from": {
+                  "word": "No",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": 0.05
+                },
+                "to": {
+                  "word": "paint",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.05999999999999517
+                }
+              },
+              "shake": {
+                "from": {
+                  "word": "paint",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.05999999999999517
+                },
+                "to": {
+                  "word": "No",
+                  "occ": 2,
+                  "edge": "start",
+                  "offset": -0.19999999999999574
+                }
+              },
+              "x": {
+                "position": [
+                  -0.8,
+                  1,
+                  1.2
+                ],
+                "color": "#ff3b3b",
+                "fade_in": {
+                  "from": {
+                    "word": "paint",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.04000000000000625
+                  },
+                  "to": {
+                    "word": "paint",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.16
+                  }
+                },
+                "pop_in": {
+                  "from": {
+                    "word": "paint",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.04000000000000625
+                  },
+                  "to": {
+                    "word": "No",
+                    "occ": 2,
+                    "edge": "start",
+                    "offset": -0.19999999999999574
+                  }
+                }
+              }
+            },
+            "flask": {
+              "position": [
+                0.8,
+                1,
+                0.5
+              ],
+              "color": "#7a4fd0",
+              "pop_in": {
+                "from": {
+                  "word": "No",
+                  "occ": 2,
+                  "edge": "start",
+                  "offset": -0.19999999999999574
+                },
+                "to": {
+                  "word": "No",
+                  "occ": 2,
+                  "edge": "end",
+                  "offset": 0.010000000000005116
+                }
+              },
+              "shake": {
+                "from": {
+                  "word": "No",
+                  "occ": 2,
+                  "edge": "end",
+                  "offset": 0.010000000000005116
+                },
+                "to": {
+                  "word": "dye",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.08
+                }
+              },
+              "x": {
+                "position": [
+                  0.8,
+                  1,
+                  1.2
+                ],
+                "color": "#ff3b3b",
+                "fade_in": {
+                  "from": {
+                    "word": "No",
+                    "occ": 2,
+                    "edge": "start",
+                    "offset": 0.05000000000000426
+                  },
+                  "to": {
+                    "word": "No",
+                    "occ": 2,
+                    "edge": "end",
+                    "offset": 0.11
+                  }
+                },
+                "pop_in": {
+                  "from": {
+                    "word": "No",
+                    "occ": 2,
+                    "edge": "start",
+                    "offset": 0.05000000000000426
+                  },
+                  "to": {
+                    "word": "dye",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.03
+                  }
+                }
+              }
+            },
+            "atom": {
+              "position": [
+                0,
+                2.05,
+                0
+              ],
+              "color": "white",
+              "appear": {
+                "from": {
+                  "word": "Just",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.07
+                },
+                "to": {
+                  "word": "physics",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.1
+                }
+              }
+            }
+          },
+          "overlap": true
+        },
+        {
+          "type": "layer_stack",
+          "window": {
+            "from": {
+              "time": 52.2
+            },
+            "to": {
+              "time": 61.03
+            }
+          },
+          "set": "S",
+          "params": {
+            "slide_distance": 7,
+            "skin_layer": 0,
+            "pigment_layer": 1,
+            "crystal_layer": 2,
+            "layers": [
+              {
+                "name": "EPIDERMIS",
+                "y": 1.5,
+                "colour": "#8ee59a",
+                "opacity": 0.3,
+                "slide_from": 1,
+                "slide": {
+                  "from": {
+                    "word": "a",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.08000000000000007
+                  },
+                  "to": {
+                    "word": "are",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.040000000000000924
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "skin",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.09999999999999964
+                  },
+                  "to": {
+                    "word": "of",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.040000000000000924
+                  }
+                }
+              },
+              {
+                "name": "PIGMENT CELLS",
+                "y": 0.85,
+                "colour": "#e0a030",
+                "opacity": 0.62,
+                "slide_from": -1,
+                "slide": {
+                  "from": {
+                    "word": "skin",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.10000000000000053
+                  },
+                  "to": {
+                    "word": "of",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.0600000000000005
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "layers",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.019999999999999574
+                  },
+                  "to": {
+                    "word": "cells.",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.16000000000000014
+                  }
+                }
+              },
+              {
+                "name": "NANOCRYSTAL LAYER",
+                "y": 0.2,
+                "colour": "#3fb5d6",
+                "opacity": 0.55,
+                "slide_from": 1,
+                "slide": {
+                  "from": {
+                    "word": "are",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.0600000000000005
+                  },
+                  "to": {
+                    "word": "special",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.09999999999999964
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "special",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.09999999999999964
+                  },
+                  "to": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.09999999999999964
+                  }
+                }
+              },
+              {
+                "name": "DARK PIGMENT",
+                "y": -0.45,
+                "colour": "#3a2a22",
+                "opacity": 1,
+                "slide_from": -1,
+                "slide": {
+                  "from": {
+                    "word": "of",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.040000000000000924
+                  },
+                  "to": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.20000000000000107
+                  }
+                },
+                "label_in": {
+                  "from": {
+                    "word": "cells.",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.03999999999999915
+                  },
+                  "to": {
+                    "word": "contain",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.16000000000000014
+                  }
+                }
+              }
+            ],
+            "label_out": {
+              "from": {
+                "word": "or",
+                "occ": 2,
+                "edge": "end",
+                "offset": 0.09999999999999964
+              },
+              "to": {
+                "word": "But",
+                "occ": 1,
+                "edge": "start",
+                "offset": -0.16000000000000014
+              }
+            },
+            "darken": {
+              "keys": [
+                {
+                  "at": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.20000000000000107
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "that",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "or",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": -0.02000000000000135
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "pull",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.009999999999999787
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "making",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.10999999999999943
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "making",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": 0.040000000000000924
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "or",
+                    "occ": 2,
+                    "edge": "end",
+                    "offset": -0.1999999999999993
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "or",
+                    "occ": 2,
+                    "edge": "end",
+                    "offset": 0
+                  },
+                  "v": 1
+                },
+                {
+                  "at": {
+                    "word": "But",
+                    "occ": 1,
+                    "edge": "start",
+                    "offset": -0.16000000000000014
+                  },
+                  "v": 0
+                },
+                {
+                  "at": {
+                    "word": "the",
+                    "occ": 3,
+                    "edge": "end",
+                    "offset": 0.16000000000000014
+                  },
+                  "v": 0
+                }
+              ]
+            },
+            "skin_dark": "#174a24",
+            "swatch": {
+              "position": [
+                2.1,
+                2.9,
+                0
+              ],
+              "in": {
+                "from": {
+                  "word": "together,",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": -0.11999999999999922
+                },
+                "to": {
+                  "word": "making",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": 0.040000000000000924
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": 0.040000000000000924
+                },
+                "to": {
+                  "word": "the",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": 0.0600000000000005
+                }
+              }
+            },
+            "granules": {
+              "dark": "#1c0f06",
+              "light": "#f0cc40",
+              "disc": "#b8741c",
+              "pop": {
+                "window": {
+                  "from": {
+                    "word": "Some",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0
+                  },
+                  "to": {
+                    "word": "contain",
+                    "occ": 1,
+                    "edge": "end",
+                    "offset": 0.1399999999999988
+                  }
+                },
+                "stagger": 0.9
+              }
+            },
+            "pigment_glow": {
+              "in": {
+                "from": {
+                  "word": "Some",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.09999999999999964
+                },
+                "to": {
+                  "word": "Some",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.09999999999999964
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.16000000000000014
+                },
+                "to": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.1399999999999988
+                }
+              }
+            },
+            "nano_glow": {
+              "in": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.16000000000000014
+                },
+                "to": {
+                  "word": "the",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": -0.03999999999999915
+                }
+              },
+              "out": {
+                "from": {
+                  "word": "part:",
+                  "occ": 1,
+                  "edge": "end",
+                  "offset": 0.14000000000000057
+                },
+                "to": {
+                  "word": "layers",
+                  "occ": 2,
+                  "edge": "end",
+                  "offset": 0.060000000000002274
+                }
+              }
+            },
+            "hints": {
+              "colour": "#8be8ff",
+              "emissive": "#2fd0ff",
+              "window": {
+                "from": {
+                  "word": "But",
+                  "occ": 1,
+                  "edge": "start",
+                  "offset": -0.05999999999999872
+                },
+                "to": {
+                  "word": "the",
+                  "occ": 3,
+                  "edge": "end",
+                  "offset": 0.16000000000000014
+                }
+              },
+              "stagger": 0.012
+            }
+          },
+          "overlap": true
+        }
+      ]
+    }
+  ]
+}
