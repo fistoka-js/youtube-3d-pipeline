@@ -127,7 +127,7 @@
   const COLOUR_PATTERN = /^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$/;
   function colour(v, where, label) {
     if (typeof v !== 'string' || !COLOUR_PATTERN.test(v)) {
-      throw new LayerError(`${label} ${where}: must be text, a hex colour such as "#1a2b3c" or a colour name such as "red" (a number is not accepted; got ${JSON.stringify(v)})`);
+      throw new LayerError(`${label} ${where}: must be text, a hex colour such as "#1a2b3c" or a colour name such as "red" (a number is not accepted; got ${M.describeValue(v)})`);
     }
     try { return colors.parseColor(v); } catch (e) { throw new LayerError(`${label} ${where}: ${e.message}`); }
   }

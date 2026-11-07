@@ -18,5 +18,10 @@
   { "file": "16-extra-field-scene.patch.json", "exit": 1, "path": "scenes[0].colour", "message": "unknown field \"colour\"" },
   { "file": "17-window-from-after-to.patch.json", "exit": 1, "path": "scenes[5].window.from", "message": "window.from (20 s) must be before window.to (10 s)" },
   { "file": "18-empty-scenes-list.patch.json", "exit": 1, "path": "scenes", "message": "the list is empty" },
-  { "file": "19-bad-json.txt", "exit": 1, "path": "(whole file)", "message": "line 3, column 10: not valid JSON" }
+  { "file": "19-bad-json.txt", "exit": 1, "path": "(whole file)", "message": "line 3, column 10: not valid JSON" },
+  { "file": "20-named-control.patch.json", "exit": 0, "path": null, "message": "named camera shots" },
+  { "file": "21-named-fly-to-same-set.patch.json", "exit": 1, "path": "camera.segments[7].set", "message": "fly_to goes to another set, but the camera is already in \"A\"" },
+  { "file": "22-named-push-in-farther.patch.json", "exit": 1, "path": "camera.segments[0].distance", "message": "push_in must end closer than the camera is now (11.5 units), but you gave 14" },
+  { "file": "23-named-unknown-shot.patch.json", "exit": 1, "path": "camera.segments[1].shot", "message": "must be one of hold, push_in, pull_out, orbit, pan, tilt, fly_to, drift, whip (you gave \"spiral\")" },
+  { "file": "24-named-orbit-angle-400.patch.json", "exit": 1, "path": "camera.segments[1].angle", "message": "must be a number from -360 to 360 (you gave 400)" }
 ]

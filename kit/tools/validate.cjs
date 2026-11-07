@@ -448,15 +448,18 @@ function checkStoryboardFull(data) {
         const plan = camera.plan(keysOnly, { words: work.words, sets: work.sets });
         if (!(plan.end >= duration)) {
           routeProblem({
-            path: `camera.keys[${plan.keys.length - 1}].at`,
-            message: `the last key is at ${plan.end} s, before the end of the video (${duration} s); the camera path must run to the end of the video`,
+            path: data.camera.mode === 'named' ? `camera.segments[${data.camera.segments.length - 1}].to`
+              : `camera.keys[${plan.keys.length - 1}].at`,
+            message: `the last ${data.camera.mode === 'named' ? 'shot ends' : 'key is'} at ${plan.end} s, before the end of the video (${duration} s); the camera path must run to the end of the video`,
           }, replaced, problems, notChecked);
         }
       } catch (e) {
         // The keys have a problem of their own (reported above): there is no last key time to compare.
       }
     } else {
-      notChecked.push({ path: 'camera.keys', why: 'not checked, because meta.duration is not a number above 0 (see the meta.duration problem above), so the last key was not compared with the end of the video' });
+      const endPath = data.camera.mode === 'named' ? 'camera.segments' : 'camera.keys';
+      const endWhat = data.camera.mode === 'named' ? 'the last shot was not compared' : 'the last key was not compared';
+      notChecked.push({ path: endPath, why: `not checked, because meta.duration is not a number above 0 (see the meta.duration problem above), so ${endWhat} with the end of the video` });
     }
   }
   if (data.scenes !== undefined) {
@@ -541,7 +544,8 @@ function main(argv, out = process.stdout, err = process.stderr) {
     return 1;
   }
   const scenes = Array.isArray(data.scenes) ? data.scenes.length : 0;
-  out.write(`OK: ${file} is valid (${scenes} scenes, ${data.words.length} words, ${data.meta.duration} s, ${data.camera.keys.length} camera keys).\n`);
+  const camTxt = data.camera.mode === 'named' ? `${data.camera.segments.length} named camera shots` : `${data.camera.keys.length} camera keys`;
+  out.write(`OK: ${file} is valid (${scenes} scenes, ${data.words.length} words, ${data.meta.duration} s, ${camTxt}).\n`);
   return 0;
 }
 

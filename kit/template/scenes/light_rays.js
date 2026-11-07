@@ -136,7 +136,7 @@
       throw new LightRaysError(`${label} track: must be the name of a number track (text), for example "wavelength"`);
     }
     if (params.colour !== 'by_wavelength') {
-      throw new LightRaysError(`${label} colour: must be "by_wavelength" (the wavelength colour rule); you gave ${JSON.stringify(params.colour)}`);
+      throw new LightRaysError(`${label} colour: must be "by_wavelength" (the wavelength colour rule); you gave ${M.describeValue(params.colour)}`);
     }
     const outWave = (() => {
       const p = params.out_wavelength;

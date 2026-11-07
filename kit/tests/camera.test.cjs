@@ -154,7 +154,8 @@ test('the module is in place: a plain script with a plan, a build, a schema and 
   assert.equal(typeof camera.plan, 'function');
   assert.equal(typeof camera.build, 'function');
   assert.equal(typeof camera.schema, 'object');
-  assert.deepEqual(Object.keys(camera.LOOK).sort(), ['fly', 'fovBase', 'fovRange', 'fovSpeed', 'whooshSpan', 'whooshStep'].sort());
+  assert.deepEqual(Object.keys(camera.LOOK).sort(),
+    ['degree', 'fly', 'fovBase', 'fovRange', 'fovSpeed', 'floatUlps', 'maxCoord', 'maxElevation', 'minRadius', 'minSpan', 'printDigits', 'subSteps', 'timeTol', 'whooshSpan', 'whooshStep'].sort());
 });
 
 test('kit/schema/storyboard-camera.schema.json is the same object as the module schema', () => {
@@ -250,10 +251,10 @@ test('the view is the HEAD framing: H * 1.14 tall, moved down by H * .14', () =>
 // ---- refusals: every message names its path --------------------------------------------------------------------------------
 
 const BROKEN = [
-  ['mode is not raw', s => { s.mode = 'named'; }, /^camera\.mode: only "raw" is supported \(you gave "named"\)/],
+  ['mode is not raw or named', s => { s.mode = 'shot'; }, /^camera\.mode: must be "raw" or "named" \(you gave "shot"\)/],
   ['view is missing', s => { delete s.view; }, /^camera: missing "view"/],
   ['an unknown top field', s => { s.fov = 50; }, /^camera: unknown field "fov"/],
-  ['view height is 0', s => { s.view.height = 0; }, /^camera\.view\.height: must be a number above 0 \(you gave 0\)/],
+  ['view height is 0', s => { s.view.height = 0; }, /^camera\.view\.height: must be a number from 0\.01 to 100 \(you gave 0\)/],
   ['view shift is text', s => { s.view.shift = '.14'; }, /^camera\.view\.shift: must be a number \(you gave ".14"\)/],
   ['keys is not a list', s => { s.keys = {}; }, /^camera\.keys: must be a list with at least two keys/],
   ['one key only', s => { s.keys = [s.keys[0]]; }, /^camera\.keys: must be a list with at least two keys/],
@@ -268,7 +269,7 @@ const BROKEN = [
   ['an anchor word is not in the caption words', s => { s.keys[0].at = { word: 'zebra' }; }, /^camera\.keys\[0\]\.at: anchor \{"word":"zebra"\}: no caption word matches "zebra"/],
   ['an anchor time is below 0', s => { s.keys[0].at = { time: 0, offset: -1 }; }, /^camera\.keys\[0\]\.at: anchor .*resolves to -1 seconds/],
   ['a shake window is not a list', s => { s.shake.windows = 'none'; }, /^camera\.shake\.windows: must be a list/],
-  ['a shake amount is negative', s => { s.shake.windows[0].amount = -0.1; }, /^camera\.shake\.windows\[0\]\.amount: must be a number of 0 or more \(you gave -0\.1\)/],
+  ['a shake amount is negative', s => { s.shake.windows[0].amount = -0.1; }, /^camera\.shake\.windows\[0\]\.amount: must be a number from 0 to 1000 \(you gave -0\.1\)/],
   ['a shake fade-in runs backwards', s => { s.shake.windows[0].fade_in = { from: { time: 49.5 }, to: { time: 49.3 } }; }, /^camera\.shake\.windows\[0\]\.fade_in: "from" \(49\.5 s\) must be before "to" \(49\.3 s\)/],
   ['the shake has no frequency', s => { delete s.shake.freq; }, /^camera\.shake: missing "freq"/],
   ['the shake frequency is Infinity', s => { s.shake.freq.x = Infinity; }, /^camera\.shake\.freq\.x: must be a number \(you gave Infinity\)/],
@@ -396,7 +397,7 @@ test('build() refuses a bad section before it changes the camera', async () => {
 test('internal look: every number in camera.js code is in LOOK, or is 0, 1, 2 or 3 (a count, an index or a 1 minus a value); the schema is left out', () => {
   const src = fs.readFileSync(CAMERA_JS, 'utf8');
   const lookStart = src.indexOf('const LOOK = {'), lookEnd = src.indexOf('};', lookStart) + 2;
-  const schemaStart = src.indexOf('const schema = {'), schemaEnd = src.indexOf('const ROOT_FIELDS');
+  const schemaStart = src.indexOf('const schema = ('), schemaEnd = src.indexOf('const ROOT_FIELDS');
   assert.ok(lookStart > 0 && lookEnd > lookStart && schemaStart > 0 && schemaEnd > schemaStart, 'the LOOK and schema blocks are found');
   const rest = stripComments(src.slice(0, lookStart) + src.slice(lookEnd, schemaStart) + src.slice(schemaEnd));
   const lookValues = new Set(['54', '18', '70', '.03', '.06', '6', '15', '10']);
@@ -405,8 +406,9 @@ test('internal look: every number in camera.js code is in LOOK, or is 0, 1, 2 or
   assert.deepEqual([...new Set(bad)], [], 'numbers in the code that are not in LOOK');
   // The LOOK values are exactly the ones listed (a test that the table holds the numbers the code uses).
   const look = camera.LOOK;
-  assert.deepEqual([look.fovBase, look.fovRange, look.fovSpeed, look.whooshStep, look.whooshSpan, ...look.fly].map(String).sort(),
-    ['0.03', '0.06', '10', '15', '18', '54', '6', '70'].sort());
+  assert.deepEqual([look.fovBase, look.fovRange, look.fovSpeed, look.whooshStep, look.whooshSpan, ...look.fly, look.subSteps,
+    look.minRadius, look.maxElevation, look.degree, look.minSpan, look.maxCoord, look.timeTol, look.floatUlps, look.printDigits].map(String).sort(),
+    ['0.03', '0.06', '10', '15', '18', '54', '6', '70', '8', '0.05', '85', String(Math.PI / 180), '0.05', '1000000', '1e-9', '4', '12'].sort());
 });
 
 test('the storyboard holds every per-video number: the camera module has no key time, position, shake value or orbit value of the chameleon', () => {
@@ -462,7 +464,169 @@ test('the camera module and its test are listed where the kit lists them (the te
 });
 
 test('plan refuses every value the schema refuses (a battery made from the schema, one change at a time)', () => {
-  const { cases } = schemaBattery(camera.schema, SB.camera, { knownWord: SB.words[0].text, rootName: 'camera' });
+  // The raw form only (the named form has its own battery in camera-named.test.cjs). The other form is not tried as a base.
+  const rawOnly = { ...camera.schema, oneOf: [{ $ref: '#/$defs/rawCamera' }] };
+  const { cases } = schemaBattery(rawOnly, SB.camera, { knownWord: SB.words[0].text, knownSet: 'A', rootName: 'camera', noOtherForms: true });
   assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
   assert.deepEqual(batteryMisses(p => camera.plan(p, OPTS), cases, 'camera'), []);
+});
+
+// ---- review round 2: the view, shake and orbit numbers are bounded (schema and plan() read the same bounds) -----------------
+
+const BOUNDS_BROKEN = [
+  ['the view height is 1e-320 (below the least)', s => { s.view.height = 1e-320; }, /^camera\.view\.height: must be a number from 0\.01 to 100 \(you gave 1e-320\)/],
+  ['the view height is 1e308', s => { s.view.height = 1e308; }, /^camera\.view\.height: must be a number from 0\.01 to 100 \(you gave 1e\+308\)/],
+  ['the view shift is 1e308', s => { s.view.shift = 1e308; }, /^camera\.view\.shift: must be a number from -100 to 100 \(you gave 1e\+308\)/],
+  ['a shake amount is 1e308', s => { s.shake.windows[0].amount = 1e308; }, /^camera\.shake\.windows\[0\]\.amount: must be a number from 0 to 1000 \(you gave 1e\+308\)/],
+  ['a shake frequency is 1e308', s => { s.shake.freq.x = 1e308; }, /^camera\.shake\.freq\.x: must be a number from -1000 to 1000 \(you gave 1e\+308\)/],
+  ['an orbit angle is 1e308', s => { s.orbit.angle.amount = 1e308; }, /^camera\.orbit\.angle\.amount: must be a number from -1000 to 1000 \(you gave 1e\+308\)/],
+  ['an orbit rate is 1e308', s => { s.orbit.angle.rate = 1e308; }, /^camera\.orbit\.angle\.rate: must be a number from -1000 to 1000 \(you gave 1e\+308\)/],
+  ['an orbit radius base is 1e308', s => { s.orbit.radius.base = 1e308; }, /^camera\.orbit\.radius\.base: must be a number from -1000000 to 1000000 \(you gave 1e\+308\)/],
+  ['an orbit height amount is 1e308', s => { s.orbit.height.amount = 1e308; }, /^camera\.orbit\.height\.amount: must be a number from -1000 to 1000 \(you gave 1e\+308\)/],
+  ['an orbit target is 1e308', s => { s.orbit.target = [1e308, 0.3, 0]; }, /^camera\.orbit\.target\[0\]: must be a number from -1000000 to 1000000 \(you gave 1e\+308\)/],
+];
+for (const [name, mutate, want] of BOUNDS_BROKEN) {
+  test(`plan refuses a number beyond its bound: ${name}, and names its path; the schema refuses it too`, () => {
+    const s = clone(GOOD); mutate(s);
+    assert.ok(check(camera.schema, s).length > 0, 'the schema refuses it');
+    assert.throws(() => camera.plan(s, OPTS), err => { assert.match(err.message, want); return true; });
+  });
+}
+
+test('the chameleon values sit well inside the bounds (so the bounds never change the shipped camera)', () => {
+  const v = GOOD.view;
+  assert.ok(v.height >= 0.01 * 10 && v.height <= 100 / 10 && Math.abs(v.shift) <= 100 / 10, 'view');
+  assert.ok(GOOD.shake.windows.every(w => w.amount <= 1000 / 100) && Math.abs(GOOD.shake.freq.x) <= 1000 / 10, 'shake');
+  const o = GOOD.orbit;
+  assert.ok(Math.abs(o.angle.amount) <= 1000 / 100 && Math.abs(o.angle.rate) <= 1000 / 100, 'orbit angle');
+  assert.ok(Math.abs(o.radius.base) <= 1e6 / 1000 && Math.abs(o.radius.grow) <= 1e6 / 1000, 'orbit radius');
+});
+
+// A bounded, seeded fuzz over the raw form, with the view, shake and orbit at their extremes (and beyond them). Whatever plan()
+// accepts must draw a finite camera, projection and look-at point at dense times, including times past the end of the video.
+test('bounded seeded fuzz (raw form): with the view, shake and orbit at their extremes, any plan() that returns OK draws a finite camera', async () => {
+  const cal = require('../tools/calibrate-camera.cjs');
+  const THREE = await cal.loadThree();
+  const rng = cal.makeRng(777);
+  const pick = arr => arr[Math.floor(rng() * arr.length)];
+  const EXTREME = [0.02, 99, 0.3, 999, -999, 5e5, -5e5, 1.2, 0.14, 1e-320, 1e308, -1e308, Infinity, NaN, 1000.5, -0.01, 150, -150];
+  let accepted = 0, refused = 0;
+  for (let n = 0; n < 120; n++) {
+    const s = clone(GOOD);
+    if (rng() < 0.3) s.view = { height: pick(EXTREME), shift: pick(EXTREME) };
+    if (rng() < 0.3) s.shake.windows.forEach(w => { w.amount = pick(EXTREME); });
+    if (rng() < 0.3) s.shake.freq = { x: pick(EXTREME), y: pick(EXTREME) };
+    if (rng() < 0.3) { s.orbit.angle = { amount: pick(EXTREME), rate: pick(EXTREME) }; }
+    if (rng() < 0.3) { s.orbit.radius.base = pick(EXTREME); s.orbit.radius.grow = pick(EXTREME); }
+    if (rng() < 0.3) { s.orbit.height = { base: pick(EXTREME), amount: pick(EXTREME), angle_scale: pick(EXTREME) }; }
+    let p;
+    try {
+      p = camera.plan(s, OPTS);
+    } catch (e) {
+      assert.ok(e instanceof camera.CameraError, `a refusal is a CameraError (${e.message})`);
+      assert.match(e.message, /^camera[.:(\[]/, `a refusal names the camera's path: ${e.message}`);
+      refused++;
+      continue;
+    }
+    accepted++;
+    const cam = new THREE.PerspectiveCamera(54, 540 / 960, 0.1, 300);
+    const built = camera.build(THREE, cam, s, { words: SB.words, sets: SB.sets, W: 540, H: 960 });
+    for (let k = 0; k <= 60; k++) {
+      const T = built.update(p.end * 1.5 * k / 60);
+      for (const v of [cam.position.x, cam.position.y, cam.position.z, T.x, T.y, T.z, cam.fov, ...cam.projectionMatrix.elements]) {
+        assert.ok(Number.isFinite(v), `case ${n}: finite camera, look-at, field of view and projection (${v})`);
+      }
+    }
+  }
+  assert.ok(accepted >= 5 && refused >= 5, `the fuzz covers both outcomes (accepted ${accepted}, refused ${refused})`);
+});
+
+// ---- review round 3: every time is bounded (schema and plan() read the same bound); update(t) stays finite for any time ----
+
+const TIME_MAX = 1000000;   // the schema's bound on a time (timeAnchor.time.maximum); the first test checks the schema holds it
+test('the time bound is the schema\'s, and it is the same for the time anchor and the offset', () => {
+  assert.equal(camera.schema.$defs.timeAnchor.properties.time.maximum, TIME_MAX);
+  assert.equal(camera.schema.$defs.timeAnchor.properties.offset.maximum, TIME_MAX);
+  assert.equal(camera.schema.$defs.wordAnchor.properties.offset.maximum, TIME_MAX);
+});
+
+test('the round-3 repro is refused with its path: keys at 0 and 1e306 s (the camera would overflow)', () => {
+  const s = clone(GOOD); s.keys[1].at = { time: 1e306 }; s.keys = s.keys.slice(0, 2);
+  assert.throws(() => camera.plan(s, OPTS), err => {
+    assert.match(err.message, /^camera\.keys\[1\]\.at: the time resolves to 1e\+306 s, beyond the longest time the camera can use \(1000000 s\)/);
+    return true;
+  });
+  assert.ok(check(camera.schema, s).length > 0, 'the schema refuses it too');
+});
+
+test('a time exactly at the bound passes, and one above it is refused (last key at 1e6 s, then 1000001 s)', () => {
+  const ok = clone(GOOD); ok.keys[ok.keys.length - 1].at = { time: TIME_MAX };
+  assert.doesNotThrow(() => camera.plan(ok, { words: SB.words, sets: SB.sets }));
+  const bad = clone(GOOD); bad.keys[bad.keys.length - 1].at = { time: TIME_MAX + 1 };
+  assert.throws(() => camera.plan(bad, { words: SB.words, sets: SB.sets }), err => {
+    assert.match(err.message, /^camera\.keys\[31\]\.at: the time resolves to 1000001 s, beyond the longest time/);
+    return true;
+  });
+});
+
+test('an offset beyond its bound is refused with its path (a word anchor with offset 1e9)', () => {
+  const s = clone(GOOD); s.keys[3].at = { word: SB.words[0].text, offset: 1e9 };
+  assert.throws(() => camera.plan(s, OPTS), err => {
+    assert.match(err.message, /^camera\.keys\[3\]\.at\.offset: must be a number from -1000000 to 1000000 \(you gave 1000000000\)/);
+    return true;
+  });
+});
+
+test('update(t) is finite for any time: 3.75e305, Infinity, -Infinity, 1e9, and past the end (the sines do not overflow)', async () => {
+  const THREE = await loadThree();
+  const s = clone(GOOD);
+  s.shake.freq = { x: 1000, y: 1000 }; s.shake.windows.forEach(w => { w.amount = 1000; });
+  const cam = makeCam(THREE, 540, 960);
+  const built = camera.build(THREE, cam, s, { words: SB.words, sets: SB.sets, duration: SB.meta.duration, W: 540, H: 960 });
+  for (const t of [3.75e305, Infinity, -Infinity, 1e9, -5, 0, 61.1, 1e6, 1e6 * 1.5]) {
+    built.update(t);
+    for (const v of [cam.position.x, cam.position.y, cam.position.z, cam.fov, ...cam.projectionMatrix.elements]) {
+      assert.ok(Number.isFinite(v), `t=${t}: finite (${v})`);
+    }
+  }
+  assert.throws(() => built.update(NaN), camera.CameraError, 'NaN is refused by name');
+});
+
+// A bounded seeded fuzz over the raw form with time edges (anchor times at the bound and past it). Whatever plan() accepts must draw
+// a finite camera at dense times up to 1.5 times the end of the path.
+test('bounded seeded fuzz (raw form): with times at the bound and past it, any plan() that returns OK draws a finite camera', async () => {
+  const cal = require('../tools/calibrate-camera.cjs');
+  const THREE = await cal.loadThree();
+  const rng = cal.makeRng(991);
+  const pick = arr => arr[Math.floor(rng() * arr.length)];
+  const EDGE = [0, 30, 61.1, TIME_MAX - 0.001, TIME_MAX, TIME_MAX + 1, 1e306, Infinity, 1e-300];
+  let accepted = 0, refused = 0;
+  for (let n = 0; n < 100; n++) {
+    const s = clone(GOOD);
+    if (rng() < 0.4) s.keys[s.keys.length - 1].at = { time: pick(EDGE) };
+    if (rng() < 0.4) s.keys[1].at = { time: pick(EDGE) };
+    if (rng() < 0.4) s.shake.windows[0].fade_out.to = { time: pick(EDGE) };
+    if (rng() < 0.4) s.orbit.from = { time: pick(EDGE) };
+    if (rng() < 0.4) s.orbit.radius.to = { time: pick(EDGE) };
+    if (rng() < 0.4) { s.shake.freq = { x: 1000, y: 1000 }; s.shake.windows.forEach(w => { w.amount = 1000; }); }
+    let p;
+    try {
+      p = camera.plan(s, OPTS);
+    } catch (e) {
+      assert.ok(e instanceof camera.CameraError, `a refusal is a CameraError (${e.message})`);
+      assert.match(e.message, /^camera[.:(\[]/, `a refusal names the camera's path: ${e.message}`);
+      refused++;
+      continue;
+    }
+    accepted++;
+    const cam = new THREE.PerspectiveCamera(54, 540 / 960, 0.1, 300);
+    const built = camera.build(THREE, cam, s, { words: SB.words, sets: SB.sets, W: 540, H: 960 });
+    for (let k = 0; k <= 60; k++) {
+      const T = built.update(p.end * 1.5 * k / 60);
+      for (const v of [cam.position.x, cam.position.y, cam.position.z, T.x, T.y, T.z, cam.fov, ...cam.projectionMatrix.elements]) {
+        assert.ok(Number.isFinite(v), `case ${n}: finite camera, look-at, field of view and projection (${v})`);
+      }
+    }
+  }
+  assert.ok(accepted >= 3 && refused >= 3, `the fuzz covers both outcomes (accepted ${accepted}, refused ${refused})`);
 });

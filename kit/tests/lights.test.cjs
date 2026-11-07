@@ -214,7 +214,7 @@ test('the numbers of the section are the HEAD numbers: the mood table, the three
 
 const BROKEN = [
   ['blend zero', s => { s.blend = 0; }, /^lights\.blend: must be a number above 0/],
-  ['blend text', s => { s.blend = '0.9'; }, /^lights\.blend: must be a number above 0/],
+  ['blend text', s => { s.blend = '0.9'; }, /^lights\.blend: must be a number \(you gave "0\.9"\)/],
   ['blend missing', s => { delete s.blend; }, /^lights: missing "blend"/],
   ['moods empty', s => { s.moods = []; }, /^lights\.moods: must be a list with at least one mood/],
   ['mood field unknown', s => { s.moods[1].extra = 1; }, /^lights\.moods\[1\]: unknown field "extra"/],
@@ -225,7 +225,7 @@ const BROKEN = [
   ['colour not a colour', s => { s.moods[1].key.colour = '#zzz'; }, /^lights\.moods\[1\]\.key\.colour: "#zzz" is not a colour/],
   ['colour name not in the table', s => { s.moods[1].key.colour = 'chartreuse'; }, /^lights\.moods\[1\]\.key\.colour: /],
   ['intensity negative', s => { s.moods[3].key.intensity = -1; }, /^lights\.moods\[3\]\.key\.intensity: must be a number of 0 or more/],
-  ['ambient text', s => { s.moods[3].ambient = 'loud'; }, /^lights\.moods\[3\]\.ambient: must be a number of 0 or more/],
+  ['ambient text', s => { s.moods[3].ambient = 'loud'; }, /^lights\.moods\[3\]\.ambient: must be a number \(you gave "loud"\)/],
   ['mood time negative', s => { s.moods[0].at = { time: -1 }; }, /^lights\.moods\[0\]\.at: anchor/],
   ['mood anchor word unknown', s => { s.moods[1].at = { word: 'zebra' }; }, /^lights\.moods\[1\]\.at: anchor .*no caption word matches "zebra"/],
   ['mood anchor before the start', s => { s.moods[0].at = { word: 'What', offset: -0.5 }; }, /^lights\.moods\[0\]\.at: anchor .*before the start of the video/],
@@ -276,9 +276,9 @@ test('plan refuses everything the schema refuses: a planted set of broken values
 test('a non-finite number is named in the error as itself (Infinity, -Infinity, NaN), not as null', () => {
   // JSON.stringify turns Infinity and NaN into null, so the message must write them out. (clone() is not used here: it would lose them.)
   const cases = [
-    [s => { s.blend = Infinity; }, 'lights.blend: must be a number above 0 (you gave Infinity)'],
-    [s => { s.blend = -Infinity; }, 'lights.blend: must be a number above 0 (you gave -Infinity)'],
-    [s => { s.moods[0].key.intensity = NaN; }, 'lights.moods[0].key.intensity: must be a number of 0 or more (you gave NaN)'],
+    [s => { s.blend = Infinity; }, 'lights.blend: must be a number (you gave Infinity)'],
+    [s => { s.blend = -Infinity; }, 'lights.blend: must be a number (you gave -Infinity)'],
+    [s => { s.moods[0].key.intensity = NaN; }, 'lights.moods[0].key.intensity: must be a number (you gave NaN)'],
     [s => { s.moods[0].key.colour = Infinity; }, 'lights.moods[0].key.colour: must be a colour written as text (for example "#fff1d6"), not Infinity'],
   ];
   for (const [edit, want] of cases) {

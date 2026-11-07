@@ -572,7 +572,7 @@ test('a track key value that is an object is shown as JSON (not "[object Object]
   objectValue.tracks.wavelength.keys[2].v = {};
   const problems = checkStoryboard(objectValue);
   assert.deepEqual(problems.map(p => [p.path, p.message]),
-    [['tracks.wavelength.keys[2].v', '"v" must be a number (you gave an object {})']]);
+    [['tracks.wavelength.keys[2].v', '"v" must be a number (you gave {})']]);   // the shared describeValue wording (engine/math.js)
   const textValue = clone(SB);
   textValue.tracks.wavelength.keys[2].v = 'q';
   assert.deepEqual(checkStoryboard(textValue).map(p => p.message), ['"v" must be a number (you gave "q")']);

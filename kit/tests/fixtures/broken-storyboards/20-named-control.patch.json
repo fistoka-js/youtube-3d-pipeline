@@ -1,0 +1,136 @@
+{
+  "about": "Control: the named camera (a small section with one of each shot, fly_to into set S, a pull out to 61.1 s). It is valid.",
+  "patch": [
+    {
+      "set": "camera",
+      "value": {
+        "mode": "named",
+        "view": {
+          "height": 1.14,
+          "shift": 0.14
+        },
+        "start": {
+          "at": {
+            "time": 0
+          },
+          "set": "A",
+          "pos": [
+            0,
+            0.6,
+            11.5
+          ],
+          "target": [
+            0,
+            0.3,
+            0
+          ]
+        },
+        "segments": [
+          {
+            "shot": "push_in",
+            "to": {
+              "time": 10
+            },
+            "target": [
+              0,
+              0.3,
+              0
+            ],
+            "distance": 8,
+            "ease": "linear"
+          },
+          {
+            "shot": "orbit",
+            "to": {
+              "time": 20
+            },
+            "target": [
+              0,
+              0.3,
+              0
+            ],
+            "angle": 90,
+            "height": 1,
+            "ease": "fly"
+          },
+          {
+            "shot": "pan",
+            "to": {
+              "time": 24
+            },
+            "angle": 10,
+            "ease": "linear"
+          },
+          {
+            "shot": "tilt",
+            "to": {
+              "time": 26
+            },
+            "angle": -5,
+            "ease": "linear"
+          },
+          {
+            "shot": "drift",
+            "to": {
+              "time": 30
+            },
+            "offset": [
+              0.5,
+              0,
+              0
+            ],
+            "ease": "linear"
+          },
+          {
+            "shot": "whip",
+            "to": {
+              "time": 32
+            },
+            "target": [
+              0.2,
+              0.2,
+              0
+            ],
+            "ease": "fly"
+          },
+          {
+            "shot": "hold",
+            "to": {
+              "time": 35
+            }
+          },
+          {
+            "shot": "fly_to",
+            "to": {
+              "time": 40
+            },
+            "set": "S",
+            "target": [
+              0,
+              0.4,
+              0
+            ],
+            "distance": 9,
+            "height": 1.6,
+            "azimuth": 20,
+            "arc": 1,
+            "ease": "fly"
+          },
+          {
+            "shot": "pull_out",
+            "to": {
+              "time": 61.1
+            },
+            "target": [
+              0,
+              0.4,
+              0
+            ],
+            "distance": 10,
+            "ease": "linear"
+          }
+        ]
+      }
+    }
+  ]
+}

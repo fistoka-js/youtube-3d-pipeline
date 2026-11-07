@@ -29,7 +29,9 @@
   'use strict';
 
   class TimelineError extends Error {}
-  const types = {};                                  // type name -> scene module (filled by register)
+  // type name -> scene module (filled by register). A null-prototype object: a type named "__proto__" (or "toString") is an ordinary entry,
+  // not a change to the object's prototype or a lookup of an inherited property.
+  const types = Object.create(null);
   const ENTRY_FIELDS = ['type', 'window', 'set', 'params'];
 
   // Adds a scene module. A type can be registered once.
@@ -38,7 +40,7 @@
       throw new TimelineError('a scene module needs a "type" (text)');
     }
     if (typeof mod.build !== 'function') throw new TimelineError(`scene module "${mod.type}" needs a build(params, ctx) function`);
-    if (Object.prototype.hasOwnProperty.call(types, mod.type)) throw new TimelineError(`scene type "${mod.type}" is already registered`);
+    if (M.ownName(types, mod.type)) throw new TimelineError(`scene type "${mod.type}" is already registered`);
     types[mod.type] = mod;
     return mod;
   }
@@ -75,8 +77,8 @@
       const known = Object.keys(registry).join(', ') || 'none';
       if (entry.type === undefined) {
         fail('type', `${label}: missing "type" (every scene needs a "type" text; the scene types the page knows are: ${known})`);
-      } else if (!Object.prototype.hasOwnProperty.call(registry, entry.type)) {
-        fail('type', `${label}: unknown scene type ${JSON.stringify(entry.type)} (known: ${known})`);
+      } else if (!M.ownName(registry, entry.type)) {
+        fail('type', `${label}: unknown scene type ${M.describeValue(entry.type)} (known: ${known})`);
       }
       // An anchor that does not resolve: the anchor's own error (its text names the label and the field).
       const resolveAt = (anchor, field) => {
@@ -99,8 +101,8 @@
       // The set's x position: a set name from the storyboard's "sets". Left out = the origin.
       let setX = null;
       if (entry.set !== undefined) {
-        if (typeof entry.set !== 'string' || !Object.prototype.hasOwnProperty.call(sets, entry.set)) {
-          fail('set', `${label}: "set" must name a set from the storyboard's "sets" (${Object.keys(sets).join(', ') || 'none defined'}), you gave ${JSON.stringify(entry.set)}`);
+        if (typeof entry.set !== 'string' || !M.ownName(sets, entry.set)) {
+          fail('set', `${label}: "set" must name a set from the storyboard's "sets" (${Object.keys(sets).join(', ') || 'none defined'}), you gave ${M.describeValue(entry.set)}`);
         } else {
           setX = sets[entry.set];
         }

@@ -83,7 +83,9 @@ function minimal(node, root, opts) {
     const o = {};
     for (const r of n.required || []) {
       const sub = (n.properties || {})[r] || {};
-      o[r] = r === 'word' && opts.knownWord !== undefined ? opts.knownWord : minimal(sub, root, opts);
+      if (r === 'word' && opts.knownWord !== undefined) o[r] = opts.knownWord;
+      else if (r === 'set' && opts.knownSet !== undefined) o[r] = opts.knownSet;   // a set name that the storyboard has
+      else o[r] = minimal(sub, root, opts);
     }
     return o;
   }
@@ -127,7 +129,7 @@ function variants(node0, sample, name, root, opts, asItem = false) {
   const out = [];
   // A list given as the whole value (not as one item) is bad at its first item: a message may name that item by its number.
   for (const v of leafValues(node, root)) out.push({ value: v, name, index: !asItem && Array.isArray(v) && v.length ? 0 : undefined });
-  if (node.oneOf) {
+  if (node.oneOf && !opts.noOtherForms) {   // (noOtherForms: the other forms are not tried; used where a form's placeholder would fail for its own reasons)
     for (const b of node.oneOf) {
       const bd = deref(b, root);
       const base = check(bd, sample, '$', root).length === 0 ? sample : minimal(bd, root, opts);

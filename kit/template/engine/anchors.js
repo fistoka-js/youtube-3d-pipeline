@@ -17,10 +17,11 @@
 //    names the anchor and the label the caller passes (for example 'scene "lattice"').
 // Format: a plain script in the browser (window.KIT.anchors) and module.exports in Node (the tests).
 (function (root, factory) {
-  const api = factory(root);
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  const NODE = typeof module !== 'undefined' && !!module.exports;
+  const api = NODE ? factory(require('./math.js')) : factory(root.KIT.math);   // math.js loads first in the page (it has describeValue)
+  if (NODE) module.exports = api;
   else { root.KIT = root.KIT || {}; root.KIT.anchors = api; }
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (M) {
   'use strict';
 
   class AnchorError extends Error {}
@@ -35,11 +36,23 @@
   // Every token of every caption word, each with the index of the word it came from.
   function flatten(words) {
     const out = [];
-    words.forEach((w, wi) => tokens(w.text).forEach(tok => out.push({ tok, wi })));
+    words.forEach((w, wi) => {
+      // The text is tested before it is read: a word whose text is not text (an object without a string form, a symbol, a number)
+      // is refused with a message that names it, not with a raw TypeError from String() or toLowerCase().
+      if (w === null || typeof w !== 'object' || typeof w.text !== 'string') {
+        throw new AnchorError(`caption word ${wi}: its "text" must be text (words[${wi}].text)`);
+      }
+      tokens(w.text).forEach(tok => out.push({ tok, wi }));
+    });
     return out;
   }
 
-  const show = anchor => JSON.stringify(anchor);
+  // The anchor as text in a message: the shared, total describeValue (a BigInt or a symbol inside an anchor is named, not thrown).
+  // In brackets when it is a value JSON cannot write, so the message reads "anchor (a value that cannot be written as JSON): ...".
+  const show = anchor => {
+    const text = M.describeValue(anchor);
+    return text === 'a value that cannot be written as JSON' ? `(${text})` : text;
+  };
   const ALLOWED = ['word', 'occ', 'edge', 'offset'];
 
   // Start positions (in the flattened token list) where the phrase occurs.

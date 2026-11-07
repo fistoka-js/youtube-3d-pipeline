@@ -58,10 +58,10 @@
       const three = /^#([0-9a-fA-F]{3})$/.exec(x);
       if (three) return parseInt(three[1].split('').map(c => c + c).join(''), 16);
       const name = x.toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(NAMED, name)) return NAMED[name];
+      if (M.ownName(NAMED, name)) return NAMED[name];
     }
     throw new ColorError(`a colour must be "#rrggbb" or "#rgb" text, a whole number such as 0x4faa4a, or one of these names: ` +
-      `${Object.keys(NAMED).join(', ')} (you gave ${JSON.stringify(x)})`);
+      `${Object.keys(NAMED).join(', ')} (you gave ${show(x)})`);
   }
 
   // A colour that the storyboard schemas say must be text: a number (such as 0x4faa4a) is refused with a plain message, then the
@@ -77,16 +77,9 @@
     return '#' + n.toString(16).padStart(6, '0');
   }
 
-  // Short text of any value for an error message, for example "teal" in quotes or 1.5 or [1, 2].
-  function show(x) {
-    if (typeof x === 'number' || typeof x === 'bigint' || typeof x === 'symbol' || typeof x === 'undefined') return String(x);
-    try {
-      const s = JSON.stringify(x);
-      return s === undefined ? String(x) : s;
-    } catch (err) {
-      return String(x);
-    }
-  }
+  // Short text of any value for an error message, for example "teal" in quotes or 1.5 or [1, 2]. The shared, total helper of
+  // engine/math.js: it never throws (a BigInt, a symbol or a function is named, not a raw TypeError).
+  const show = M.describeValue;
 
   // Says what a value was, for an error message: a number as "the number 5", null and undefined by name, other kinds by type
   // name and value (for example "a list [1, 2]" or "an object {"hex":1}").
@@ -98,6 +91,8 @@
     if (Array.isArray(x)) return `a list ${show(x)}`;
     if (typeof x === 'object') return `an object ${show(x)}`;
     if (typeof x === 'function') return 'a function';
+    if (typeof x === 'bigint') return `the big integer ${x}n`;
+    if (typeof x === 'symbol') return 'a symbol';
     return `a ${typeof x} ${show(x)}`;
   }
 

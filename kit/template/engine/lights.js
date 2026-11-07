@@ -143,12 +143,14 @@
     }
     for (const k of required) if (obj[k] === undefined) throw new LightsError(`${where}: missing "${k}"`);
   }
-  // A bad value as it is shown in a message. JSON cannot hold Infinity or NaN (JSON.stringify turns both into null), so they are written out.
-  const shown = v => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : JSON.stringify(v));
+  // A bad value as it is shown in a message: the shared, total describeValue of engine/math.js (never throws; see camera.js).
+  const shown = M.describeValue;
   // A finite number, within the bounds given (min and max are inclusive; exclusiveMin makes the bottom bound open).
   function num(v, where, { min = -Infinity, max = Infinity, exclusiveMin = false } = {}) {
+    // The type is tested first: a comparison (v > min) on a Symbol or a null-prototype object would throw a raw TypeError.
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new LightsError(`${where}: must be a number (you gave ${shown(v)})`);
     const bottomOk = exclusiveMin ? v > min : v >= min;
-    if (typeof v !== 'number' || !Number.isFinite(v) || !bottomOk || v > max) {
+    if (!bottomOk || v > max) {
       let want = 'a number';
       if (min > -Infinity && max < Infinity) want = `a number from ${min} to ${max}`;
       else if (min > -Infinity) want = exclusiveMin ? `a number above ${min}` : `a number of ${min} or more`;

@@ -28,7 +28,7 @@ function sceneModules() {
 // The scene types as { type name: module }, in file order. Passed to timeline.planList as its "types", so the validator checks
 // a file against the same list the page registers, without registering anything on the timeline (which the page does in the browser).
 function typeMap() {
-  const out = {};
+  const out = Object.create(null);   // a null-prototype registry, as timeline.types is (a type named "__proto__" stays an ordinary entry)
   for (const m of sceneModules()) out[m.type] = m;
   return out;
 }

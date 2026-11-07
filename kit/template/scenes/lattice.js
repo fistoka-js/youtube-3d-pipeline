@@ -121,7 +121,7 @@
       throw new LatticeError(`${label} track: must be the name of a number track (text), for example "wavelength"`);
     }
     if (params.colour !== 'by_wavelength') {
-      throw new LatticeError(`${label} colour: must be "by_wavelength" (the wavelength colour rule); you gave ${JSON.stringify(params.colour)}`);
+      throw new LatticeError(`${label} colour: must be "by_wavelength" (the wavelength colour rule); you gave ${M.describeValue(params.colour)}`);
     }
     if (!Number.isInteger(params.per_side) || params.per_side < 1 || params.per_side > 8) {
       throw new LatticeError(`${label} per_side: must be a whole number from 1 to 8`);

@@ -527,38 +527,15 @@
     },
     "camera": {
       "title": "Storyboard camera",
-      "description": "The storyboard's top-level \"camera\" section: the camera mode (raw), the picture's framing, the keys (the camera's path), and the optional shake and orbit.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "mode",
-        "view",
-        "keys"
-      ],
-      "properties": {
-        "mode": {
-          "type": "string",
-          "enum": [
-            "raw"
-          ]
+      "description": "The storyboard's top-level \"camera\" section. Two forms. \"raw\": the camera keys (the path, as written). \"named\": a start pose and a list of named shots, each a few parameters (see kit/README.md, \"Named shots\"). Both forms may have the optional shake and orbit.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/camera_rawCamera"
         },
-        "view": {
-          "$ref": "#/$defs/camera_view"
-        },
-        "keys": {
-          "type": "array",
-          "minItems": 2,
-          "items": {
-            "$ref": "#/$defs/camera_key"
-          }
-        },
-        "shake": {
-          "$ref": "#/$defs/camera_shake"
-        },
-        "orbit": {
-          "$ref": "#/$defs/camera_orbit"
+        {
+          "$ref": "#/$defs/camera_namedCamera"
         }
-      }
+      ]
     },
     "camera_anchor": {
       "oneOf": [
@@ -602,6 +579,71 @@
       },
       "additionalProperties": false
     },
+    "camera_namedCamera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "view",
+        "start",
+        "segments"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "named"
+          ]
+        },
+        "view": {
+          "$ref": "#/$defs/camera_view"
+        },
+        "start": {
+          "$ref": "#/$defs/camera_startPose"
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/camera_shot_hold"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_push_in"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_pull_out"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_orbit"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_pan"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_tilt"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_fly_to"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_drift"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_whip"
+              }
+            ]
+          }
+        },
+        "shake": {
+          "$ref": "#/$defs/camera_shake"
+        },
+        "orbit": {
+          "$ref": "#/$defs/camera_orbit"
+        }
+      }
+    },
     "camera_orbit": {
       "type": "object",
       "required": [
@@ -621,7 +663,15 @@
           "minLength": 1
         },
         "target": {
-          "$ref": "#/$defs/camera_vec3"
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera circles: [x, y, z] from the set",
+          "items": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
         },
         "angle": {
           "type": "object",
@@ -631,10 +681,14 @@
           ],
           "properties": {
             "amount": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             },
             "rate": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             }
           },
           "additionalProperties": false
@@ -649,10 +703,14 @@
           ],
           "properties": {
             "base": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
             },
             "grow": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
             },
             "from": {
               "$ref": "#/$defs/camera_anchor"
@@ -672,19 +730,58 @@
           ],
           "properties": {
             "base": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             },
             "amount": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             },
             "angle_scale": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             }
           },
           "additionalProperties": false
         }
       },
       "additionalProperties": false
+    },
+    "camera_rawCamera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "view",
+        "keys"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "raw"
+          ]
+        },
+        "view": {
+          "$ref": "#/$defs/camera_view"
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/camera_key"
+          }
+        },
+        "shake": {
+          "$ref": "#/$defs/camera_shake"
+        },
+        "orbit": {
+          "$ref": "#/$defs/camera_orbit"
+        }
+      }
     },
     "camera_shake": {
       "type": "object",
@@ -707,10 +804,14 @@
           ],
           "properties": {
             "x": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             },
             "y": {
-              "type": "number"
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
             }
           },
           "additionalProperties": false
@@ -728,13 +829,455 @@
       "properties": {
         "amount": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 1000
         },
         "fade_in": {
           "$ref": "#/$defs/camera_window"
         },
         "fade_out": {
           "$ref": "#/$defs/camera_window"
+        }
+      },
+      "additionalProperties": false
+    },
+    "camera_shot_drift": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Moves the camera and its target together by \"offset\" (keeps the view).",
+      "required": [
+        "shot",
+        "to",
+        "offset"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "drift"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "offset": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "how far the camera and its target both move (x, y, z; units)",
+          "items": {
+            "type": "number",
+            "minimum": -5,
+            "maximum": 5
+          }
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "linear",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_fly_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Flies the camera to another set: it ends \"distance\" from \"target\" in that set.",
+      "required": [
+        "shot",
+        "to",
+        "set",
+        "target",
+        "distance",
+        "height",
+        "azimuth"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "fly_to"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the destination set (a name from \"sets\")"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera looks at, relative to the destination set (x, y, z)",
+          "items": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          }
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "the distance from the camera to the target at the end (units)"
+        },
+        "height": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 6,
+          "description": "the camera's height at the end (y, units)"
+        },
+        "azimuth": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "the direction of the camera around the target at the end, in degrees (0 = on the z side)"
+        },
+        "arc": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6,
+          "default": 0,
+          "description": "how high the camera rises in the middle of the move (units; 0 = straight)"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "fly",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_hold": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Keeps the camera where it is (no move) until \"to\".",
+      "required": [
+        "shot",
+        "to"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "hold"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        }
+      }
+    },
+    "camera_shot_orbit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Circles the camera around the target: \"angle\" degrees, at the same horizontal radius, rising or falling to \"height\" (so the 3-D distance changes when the height does).",
+      "required": [
+        "shot",
+        "to",
+        "target",
+        "angle",
+        "height"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "orbit"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera circles, relative to the current set (x, y, z)",
+          "items": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          }
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "degrees the camera turns around the target; positive moves the camera from the +z side towards +x; keeps its horizontal radius (the distance in the flat x-z plane)"
+        },
+        "height": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 6,
+          "description": "the camera's height at the end (y, units)"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "linear",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_pan": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The camera stays put and turns its look direction sideways by \"angle\" degrees.",
+      "required": [
+        "shot",
+        "to",
+        "angle"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "pan"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "degrees the look direction turns; positive turns it from the +z side towards -x (the opposite handedness to orbit); the camera stays put"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "linear",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_pull_out": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Moves the camera straight away from the target until it is \"distance\" away.",
+      "required": [
+        "shot",
+        "to",
+        "target",
+        "distance"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "pull_out"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera looks at, relative to the current set (x, y, z)",
+          "items": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          }
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "the distance from the camera to the target at the end (units); must be farther than the start"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "linear",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_push_in": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Moves the camera straight towards the target until it is \"distance\" away.",
+      "required": [
+        "shot",
+        "to",
+        "target",
+        "distance"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "push_in"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera looks at, relative to the current set (x, y, z)",
+          "items": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          }
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "the distance from the camera to the target at the end (units); must be closer than the start"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "linear",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_tilt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The camera stays put and tilts its look direction up or down by \"angle\" degrees.",
+      "required": [
+        "shot",
+        "to",
+        "angle"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "tilt"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80,
+          "description": "degrees the look direction turns up (positive) or down (negative), from level"
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "linear",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_shot_whip": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The camera stays put and its look direction swings quickly to \"target\".",
+      "required": [
+        "shot",
+        "to",
+        "target"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "whip"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the new point the camera looks at, relative to the current set (x, y, z)",
+          "items": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          }
+        },
+        "ease": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "fly"
+          ],
+          "default": "fly",
+          "description": "how the move is paced: \"linear\" (even) or \"fly\" (the page's quintic ease)"
+        }
+      }
+    },
+    "camera_startPose": {
+      "type": "object",
+      "required": [
+        "at",
+        "set",
+        "pos",
+        "target"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pos": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the camera position at the start: [x, y, z] from the set (x is added to the set's position)",
+          "items": {
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          }
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera looks at at the start: [x, y, z] from the set",
+          "items": {
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          }
         }
       },
       "additionalProperties": false
@@ -747,10 +1290,15 @@
       "properties": {
         "time": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "seconds from the start of the video (at most 1000000)"
         },
         "offset": {
-          "type": "number"
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000,
+          "description": "seconds added to the time (-1000000 to 1000000)"
         }
       },
       "additionalProperties": false
@@ -772,10 +1320,15 @@
       "properties": {
         "height": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "minimum": 0.01,
+          "maximum": 100,
+          "description": "the picture is drawn this many times as tall (0.01 to 100)"
         },
         "shift": {
-          "type": "number"
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "the picture moves down by this share of its height (-100 to 100)"
         }
       },
       "additionalProperties": false
@@ -818,7 +1371,9 @@
           ]
         },
         "offset": {
-          "type": "number"
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
         }
       },
       "additionalProperties": false

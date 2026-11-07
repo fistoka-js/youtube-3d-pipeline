@@ -167,11 +167,11 @@
   const COLOUR_PATTERN = /^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$/;
   function colour(v, where, label) {
     if (typeof v !== 'string' || !COLOUR_PATTERN.test(v)) {
-      throw new PairError(`${label} ${where}: must be text, a hex colour such as "#1a2b3c" or a colour name such as "red" (a number is not accepted; got ${JSON.stringify(v)})`);
+      throw new PairError(`${label} ${where}: must be text, a hex colour such as "#1a2b3c" or a colour name such as "red" (a number is not accepted; got ${M.describeValue(v)})`);
     }
     // Text only (the pattern above). A text that matches the pattern but is not a known name is refused here, with the names this module accepts.
     try { return colors.parseColor(v); } catch (e) {
-      throw new PairError(`${label} ${where}: ${JSON.stringify(v)} is not a colour this module knows (use "#rgb" or "#rrggbb" text, or one of these names: ${Object.keys(colors.NAMED).join(', ')})`);
+      throw new PairError(`${label} ${where}: ${M.describeValue(v)} is not a colour this module knows (use "#rgb" or "#rrggbb" text, or one of these names: ${Object.keys(colors.NAMED).join(', ')})`);
     }
   }
   // A window {from, to}: two anchors, resolved to seconds. from must be before to (the eased ramps divide by to - from).
@@ -263,7 +263,7 @@
       const list = p.list.map((it, i) => {
         const where = `icons.list[${i}]`;
         fields(it, ['kind', 'x', 'y'], ['kind', 'x', 'y'], where, label);
-        if (!['heart', 'bolt', 'sun'].includes(it.kind)) throw new PairError(`${label} ${where}.kind: must be "heart", "bolt" or "sun" (got ${JSON.stringify(it.kind)})`);
+        if (!['heart', 'bolt', 'sun'].includes(it.kind)) throw new PairError(`${label} ${where}.kind: must be "heart", "bolt" or "sun" (got ${M.describeValue(it.kind)})`);
         return { kind: it.kind, x: num(it.x, `${where}.x`, label), y: num(it.y, `${where}.y`, label) };
       });
       const fo = p.fade_out;

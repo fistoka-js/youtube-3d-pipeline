@@ -106,7 +106,7 @@
   function icon(p, key, label, words) {
     const where = key;
     fields(p, ICON_FIELDS, ICON_REQUIRED, where, label);
-    if (!KINDS.includes(p.sprite)) throw new InteractionError(`${label} ${where}.sprite: must be one of ${KINDS.join(', ')}, you gave ${JSON.stringify(p.sprite)}`);
+    if (!KINDS.includes(p.sprite)) throw new InteractionError(`${label} ${where}.sprite: must be one of ${KINDS.join(', ')}, you gave ${M.describeValue(p.sprite)}`);
     if (typeof p.size !== 'number' || !Number.isFinite(p.size) || p.size < 0) throw new InteractionError(`${label} ${where}.size: must be a number of 0 or more`);
     for (const k of ['bob', 'pulse']) {
       if (typeof p[k] !== 'boolean') throw new InteractionError(`${label} ${where}.${k}: must be true or false`);

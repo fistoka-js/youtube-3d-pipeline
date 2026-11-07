@@ -31,8 +31,9 @@ const isColor = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 function validateStoryboard(sb) {
   const errs = [];
   // Message for a field that is missing or has the wrong type.
-  // JSON.stringify turns Infinity and NaN into null, so those two are written out as words.
-  const shown = v => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : JSON.stringify(v));
+  // The shared, total describer of engine/math.js: it never throws (a BigInt, a symbol or a function is named), and Infinity and NaN
+  // are written out as words (JSON would turn them into null).
+  const shown = require('../template/engine/math.js').describeValue;
   const bad = (p, v, expected) => errs.push(
     v === undefined ? `${p}: missing (expected ${expected})` : `${p}: wrong value ${shown(v)} (expected ${expected})`);
   if (!isObj(sb)) return ['top level: must be a JSON object'];
@@ -172,7 +173,7 @@ function validateStoryboard(sb) {
   // decides, and its message names the path of the bad value, for example camera.keys[2].pos[1]. It needs the words, the sets
   // and the duration, so it runs only when those are in the right form.
   if (sb.camera === undefined) {
-    errs.push('camera: missing (the scene needs a "camera" section with "mode", "view" and "keys"; see kit/README.md, "Camera")');
+    errs.push('camera: missing (the scene needs a "camera" section with "view" and a "mode": "raw" (with "keys") or "named" (with "start" and "segments"); see kit/README.md, "Camera")');
   } else if (wordsOkForAnchors && isObj(sb.sets) && duration !== Infinity) {
     try {
       camera.plan(sb.camera, { words: sb.words, sets: sb.sets, duration });
