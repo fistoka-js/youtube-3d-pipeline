@@ -1,15 +1,11 @@
 # 3D video kit
 
 This folder turns a storyboard (a JSON data file) into a 3D explainer video, or into a page you can watch in a browser.
-Everything here is run from the `kit` folder. Stage 1 is committed (commit `195f8c1`). Stage 2 foundation is in progress
-and nothing is pushed (see the stage 1 report and `reports/stage2-report.md`).
-Stage 2, group 0 (the engine split) is built but not yet committed: the page is now several plain script files, and it still renders the same
-pictures. Stage 2, group A (the `prop_bust` scene: paint can, dye flask, X marks and atom), group B (the `meter_gadget` scene:
-the antenna, colour strip, broadcast rings and glowing tip) and group C (the `interaction` scene: the red X and the yellow
-question icon of set A), group D (the `character_stage` scene: the chameleon on its branch, its backdrop, its leaves and
-the finale) and group E (the `layer_stack` scene: the skin slabs of set S) and group F (the `character_pair` scene: the two chameleons of set P) are built and driven by the storyboard's `scenes` list. The set
-positions now come from the storyboard's `sets`. Stage 2, group G: the chameleon's wavelength number track is now the storyboard's `tracks` section (no longer in the legacy scene file; see "Number tracks"). Stage 2, group H: set L is now two scene types, `lattice` (the crystals, their lines, the glow light and the small chameleon) and `light_rays` (the light going in and out). Stage 2, lights group: the lighting (the moods, the physics tint, the rivals' flash and the finale rim) is now the storyboard's `lights` section, read by `engine/lights.js` (see "Lights"). The camera is now the storyboard's "camera" section, read by `engine/camera.js` (see "Camera"). The rest of the chameleon scene (the stars) is still in the legacy scene file (see
-"Scene catalogue" and `reports/stage2-report.md`).
+Everything here is run from the `kit` folder.
+
+**Status: stage 2 complete, awaiting Jacob's acceptance.** Stage 1 is committed (`195f8c1`). Stage 2 is committed as 16 commits, from `6f239be` to `12749e1`. Nothing is pushed. The summary for acceptance (what is done and not done, the commit list, the list of chameleon-specific items, the open decisions and how to re-run everything) is at the top of `reports/stage2-report.md`. Jacob's camera verdict: 'keep raw for the chameleon; named shots are shipped for stage 4 use'. The chameleon video keeps the raw camera.
+
+The chameleon video's scenes, camera, lights and wavelength number track all come from the storyboard now. The stars are still in the legacy scene file (see "Scene catalogue").
 The caption words, chapter tags, duration and caption style are read from the storyboard, three.js is inside the kit
 (no internet needed), and the regression check finds no
 differing pixels between the kit page and the approved page in `render_test/` at every sampled moment (the numbers are
@@ -817,9 +813,9 @@ The page's camera comes from the storyboard's top-level `camera` section (stage 
 - **Field of view.** Each frame the field of view is worked out from how fast the camera moves (the "whoosh"): 54 degrees, plus up to 18 degrees at a speed of 70. These numbers are the camera's look, in the `LOOK` table of `engine/camera.js`, not in the storyboard. The full list of internal look numbers is in `reports/stage2-report.md`, section 18.4.
 - **Creation and draw order.** `core.js` builds the camera after the tracks and before the scenes (its own message box). Each frame: the time is clamped to the camera's end, the camera is placed (`update(t)`), the lights are set from the camera's look-at point, and then the scenes are drawn. The camera does not depend on the frame before it (a test checks this).
 
-## Named shots (`"mode": "named"`, step 6: comparison only, not shipped)
+## Named shots (`"mode": "named"`, step 6: shipped for stage 4 use; not used by the chameleon)
 
-**The verdict is open, and raw stays the shipped camera.** The chameleon storyboard (`storyboards/chameleon/storyboard.json`) keeps `"mode": "raw"`. The named version exists so that Jacob can compare the two by eye. It is `storyboards/chameleon/camera-named.json` (the same storyboard with only its `camera` section changed). Nothing else uses it, and it is not the video. Raw is the camera unless Jacob approves the named one.
+**Jacob's verdict: 'keep raw for the chameleon; named shots are shipped for stage 4 use'.** The chameleon storyboard (`storyboards/chameleon/storyboard.json`) keeps `"mode": "raw"`, so the chameleon video keeps the raw camera. The named-shot code (the named mode, the schema, the tests and `tools/calibrate-camera.cjs`) is part of the kit and is shipped for stage 4 storyboards. `storyboards/chameleon/camera-named.json` is a comparison file only: the same storyboard with only its `camera` section changed. Nothing else uses it, and it is not the video.
 
 **What it is.** In named mode the `camera` section has a start pose and a list of named shots instead of the list of keys. Each shot starts where the one before it ended, has a few parameters, and ends at its `to` anchor. `engine/camera.js` turns the list into keys of the same kind the raw mode uses (each shot is written as 8 keys at equal times, sampled along its curve), so the placement of the camera (`build`) is the same code for both modes.
 

@@ -1,4 +1,271 @@
-# Stage 2 report, group 0 (foundation): the engine split
+# Stage 2 report: scene library, camera, lights and tracks driven by the storyboard
+
+Status: stage 2 complete, awaiting Jacob's acceptance. The work is committed in 16 commits (`6f239be` to `12749e1`, listed in part 2 below). Nothing is pushed. Jacob's camera verdict: 'keep raw for the chameleon; named shots are shipped for stage 4 use'. The chameleon video keeps the raw camera.
+
+## Stage 2 summary for acceptance
+
+How to read this part: it is the summary, in plain English. The numbered sections after it (1 to 23) are the detailed record, written group by group as the work went. Where those sections say "nothing is committed", that was true when they were written; part 2 below is the current state. Every number here was checked against the logs, the storyboard file, the code or git. The earlier checks were made on 6 November 2026; the re-run on the final committed code was made on 9 November 2026 (section 21.8). Log files are in `kit/render/stage2-logs/` unless a path says otherwise.
+
+Words used here: a **word anchor** is a time given by a caption word (for example "the start of the word 'red'"). **Tolerance 0** means a pixel passes only if it is exactly the same colour as in the reference. The **frozen reference** is `render_test/index.html`, the approved page, which is never edited. A **tag probe** is an extra moment at which the chapter tag line is checked.
+
+### 1. What stage 2 was for, and where it stands
+
+**The purpose.** Stage 1 moved the caption words and chapters into a data file (the storyboard). Stage 2 did the same for everything else specific to the chameleon video: the scenes, the camera moves, the lights and the number tracks. After stage 2 the page code holds reusable parts, and `kit/storyboards/chameleon/storyboard.json` says what this video does. The picture must not change, so every check compares against the frozen reference.
+
+**Done and checked**
+- Each of the eight scene types has its own module and reads its values from the storyboard: `lattice`, `light_rays`, `character_stage`, `meter_gadget`, `prop_bust`, `interaction`, `layer_stack`, `character_pair`.
+- The camera, the lights and the wavelength number track are read from the storyboard (`engine/camera.js`, `engine/lights.js`, `engine/tracks.js`).
+- The picture check against the frozen reference finds zero different pixels (table below).
+- The full 1080 x 1920 render has the same frame count (1831) and length (61.03 s) as stage 1 (part 5). This is true of the final-code render too (9 November, section 21.8).
+- The validator (`tools/validate.cjs`) passes the chameleon storyboard, and refuses 19 deliberately broken storyboards with a message for each (fixtures in `kit/tests/fixtures/broken-storyboards/`).
+- Named camera shots were built and calibrated. They are shipped for stage 4 use; the chameleon does not use them (part 6).
+
+**Not done, or not checked**
+- **The every-0.5 s sweep and the 1080 render now cover the final page code.** They were re-run on 9 November on the final committed code (HEAD `12749e1`), and both passed (section 21.8). The earlier run of 6 November (17:06 to 17:13) is kept as history in section 21. The 4-chunk render was not repeated on the final code.
+- **The MP4 files are not identical to stage 1's**, and the reason is not found. Measured frame by frame, the earlier 2-chunk file has 285 of 1831 frames identical to stage 1's, and the final-code 2-chunk file has 280 of 1831 (sections 21.4 and 21.8). The earlier file's differences were small (lowest PSNR 39.12 dB). The final file's PSNR was not measured.
+- The named camera was not rendered at 1080 x 1920, and no full render with it exists.
+- Nobody has looked at the page on screen. The regression proves pixels at the sampled moments, not how the page feels.
+- Node 18 and Node 20 were not run. Only Node 24 is installed on this PC.
+- `npm test` was not run as one command. One earlier run gave 16 failures; the cause is not proven (part 8).
+- The review loop (fixer and skeptics) is run by the main conversation. The report records review rounds for many groups, but no single record shows two clean runs in a row for the whole stage. I did not verify that.
+- Stage 3 and stage 4 items: part 8.
+
+**Regression results** (every row: tolerance 0, maximum 0 % different pixels)
+
+| Check | Frames | Different pixels | Result | Log (in `kit/render/stage2-logs/`) |
+|---|---|---|---|---|
+| Default, main run (tag line hidden in both pages) | 22 | 0 in every frame | PASS 22 of 22 | `group-strict-mode-fix2-regress-default.txt` (run 22:33) |
+| Default, tag-code run (tag line shown; 51 tag probes added) | 73 | 0 in every frame | PASS 73 of 73 | same log |
+| Every 0.5 s, main run (0 to 61 s), final committed code | 123 | 0 in every frame | PASS 123 of 123 | `final2-regress-every0.5.txt` (run 9 November, HEAD `12749e1`). The earlier run of 6 November (17:06) also passed: `final-regress-every0.5.txt` |
+| Every 0.5 s, tag-code run (123 plus 51 tag probes), final committed code | 174 | 0 in every frame | PASS 174 of 174 | `final2-regress-every0.5.txt` (same log as the row above). The earlier run also passed: `final-regress-every0.5.txt` |
+| Rebuilt single-file page (`kit/build/chameleon.html`), main run | 22 | 0 in every frame | PASS 22 of 22 | `group-strict-mode-fix2-regress-rebuilt.txt` (run 22:33) |
+
+The log of the default check ends with `REGRESS PASS: 2 of 2 runs passed.`; the every-0.5 log ends the same way with 123 and 174.
+
+### 2. The commits, in order (oldest first)
+
+Stage 1 ended at `195f8c1`. The commit `10436eb` (handoff text only) sits between stage 1 and stage 2 and is not stage 2 code. Stage 2 is these 16 commits (from `git log 10436eb..12749e1`):
+
+| # | Commit | What it does |
+|---|---|---|
+| 1 | `6f239be` | Foundation: the page split into engine files and one legacy scene file, with the picture unchanged |
+| 2 | `7978678` | `prop_bust` (paint can, dye flask, X marks, atom) driven by the storyboard |
+| 3 | `f5aef7a` | `meter_gadget` (antenna, colour strip, rings, glowing tip); set positions move into the storyboard |
+| 4 | `e035183` | `interaction` (the red X and the question icon of set A) |
+| 5 | `c2f7652` | `character_stage` (the chameleon on its branch, set A, with its finale half) |
+| 6 | `ea9304c` | `layer_stack` (the skin slabs, set S) |
+| 7 | `eeb4183` | `character_pair` (two chameleons, hearts, bolts, sun, grey pictures; set P) |
+| 8 | `05dd2b1` | The wavelength number track moves into the storyboard's `tracks` section |
+| 9 | `3c84fc8` | `lattice` and `light_rays` (set L) |
+| 10 | `1f05d7e` | The lights move into the storyboard (`engine/lights.js`) |
+| 11 | `3a8c4ed` | The camera moves into the storyboard, raw mode (`engine/camera.js`) |
+| 12 | `5882f32` | Every module refuses what its schema refuses (numeric colours; schema batteries) |
+| 13 | `01a09ac` | Storyboard schema and `validate.cjs`, with 19 broken-storyboard fixtures |
+| 14 | `523e45c` | Final whole-video checks and the render comparison (section 21) |
+| 15 | `a582abf` | Named camera shots, the calibration tool and a shared value describer; the raw camera is still shipped |
+| 16 | `12749e1` | `validate.cjs --strict` (overlap, scene length, coverage); the page accepts the `overlap` and `length_ok` flags |
+
+**Not pushed.** `git log origin/main..HEAD` counts the commits ahead of origin: 20 at the time of writing (the 16 above and `10436eb`, `195f8c1`, `7f011be` and `303e25f`). Once the documentation edits of 9 November are committed as one commit, the count will be 21. Until that commit is made, `kit/README.md` and `kit/reports/stage2-report.md` are modified, so the tree is clean only after it. Nothing has been pushed.
+
+### 3. The scene catalogue: what each part takes from the storyboard
+
+| Part | What it takes from the storyboard |
+|---|---|
+| `prop_bust` | A fade-out window. The paint can and the dye flask: position, colour, pop-in window, wobble window, and a red X mark each. The atom: position, colour, appear window. |
+| `meter_gadget` | The name of a number track; how many broadcast rings (1 to 12); the radio box colour; four windows for the rings and the glowing tip. |
+| `interaction` | Two icons, the X and the question mark: picture, colour, position, size, bob and pulse switches, switch-on time, pop-in end, and opacity bands. |
+| `character_stage` | The chameleon on its branch: position, tilt, turn and base skin colour; backdrop colour keys; leaf count and spread; when the set shows; the skin glow; the finale colour cycle and sparkles. |
+| `layer_stack` | The skin cross-section: slide distance; which layer plays skin, pigment and crystal; 1 to 8 layers with names, heights, colours, opacity and windows; darkness keys; swatch; granules; glows; cube hints. |
+| `character_pair` | Two characters (position, turn, size, skin keys), optional dimming on the first; the grey end colour and its window; hearts, bolts, sun and grey pictures with their windows. |
+| `lattice` | The name of a number track; the crystal colour rule; crystals per side (1 to 8); the spacing range; grow and link windows; shake windows and amounts; the small chameleon's position, size, turn and window. |
+| `light_rays` | The name of a number track; the white light's colour; the coloured light's wavelength range; the second-phase word; 1 to 4 beams per row, with windows and fades. |
+| Camera (`engine/camera.js`) | The 32 raw keys (position, target, set, ease); the view framing; two shake windows with frequencies; the finale orbit. Named mode (shipped for stage 4 use; not used by the chameleon) takes a start pose and nine shot types. |
+| Lights (`engine/lights.js`) | Ten lighting moods in time order; the blend time; the physics tint (on a track); the rivals' red flash; the finale rim colour. |
+| Tracks (`engine/tracks.js`) | Named number tracks: keys with anchors, values and an ease, and an optional cosine tail. The chameleon has one, `wavelength`, with 18 keys. |
+| Timeline (`engine/timeline.js`) | The scene list: each scene's type, window, set and params. It shows each scene only inside its window and builds them in list order. The five set positions are in `sets`. |
+| Validator (`tools/validate.cjs`) | Builds nothing. It checks the whole file and prints each problem with its path. `--strict` adds the overlap, length and coverage rules. |
+| Legacy stars (`scenes/chameleon_legacy.js`) | Nothing. The 1,200 stars are still hard-coded (part 4). |
+
+### 4. The list of what still feels chameleon-specific
+
+How to read it. "Hard to generalise": **S** = a small code edit; **M** = a real change to one module or to the storyboard format; **L** = a new module or a new asset. "Stage 3 needs it?" is my judgement for a second topic. Each item was found by reading the code in `kit/template/` and the sections of this report. Where I could not judge, the entry says "not checked".
+
+**4.1 Engine and shared parts**
+
+| Item (where) | Hard to generalise | Stage 3 needs it? |
+|---|---|---|
+| The 1,200 stars are still in the legacy scene file, which holds nothing else (42 lines). They spread over set P's position plus 45 and use the `glow` sprite. `engine/core.js` always calls the legacy scene by name (`K.scenes.chameleon`). | S to M (move the stars into a scene module, and stop the named call) | Yes: decide whether a second topic gets the same star field. |
+| The wavelength colour rule (`wlColor`, in `engine/colors.js`) maps a number from 0 to 1 to a fixed hue. It is the only colour rule: `lattice` and `light_rays` accept only `"by_wavelength"`. | M (a second colour rule, with its schema) | Yes, if a topic colours by a different number. |
+| Light effects are named after this video: `physics` (a tint from the wavelength track), `rivals` (a red flash), `finale` (a rim colour cycle). The light layout is fixed in code: the key light sits at [3, 4, 6] and the rim light at [-4, 2.5, -4] from the camera's target (`engine/lights.js`, `LOOK`). | S to rename; M for a general effect list | Yes: the names and the list of effects. |
+| The camera's look is fixed in code: field of view 54 degrees, plus up to 18 at speed 70 (the "whoosh"), and the fly curve. There is no per-key field of view (`engine/camera.js`, `LOOK`). | S (the numbers may stay as look) | No, unless a topic needs a different feel. |
+| The camera's shake windows copy anchors from the lattice's shake and the lights' rivals (written twice in the storyboard; a test checks the copies). | M (the storyboard needs a way to refer to another anchor) | Yes, if a second video reuses this shake timing. Decision for Jacob (part 8). |
+| Creation order: lights and camera are built before the scenes; tracks before the scenes; `lattice` before `light_rays` (refused at build); `meter_gadget` before `prop_bust` (the validator refuses the wrong order, and the page would make a separate lid metal, see 4.2). | M (a general "named shared object" rule) | Yes, when a new scene shares an object with another. |
+| Set positions (A, S, L, T, P) are data in `sets`. Any name listed in `sets` works (`engine/camera.js`, `setName`). | S | No. |
+| Scene types: a fixed list of eight, registered in code. A new type needs a module and a registration. | M | Yes: adding types is stage 3's job. |
+| The validator's order rule (`meter_gadget` before `prop_bust`) is stricter than the page. | S | Yes: a decision (part 8). |
+
+**4.2 Scene modules**
+
+| Module (item) | Hard to generalise | Stage 3 needs it? |
+|---|---|---|
+| `prop_bust`: the can, flask, atom and X mark are fixed shapes (geometry). | L for a new prop | Only if a new prop is wanted. |
+| `prop_bust`: the fallback lid metal is a second copy of the metal values (colour `0xb8c0cc`, metalness .8, roughness .3). It is used only if `meter_gadget` is missing, and it has never been checked against the picture. | S (remove the copy) | Yes: decide the rule. |
+| `prop_bust` and `meter_gadget`: the lid uses the antenna's metal object (`ctx.materials.metal`). Without the shared object, the frame at 44.285 s differed by 33 pixels; with it, 0 pixels. The cause is NOT proven (section 9.5; the guess is three.js draw order). | M (a shared-material registry) | Yes: any scene that shares a material should be checked at the frames where the two overlap. |
+| `meter_gadget`: the antenna, radio box, rings, tip glow, cursor and knob are fixed shapes. The cursor and knob follow the track by fixed scales (2.2 and 4). The knob pointer is `#111111` and the cursor is white. | M (or L if a topic has no meter) | Only if a topic needs a meter. |
+| `interaction`: five picture kinds are fixed in code: `q`, `x`, `heart`, `sun`, `bolt` (`assets/sprites.js`). The question mark is the text "?" drawn in Arial. | S per kind (a code edit each time) | Yes, if the icons differ. |
+| `interaction`: the question icon's second use, at the finale (58 to 58.4 s), is this video's band. | S (already a storyboard value) | No. |
+| `character_stage`: the chameleon model (`assets/chameleon.js`) is one fixed character with its own shape and skin texture. | L (a second character type) | Yes, if a second topic has a character. |
+| `character_stage`: the finale part (colour cycle, sway, 70 sparkles) and the names `myth`, `shown` and `finale` come from this video's story. | M (rename and generalise) | Yes: names and the finale part. |
+| `character_stage`: the backdrop square (at z -7), the leaf shapes and the seeded leaf layout, and the white sparkles are look. | S | No. |
+| `layer_stack`: the layer roles are index numbers (0 skin, 1 pigment, 2 crystal). The 9 discs (3 by 3), the 22 granules per disc and the 6 by 6 hint grid are fixed. | L (the module is a skin diagram) | Only if a topic is a layered diagram. |
+| `layer_stack`: the darkness track is private to the module and drives the skin colour and the granule spread. A general "tint" track is a question for stage 3. | M | Yes: decide. |
+| `layer_stack`: the label text is Arial 800 at 50 px on a dark plate. The words themselves are in the storyboard. | S | No. |
+| `character_pair`: the two characters are named `first` and `second`, and only `first` can be dimmed. | M (a list of characters) | Yes, if a topic has a different number of characters. |
+| `character_pair`: "both turn grey" is this video's end state. Icon kinds are limited to heart, bolt and sun. The eight sun rays are fixed in code (`RAY_COUNT = 8`). | S to M | Yes, if the end state differs. |
+| `lattice`: the crystal shape (icosahedron), the lines and the glow light (colour by wavelength) are fixed. The 4 by 4 by 4 size is a parameter (`per_side`, 1 to 8). | M | Only if a topic uses a lattice. |
+| `lattice`: the small background chameleon is built inside this scene, with its own shake speeds (50 and 43) and eye phase (1). | M (move it out as its own type; stage 3 decides) | Yes, if a second character-like figure is used. |
+| `lattice`: it publishes `ctx.shared.lattice` (crystals per side, and the spacing at any time) for `light_rays`. | M | Yes (the shared-object rule). |
+| `light_rays`: the beam layout is fixed in code, not in the storyboard. The white light starts at x -2.5 (to the left of the lattice), bends at (-0.2, 0.2); the coloured light leaves at (0.2, 0.2), ends at (1.2, 0.4) and rises 1.5. | L (layout as data) | Yes, if a topic's light path differs. |
+| `light_rays`: the heights above the lattice top (2.2 before the second phase, 1.2 after) and the 64 spheres per row are fixed in code. | S to M | Yes, if the layout moves. |
+| `light_rays`: the second phase is the word "territorial" (31 s) in the storyboard. The meaning, a story beat, is this video's. | S (already a word anchor) | No. |
+
+**4.3 Story-keyed names and text.** The names `myth`, `shown` and `finale` (character_stage), `physics`, `rivals` and `finale` (lights), and the word "territorial" (light_rays, in the storyboard) are keyed to this video's story. Text drawn by code: the "?" glyph and the layer labels (the label words are in the storyboard). No emoji was found in the code.
+
+### 5. Render time, before and after
+
+| Render | Chunks (Chrome windows at once) | Time (s) | Frames | File size (bytes) | Log |
+|---|---|---|---|---|---|
+| Stage 1 (reference) | 4 | 109.7 | 1831 | 49,964,532 | `kit/render/chameleon-1080.log` |
+| Stage 2, 2 chunks, earlier run (6 November) | 2 | 143.9 | 1831 | 49,946,974 | `kit/render/stage2-logs/final-render-2chunks.txt` |
+| Stage 2, 2 chunks, final committed code (9 November) | 2 | 152.5 | 1831 | 49,944,031 | `kit/render/stage2-logs/final2-render-2chunks.txt` |
+| Stage 2, 4 chunks, earlier run (6 November; not repeated on the final code) | 4 | 112.1 | 1831 | 49,973,791 | `kit/render/stage2-logs/final-render-4chunks.txt` |
+
+**The 2-chunk time is not comparable with the older 4-chunk time (109.7 s).** Two chunks means two Chrome windows at once instead of four. The like-for-like pair is the two 4-chunk runs: stage 1 at 109.7 s and stage 2 at 112.1 s (earlier run; stage 2 about 2.4 s, or 2 %, slower). The 4-chunk render was not repeated on the final code, so there is no like-for-like figure for the final code. The two 2-chunk runs were 143.9 s (earlier) and 152.5 s (final code), 8.6 s apart. Each figure is one run, so the gaps may be run-to-run noise. None of them is shown to come from the code.
+
+The stage 1 file and the final-code file were checked with ffprobe on 9 November (section 21.8): both 1080 x 1920, H.264, 30 fps, 1831 frames, video 61.033333 s, audio AAC 48 kHz mono 61.030000 s.
+
+### 6. What the named camera shots cannot do
+
+Jacob's verdict (section 22.9): the chameleon video keeps the raw camera. Its storyboard is `"mode": "raw"`. The named-shot code is shipped for stage 4 storyboards. The file `storyboards/chameleon/camera-named.json` is a comparison file only, and nothing else uses it.
+
+- **Nine shot types only:** `hold`, `push_in`, `pull_out`, `orbit`, `pan`, `tilt`, `fly_to`, `drift`, `whip`. No other movement can be written.
+- **Each shot is an 8-piece polyline** (`LOOK.subSteps` = 8): the camera moves straight between 8 points, so a curved shot is a rough curve.
+- **Calibration is greedy, in time order.** Each segment is chosen once, from where the last one ended. A different order could give different shots.
+- **Result:** 30 of 31 segments calibrated. The worst position error is **4.0177 units at 29.00 s** (segment 15). The mean over the whole video is **0.783 units** (246 samples every 0.25 s, with shake and orbit). The look-at mean is 0.019 units and the field-of-view mean is 0.150 degrees. The camera is about 10 units from its subject.
+- **Segment 30 (56 s to 61.1 s) is written as `hold`.** The finale orbit starts at 56 s and replaces the camera, so the segment is never seen.
+- **The sideways slide.** The raw camera slides sideways across the whole stretch from 22.6 s to 29 s (raw keys 14 and 15 move x from -3.2 to 3.4). The brief said 28 to 29 s; the storyboard and section 22.4 say 22.6 to 29 s. No single short shot follows it closely, so segments 13 to 15 are the worst (the 4.0177 peak is at the end of this slide).
+- **`fly_to` must go to a different set.** A `fly_to` inside the same set is refused.
+- **Tilt is limited to 85 degrees** from level; a tilt past that is refused.
+- **No shake or orbit of its own.** Named mode keeps the raw shake and the raw finale orbit. Only the path changes.
+- **No per-key field of view.** The "whoosh" is fixed in code.
+- **Not rendered at 1080 x 1920.** Only 540 x 960 comparison frames exist (18 images, `kit/render/stage2-named-compare/images/`).
+- **Calibrated for this storyboard only.** Any other storyboard needs its own calibration run.
+- **The score is my choice:** position error, plus look-at error, plus field-of-view error divided by 10.
+
+### 7. Numbers that are defaults, and who chose them
+
+Source: **H** = given by the handoff (`kit/handoffs/02-stage2-scene-library.md`); **A** = chosen by the authors (me, in this stage); **R** = copied from the reference page's old code; **S** = a value in the storyboard.
+
+| Number | Value | Source | Where it is |
+|---|---|---|---|
+| Render chunks for the stage 2 1080 render | 2 (and 4 for the like-for-like run) | A (one 4-chunk run did not finish; the tool's own default is 1) | `tools/render.cjs`; part 5 |
+| Every-0.5 s sweep | 0.5 s | H | Acceptance criterion 1 |
+| Calibration sampling | every 0.25 s | H (the handoff's sampling step) | `tools/calibrate-camera.cjs` (`STEP`) |
+| Candidates per segment | at least 20 | H (the minimum) | The tool uses 24 random sets per shot (A) and 3 refinement rounds (A) |
+| Scene length | at least 1 s and at most 20 s | H (defaults the handoff asks to be flagged) | `tools/validate-strict.cjs` |
+| Overlap length (with the flag) | at most 4 s | H | `tools/validate-strict.cjs` |
+| Scenes shown at once | at most 2 | H | `tools/validate-strict.cjs` |
+| Overlap flag name `overlap` | - | H | The page and the validator |
+| Length flag name `length_ok` | - | A (the handoff names none) | The page and the validator |
+| Float tolerance for length and overlap | 0.000001 s | A | `tools/validate-strict.cjs` (`EPS`) |
+| Frame check limit | 2,000,000 frames | A | `tools/validate-strict.cjs` (`FRAME_LIMIT`) |
+| Word anchor nearness rule | within 0.3 s | H ("about 0.3 s") | Word anchors, every module |
+| Pass rule | zero different pixels, tolerance 0 | H (identical render, from stage 1) | Every regression row |
+| Allowed exception (not used) | 8 of 255 levels, under 0.5 % of pixels, at most 5 frames | H | Handoff |
+| Comparison frames | 12 largest and 6 default | H | Part 6; `kit/render/stage2-named-compare/` |
+| Shortest named shot | 0.05 s | A | `engine/camera.js`, `LOOK.minSpan` |
+| Time bound | 1,000,000 s | A | Camera schema (time and offsets) |
+| Coordinate bound | 1,000,000 units | A | `engine/camera.js`, `LOOK.maxCoord` |
+| Shot-length tolerance | 1e-9 s, or 4 float steps | A | `engine/camera.js`, `LOOK.timeTol` and `floatUlps` |
+| Digits in a refusal message | 12 | A | `engine/camera.js`, `LOOK.printDigits` |
+| Sub-steps per named shot | 8 | A | `engine/camera.js`, `LOOK.subSteps` |
+| Tilt limit | 85 degrees | A | `engine/camera.js`, `LOOK.maxElevation` |
+| Calibration score weight on field of view | divided by 10 | A | `tools/calibrate-camera.cjs` |
+| Calibration seed | 20260 | A | `tools/calibrate-camera.cjs` |
+| Message cut for long values | 120 characters | A | `engine/math.js`, `SHOWN_MAX` |
+| Picture-check moments (MP4) | 8 s, 30 s and 50 s | A | Section 2.3 |
+| Free-memory floor for browser jobs | 2 GB | A (the working rule the logs use; not in the handoff) | The logs |
+| Named colours | 14 names and their hex values | A (check before a scene relies on one) | `engine/colors.js`; section 3 of the group 0 notes |
+| Palette index | wraps around | A | `engine/colors.js` |
+| Camera look (54 degrees, plus 18 at speed 70), fly curve, view 1.14 and .14, blend 0.9 s, the lights' start values | copied from the reference page | R | `engine/camera.js`, `engine/lights.js`, storyboard |
+| Last camera key (61.1 s) | a storyboard value | S (it was a literal in `core.js` before) | `storyboard.json` |
+
+### 8. Known limits and open decisions for Jacob
+
+**Decisions for Jacob**
+1. **The named camera (decided).** Jacob's verdict: 'keep raw for the chameleon; named shots are shipped for stage 4 use'. The chameleon keeps the raw camera, so its storyboard and the frozen-reference regression are unchanged. The named-shot code, schema, tests and calibration tool are shipped for stage 4 storyboards, and `camera-named.json` stays a comparison file.
+2. **The track data shape.** `tracks.wavelength` is an object: `{"keys": [...], "tail": {...}}`. The handoff sketched a plain list of keys, which cannot hold the tail. Confirm the shape.
+3. **Shake anchors written twice.** The camera's shake repeats the lattice's and the lights' anchors. A test checks that the copies match. A reference syntax in the storyboard would remove the copies; I did not add one.
+4. **Handoff rules are strict-only.** The overlap, length and coverage rules run only with `--strict`. The page and normal validation do not enforce them. The chameleon fails `--strict` on purpose (43 problems). Stage 4 must call `--strict`. Confirm this policy.
+5. **Which scenes need the overlap flag.** The strict check asks for the flag on the later-listed scene of every overlapping pair. The handoff says "the previous scene", which is narrower. Confirm the stricter reading.
+6. **Validator-only rules.** The validator refuses an empty `scenes` list, `meter_gadget` after `prop_bust`, and unknown top-level fields; the page does not. Keep or drop.
+7. **Repeat the every-0.5 s check and the renders on the final code?** The every-0.5 s check and the 2-chunk render were repeated on 9 November, and both passed (section 21.8; render 152.5 s). The 4-chunk render was not repeated on the final code. Whether to run it is open. The sweep time is not recorded.
+8. **`npm test` as one command.** One run gave 445 tests with 16 failing. Each browser file passes when run alone. The cause is not proven; the one run has no saved log. Run the four browser files one at a time (part 9).
+9. **Old MP4 pixel differences.** Not explained (section 21.4). The picture proof is the regression, not the MP4 comparison.
+10. **Leftover temp folders.** Still in the Windows temp folder, not deleted: 1,592 folders whose names start with `kit-` (by prefix: 87 `kit-build-`, 223 `kit-built-`, 770 `kit-regress-`, 416 `kit-render-`, 80 `kit-sb-`, 16 `kit-tags-`), and `kit_render\run` (96 MB). The count in section 4 (1,588) was taken earlier; the count now is 1,592.
+11. **npm audit.** No audit was run, and none is recorded in the reports.
+
+**Known limits (recorded, no decision needed now)**
+- The validator stops at the first error in each section's plan, so a second error in the same section may not be listed. Several cases are listed under "Not checked" when a bad caption word is involved. A fixed-seed fuzz of 300 pairs found none missing; a larger run of 3,000 pairs found 5 cross-section cases (section 20.14).
+- A caption-text rule is a text check, not a proof of the rule (limits in `kit/README.md`).
+- A long value in a message is cut at 120 characters, so its tail is lost. A symbol inside an object prints as `{}`.
+- The lid metal's reason is not proven (4.2).
+- Browser checks were run on this PC only (Chrome with software WebGL), not on other computers.
+- Node 18 and Node 20 were not run (part 1).
+- The named colour hex values are my choice (part 7).
+
+**Stage 3 questions** (stage 3 is the second topic, to measure how much new work a topic costs)
+- Does a second topic keep the star field, and if so, where does it live?
+- Which light effects does a topic need? Keep the names `physics`, `rivals`, `finale`, or generalise them?
+- Does a topic need a second colour rule besides wavelength?
+- Is the small background chameleon a character type of its own?
+- Does `layer_stack` become a general layers diagram, and is a general "tint" track needed?
+- Should the light-beam layout in `light_rays` become storyboard data?
+- Which new scene types does the second topic need, and does it need the shared-object rule?
+- Should a second video reuse the shake timing through anchor references?
+- Should the second topic use named camera shots? Jacob's verdict ships them for stage 4 storyboards. Whether stage 3 uses them is still to decide.
+
+### 9. How to re-run everything
+
+Run every command from the `kit` folder (`E:\Youtube Project\youtube-3d-pipeline\kit`), one at a time.
+
+**Memory warning.** Each browser job (regression, render, build test, chapter-tag test) starts Chrome and needs a lot of memory. Run one browser job at a time, and check free memory first. The logs used a floor of 2 GB free. Output folders must be new or hold only files the tool wrote earlier: a folder with other images stops the tool with exit code 2.
+
+| Step | Command | Expected result |
+|---|---|---|
+| Test one file (repeat for each of the 24 files listed in `package.json`) | `node --test tests/<name>.test.cjs`, for example `node --test tests/validate.test.cjs` | That file's tests pass (for example 92 of 92). The 20 files without a browser total 620 tests; the 4 browser files total 61 (build 20, render 10, regress 21, chapter-tags 10; the chapter-tag test takes about 5 minutes). |
+| Regression, default (both runs) | `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --out render/<new-folder>` | `REGRESS PASS: 2 of 2 runs passed.` (22 and 73 frames) |
+| Regression, every 0.5 s | `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --every 0.5 --out render/<new-folder>` | 123 and 174 frames, all passing |
+| Build the one-file page | `node tools/build.cjs --storyboard storyboards/chameleon/storyboard.json` | Writes `build/chameleon.html` |
+| Regression of the built page | `node tools/regress.cjs --cand build/chameleon.html --only main --out render/<new-folder>` | `REGRESS PASS: 1 of 1 runs passed.` (22 frames) |
+| Render, 2 chunks | `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 2 --out render/<name>.mp4` | Last line `RENDER_DONE frames=1831 ...` (use `--chunks 4` for the 4-chunk run) |
+| Validate | `node tools/validate.cjs storyboards/chameleon/storyboard.json` | `OK: ... is valid (8 scenes, 165 words, 61.03 s, 32 camera keys).`, exit 0 |
+| Validate, strict | `node tools/validate.cjs storyboards/chameleon/storyboard.json --strict` | 43 problems, exit 1 (by design) |
+| Calibrate the named camera | `node tools/calibrate-camera.cjs` | Last line `calibrated 30 of 31 segments; whole video (chained) mean position error 0.7827, max 4.0177`. **It overwrites `storyboards/chameleon/camera-named.json` and the comparison folder.** Run it only to redo the calibration. |
+
+Note on the every-0.5 run: the tool adds 51 tag probes to the tag-code run, which is why it has 174 frames.
+
+### What this part did not change
+
+Nothing in the page, the tools or the storyboard was changed by writing this part. Only this report and `kit/README.md` were edited. In the README, the edits are the top status paragraph, the "Named shots" heading and the verdict paragraph under it (status and named-shot text only). The 9 November edits are described in section 21.8.
+
+---
+
+## Detailed record, group by group
+
+Note added at stage 2 completion: the groups below were written as the work went. Where a group says "nothing is committed", "not committed" or "not yet committed", that was true when it was written; part 2 above gives the current state (16 commits). The status lines are kept as history and are not updated one by one.
+
+## Group 0 (foundation): the engine split
 
 Status: group 0 is built and checked. Nothing is committed and nothing is pushed. No scene has been converted yet.
 Review: the review loop is still running. The rounds so far:
@@ -1784,7 +2051,7 @@ Status: built and checked. The pixel regression for this group is complete, and 
 ### 17.8 Not checked, or unsure
 - **The 0.9 s blend** is now a storyboard number. The ramp is `seg(t, c.t, c.t + blend)`, which gives the same double as the old `c.t + .9`; the regression (17.6, zero differing pixels) is the real check of that.
 - **Review round 1 fixes:** two comment numbers that were wrong (the reference table's line range, and the internal-look pointer in `engine/lights.js` now says section 17.4); three wording items (the track-check comments in `tests/wavelength-track.test.cjs` now say the lights group moved the check; the reference is named as commit 3c84fc8, the commit before this group, in `tests/lights.test.cjs`); and a message fix: a non-finite number (Infinity, -Infinity, NaN) is now shown as itself in the error, not as `null`, with a new test (`tests/lights.test.cjs` now has 51 tests).
-- **The regression logs predate the message fix.** The fix changes only the text of two error messages in `engine/lights.js`, not any frame. The pixel regression was not rerun for it.
+- **The regression logs predate the message fix.** The fix changes only the text of two error messages in `engine/lights.js`, not any frame. The pixel regression was not rerun for it at the time (history; the final-code sweep of 9 November, section 21.8, ran after this fix).
 
 ### 17.9 Files changed in this group
 Modified (in `kit/`): `storyboards/chameleon/storyboard.json` (the `lights` section, 33 lines), `template/scenes/chameleon_legacy.js` (lights code removed, `lights.update` called), `template/engine/core.js` (lights built before the legacy scene), `template/index.html` (one script tag), `tools/storyboard.cjs` (the lights check), `tests/schema-check.cjs` (the `exclusiveMinimum` keyword), `tests/storyboard.test.cjs` (`engine/lights.js` in the caption-rule list), `tests/wavelength-track.test.cjs` (the track check now tests the lights module), `package.json` (the new test file), `README.md`, `reports/stage2-report.md` (this section).
@@ -2229,7 +2496,9 @@ Files changed in round 6: `kit/tools/validate.cjs` (dependency copy and camera e
 
 ## 21. Final checks: every-0.5 s regression, full render (2 and 4 chunks), and render times
 
-### 21.1 What was run (plain language, commands in order)
+Note (9 November): sections 21.1 to 21.7 record the earlier run of 6 November (17:06 to 17:13). They are kept as history. They were made before later changes to page files, so they do not cover the final page code. The re-run on the final committed code, and the numbers used in the summary, are in section 21.8.
+
+### 21.1 What was run, earlier run (plain language, commands in order)
 1. **Whole-video regression, every 0.5 s (step A).** `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --every 0.5 --out render/stage2-final-every0.5 > render/stage2-logs/final-regress-every0.5.txt`. Two runs, tolerance 0, max 0 % differing pixels.
 2. **Full render, 2 chunks (step B).** `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 2 --out render/chameleon-1080-stage2.mp4`. Log: `render/stage2-logs/final-render-2chunks.txt`.
 3. **Full render, 4 chunks, stage 2 code (step C, like-for-like with stage 1).** `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 4 --out render/chameleon-1080-stage2-4chunks.mp4`. Log: `render/stage2-logs/final-render-4chunks.txt`.
@@ -2237,15 +2506,15 @@ Files changed in round 6: `kit/tools/validate.cjs` (dependency copy and camera e
 
 Each render and regress was run one at a time. The first 2-chunk render was started in the background and the system stopped it for low memory (see 21.6). It was rerun in the foreground. The 4-chunk render was run in the foreground.
 
-### 21.2 Step A result: every-0.5 s regression (zero differing pixels)
+### 21.2 Step A result, earlier run: every-0.5 s regression (zero differing pixels)
 - Log: `kit/render/stage2-logs/final-regress-every0.5.txt`. Output: `kit/render/stage2-final-every0.5/main/` and `.../tag-code/` (each has `regress-report.json`).
 - Regression: 540x960, tolerance 0, max 0 % pixels (strict: identical render).
 - **main** (chapter tag line hidden in both pages): **PASS, 123 of 123 frames, 0 differing pixels.** The 123 timestamps are every 0.5 s from 0 to 61.0 s.
 - **tag-code** (chapter tag line visible in both pages, kit setting forced to true in memory): **PASS, 174 of 174 frames, 0 differing pixels.** The 174 timestamps are 123 standard + 51 tag probes from 17 chapters (no probe was already in the standard list). The tool printed this count itself: `tag-code run: 174 timestamps = 123 standard + 51 tag probes`.
 - Final lines of the log: `REGRESS PASS: 2 of 2 runs passed.`, `main: PASS (123 of 123 frames passed)`, `tag-code: PASS (174 of 174 frames passed)`. The log has no FAIL line.
 
-### 21.3 Render results
-The three `RENDER_DONE` lines, copied from the logs:
+### 21.3 Render results, earlier run
+The three `RENDER_DONE` lines, copied from the logs (the final-code render is in 21.8):
 
 ```
 stage 1, 4 chunks:  RENDER_DONE frames=1831 seconds=109.7 fps=16.69 chunks=4 ... out=render/chameleon-1080.mp4 bytes=49964532
@@ -2261,11 +2530,11 @@ All four worker logs of each render say `"pageErrors": "none"`. No FAILED line i
 | Stage 2, 2 chunks | 2 | 143.9 | 12.73 | 49,946,974 | `render/stage2-logs/final-render-2chunks.txt` |
 | Stage 2, 4 chunks (like-for-like) | 4 | 112.1 | 16.34 | 49,973,791 | `render/stage2-logs/final-render-4chunks.txt` |
 
-**The 2-chunk time (143.9 s) is NOT comparable to the older 4-chunk time (109.7 s).** Two chunks means two Chrome windows at once instead of four, so the render has less parallel work and less memory in use. The like-for-like pair is the two 4-chunk runs: stage 1 109.7 s, stage 2 112.1 s (about 2.4 s, or 2 %, slower). Each figure is one run; I did not repeat them, so the 2.4 s difference may be run-to-run noise and is not shown to come from the code.
+**The 2-chunk time (143.9 s) is NOT comparable to the older 4-chunk time (109.7 s).** Two chunks means two Chrome windows at once instead of four, so the render has less parallel work and less memory in use. The like-for-like pair is the two 4-chunk runs: stage 1 109.7 s, stage 2 112.1 s (about 2.4 s, or 2 %, slower). Each figure is one run; the 4-chunk run was not repeated (the final-code 2-chunk re-run is in 21.8), so the 2.4 s difference may be run-to-run noise and is not shown to come from the code.
 
 **Old reference baseline, skipped.** `tools/render.cjs` renders only `kit/template/index.html` (its page is set in `tools/common.cjs`). It has no option for `render_test/index.html`, and I did not change the tool. So no reference 2-chunk baseline was made.
 
-### 21.4 File comparison: stage 1 against stage 2 (method and numbers)
+### 21.4 File comparison, earlier run: stage 1 against stage 2 (method and numbers)
 **Method.** The same method as stage 1 section 2.4: ffprobe for size, frame rate, frame count (`-count_frames`) and the length of video and audio. Then the decoded frames of each file were compared one by one (ffmpeg `-f framemd5`: one hash per decoded frame), and per-frame PSNR (ffmpeg `psnr` filter). PSNR is a measure of how close two frames are; `inf` means identical. The stage 1 file was not overwritten.
 
 | Item | `chameleon-1080.mp4` (stage 1, 4 chunks) | `chameleon-1080-stage2.mp4` (2 chunks) | `chameleon-1080-stage2-4chunks.mp4` (4 chunks) |
@@ -2310,12 +2579,40 @@ Frames 0 to 8 (the first 9 frames, counting from 0) are identical in the stage 1
 - Not changed: `kit/render/chameleon-1080.mp4` (stage 1), `kit/README.md`, `render_test\`, the Pexels repo, any tool file.
 - Not committed or pushed.
 
-## 22. Named camera shots (step 6): design, calibration, comparison images. Not shipped
+### 21.8 Re-run on the final committed code (9 November)
 
-Status: built and checked. **The shipped camera is still raw.** The chameleon storyboard keeps `"mode": "raw"`, and every raw
-check still passes (the camera's frame-by-frame comparison with the old code is 54 of 54 with `tests/camera.test.cjs`). The named
-version exists only for comparison, in `storyboards/chameleon/camera-named.json`. It is not shipped unless Jacob approves it, and
-the verdict is still open (see 22.9).
+**What this is.** The two long checks were run again on the final committed code, HEAD `12749e1`. Nothing under `kit/template/`, `kit/tools/`, `kit/schema/` or `kit/storyboards/` differs from HEAD (`git diff HEAD` on those folders shows nothing). The checks were run one at a time, in the foreground, with Jacob's approval. Free memory before them was 2.04 GB and 2.79 GB (reported by the main conversation; I did not measure it). The 4-chunk render was not repeated.
+
+**Commands (run from `kit`), in order:**
+1. `node tools/regress.cjs --storyboard storyboards/chameleon/storyboard.json --every 0.5 --out render/stage2-final2-every0.5`, log `render/stage2-logs/final2-regress-every0.5.txt`.
+   - `RUN main RESULT: PASS: 123 of 123 frames passed (tolerance 0, max 0% pixels)`.
+   - `RUN tag-code RESULT: PASS: 174 of 174 frames passed (tolerance 0, max 0% pixels)`. The tag-code run adds 51 tag probes.
+   - Last lines: `REGRESS PASS: 2 of 2 runs passed.`, `main: PASS (123 of 123 frames passed)`, `tag-code: PASS (174 of 174 frames passed)`. The log has no FAIL line.
+   - Reports: `render/stage2-final2-every0.5/main/regress-report.json` and `render/stage2-final2-every0.5/tag-code/regress-report.json`.
+2. `node tools/render.cjs --storyboard storyboards/chameleon/storyboard.json --chunks 2 --out render/chameleon-1080-stage2-final.mp4`, log `render/stage2-logs/final2-render-2chunks.txt`.
+   - `RENDER_DONE frames=1831 seconds=152.5 fps=12.01 chunks=2 method=cdp-jpeg quality=92 waits=2 out=render/chameleon-1080-stage2-final.mp4 bytes=49944031`.
+   - The two chunk workers: chunk 0 drew 916 frames and chunk 1 drew 915 frames; each has `"ffmpegExit": 0` and `"pageErrors": "none"`. The log has no FAILED line.
+3. ffprobe on `render/chameleon-1080.mp4` (stage 1) and `render/chameleon-1080-stage2-final.mp4`. Both: H.264, 1080 x 1920, 30/1 fps, 1831 frames, video 61.033333 s, audio AAC 48000 Hz mono 61.030000 s. File sizes: 49,964,532 bytes (stage 1) and 49,944,031 bytes (final code).
+4. A frame-by-frame hash comparison (ffmpeg `-map 0:v:0 -f framemd5`, video only) of the same two files, written to the scratchpad folder, not the project. **Result: 280 of 1831 frames identical, 1551 different.** For comparison, the earlier 2-chunk file had 285 identical (21.4). This is a hash comparison only; no per-frame PSNR was measured for the final-code file.
+
+**Render times (updated; the same table is in part 5):**
+
+| Render | Chunks | Time (s) | Note |
+|---|---|---|---|
+| Stage 1 (reference) | 4 | 109.7 | `render/chameleon-1080.log` |
+| Stage 2, earlier run | 2 | 143.9 | 6 November |
+| Stage 2, final committed code | 2 | 152.5 | 9 November; this section |
+| Stage 2, earlier run | 4 | 112.1 | 6 November; not repeated on the final code |
+
+The 2-chunk time is still not comparable with the 4-chunk stage 1 time. The two 2-chunk runs are one run each, and they differ by 8.6 s.
+
+**Not done in this re-run.** The 4-chunk render on the final code. A per-frame PSNR of the final-code MP4 against stage 1. A timing of the sweep (its time is not recorded). The reason the MP4 differs from stage 1 is still not found.
+
+**Files.** New, generated (not in git): `render/chameleon-1080-stage2-final.mp4`, `render/stage2-final2-every0.5/` (main and tag-code), and the logs `render/stage2-logs/final2-regress-every0.5.txt` and `render/stage2-logs/final2-render-2chunks.txt`. Changed in the project: `kit/reports/stage2-report.md` and `kit/README.md` (status and named-shot text only). Not changed: `kit/render/chameleon-1080.mp4`, `storyboards/chameleon/storyboard.json`, any code or test, `render_test\`, the Pexels repo. Not committed, not pushed.
+
+## 22. Named camera shots (step 6): design, calibration, comparison images. Shipped for stage 4 use; not used by the chameleon
+
+Status: built and checked. **Jacob's verdict: 'keep raw for the chameleon; named shots are shipped for stage 4 use'.** The chameleon storyboard keeps `"mode": "raw"`, so the chameleon video keeps the raw camera. Every raw check still passes (the camera's frame-by-frame comparison with the old code is 54 of 54 with `tests/camera.test.cjs`). The named-shot code (the engine's named mode, the schema, the tests and `tools/calibrate-camera.cjs`) is part of the kit and is shipped for stage 4 storyboards. `storyboards/chameleon/camera-named.json` is a comparison file only, not used for the chameleon (see 22.9).
 
 ### 22.1 What was built (plain language)
 - **Named mode in the engine.** `template/engine/camera.js` now takes `"mode": "named"`: a start pose and a list of nine named
@@ -2539,11 +2836,12 @@ Run after all the tests above, one at a time, with the raw storyboard (the shipp
 - `chapter-tags.test.cjs`: 10 of 10 pass (`group-named-chapter-tags.txt`).
 - Memory before the long checks: 5.8 to 6.1 GB free.
 
-### 22.9 Jacob's verdict (open) and what it means
-- The shipped camera is **raw**. The named version is calibrated, but it is not shipped.
-- Jacob should look at the 18 frames (`index.html`) and say one of: keep raw (the default), or approve the named version. If he
-  approves it, the storyboard's `camera` section would be replaced by `camera-named.json`'s. The regression reference is the raw
-  camera (the frozen page), so a named camera would fail the frozen-reference regression; that is a decision for Jacob too.
+### 22.9 Jacob's verdict (recorded) and what it means
+- **Jacob's verdict, in his words:** 'keep raw for the chameleon; named shots are shipped for stage 4 use'.
+- **The chameleon video keeps the raw camera.** `storyboards/chameleon/storyboard.json` is unchanged (its `camera` section is `"mode": "raw"`), and the frozen-reference regression covers it (the default check and the every-0.5 s sweep, section 21.8).
+- **Shipped for stage 4 storyboards:** the named-shot code in the engine, the camera schema, the tests (`tests/camera-named.test.cjs` and the named fixtures) and the calibration tool (`tools/calibrate-camera.cjs`).
+- **Not used by the chameleon:** `storyboards/chameleon/camera-named.json` stays a comparison file, the same storyboard with only its `camera` section in named mode. Nothing else uses it.
+- **Not done:** no full 1080 x 1920 render with the named camera exists. The chameleon does not need one under this verdict.
 
 ### 22.10 Leftovers, and what I did not do
 - **The composition script for the images** is a one-off in the scratch folder (`C:\Users\jpsve\AppData\Local\Temp\claude\0940443157e4b564\9ce85f6b-c800-4087-82b1-276693421ed6\scratchpad\compose.cjs`), not a kit tool. The pixel numbers come from `regress.cjs`'s own report.
