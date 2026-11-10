@@ -1,0 +1,65 @@
+{
+  "script": "Everyone says the sky is blue because it reflects the ocean. That's completely wrong. What if sunlight had no blue in it at all? Our sky would look totally alien — maybe red, maybe orange. Here's what's actually happening. Sunlight contains every color of the rainbow. When it enters our atmosphere, it collides with gas molecules. Those molecules scatter light in all directions — but not equally. Blue light has a shorter wavelength, so it gets scattered far more than red or orange. Think of it like a pinball machine: blue bounces everywhere, flooding the entire sky. Red barely deflects at all and passes straight through. That's also why sunsets are red — when the sun sits low on the horizon, light travels through much more atmosphere. By then, almost all the blue has scattered away, and only red and orange survive the journey to your eyes. So the sky is not blue because of the ocean. It is blue because of the air itself. Subscribe for discoveries that blow your mind.",
+  "audit": {
+    "available": true,
+    "ok": false,
+    "claims": [
+      {
+        "claim": "The sky is blue because it reflects the ocean is a common wrong explanation",
+        "verdict": "supported",
+        "note": "Research explicitly calls this a common misconception.",
+        "quote": "Everyone says the sky is blue because it reflects the ocean. That's completely wrong."
+      },
+      {
+        "claim": "Sunlight contains every color of the rainbow",
+        "verdict": "supported",
+        "note": "Research confirms sunlight is made up of all colors of the rainbow.",
+        "quote": "Sunlight contains every color of the rainbow."
+      },
+      {
+        "claim": "Sunlight collides with gas molecules when entering the atmosphere",
+        "verdict": "simplified",
+        "note": "Technically it interacts with/is scattered by gas molecules; 'collides' is a simplification acceptable for a short video.",
+        "quote": "When it enters our atmosphere, it collides with gas molecules."
+      },
+      {
+        "claim": "Gas molecules scatter light in all directions but not equally",
+        "verdict": "supported",
+        "note": "Rayleigh scattering is direction-dependent and wavelength-dependent, consistent with research.",
+        "quote": "Those molecules scatter light in all directions — but not equally."
+      },
+      {
+        "claim": "Blue light has a shorter wavelength than red or orange",
+        "verdict": "supported",
+        "note": "Rayleigh scattering theory and research confirm blue light has shorter wavelength and scatters more.",
+        "quote": "Blue light has a shorter wavelength, so it gets scattered far more than red or orange."
+      },
+      {
+        "claim": "Red light barely deflects and passes straight through the atmosphere",
+        "verdict": "contradicted",
+        "note": "Research notes red light must be scattered some; saying it barely deflects and passes straight through overstates the case and is contradicted by the research snippet.",
+        "quote": "Red barely deflects at all and passes straight through."
+      },
+      {
+        "claim": "Sunsets are red because sunlight travels through more atmosphere when the sun is low",
+        "verdict": "supported",
+        "note": "Research confirms that at sunset light passes through more atmosphere, scattering more blue light away.",
+        "quote": "when the sun sits low on the horizon, light travels through much more atmosphere."
+      },
+      {
+        "claim": "Almost all blue light scatters away at sunset leaving only red and orange",
+        "verdict": "simplified",
+        "note": "This is a reasonable simplification; in reality blue is greatly diminished but the phrasing 'only red and orange survive' slightly overstates it.",
+        "quote": "almost all the blue has scattered away, and only red and orange survive the journey to your eyes."
+      },
+      {
+        "claim": "The sky is blue because of the air itself",
+        "verdict": "supported",
+        "note": "Research from the Royal Observatory Greenwich confirms the atmosphere causes the sky to be blue.",
+        "quote": "the sky is not blue because of the ocean. It is blue because of the air itself."
+      }
+    ],
+    "error": null,
+    "dropped_claims": 0
+  }
+}

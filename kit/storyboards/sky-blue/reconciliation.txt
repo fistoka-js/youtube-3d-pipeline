@@ -1,0 +1,6 @@
+Whisper raw words: 166; words after alignment: 168; final caption words: 166; script words: 168
+
+Whisper raw text (normalised): everyone says the sky is blue because it reflects the ocean that's completely wrong what if sunlight had no blue in it at all our sky would look totally alien here's what's actually happening sunlight contains every color of the rainbow when it enters our atmosphere it collides with gas molecules those molecules scatter light in all directions but not equally blue light has a shorter wavelength so it gets scattered far more than red or orange think of it like a pinball machine blue bounces everywhere flooding the entire sky red light is scattered much less so most of it passes straight through that's also why sunsets are red when the sun sits low on the horizon light travels through much more atmosphere by then most of the blue has scattered away and mostly red and orange reach your eyes so the sky is not blue because of the ocean it is blue because of the air itself subscribe for discoveries that blow your mind
+
+insert: whisper='' -> script='—' (at 18.90s)
+insert: whisper='' -> script='—' (at 35.52s)
