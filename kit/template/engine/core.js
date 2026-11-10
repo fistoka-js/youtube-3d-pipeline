@@ -60,7 +60,7 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1a14);
-    scene.fog = new THREE.Fog(0x0b1a14, 24, 70);
+    // The fog is not made here: the lights make it (engine/lights.js build), from the storyboard's lights "fog" (default 24 to 70).
     const cam = new THREE.PerspectiveCamera(54, W / H, 0.1, 300);
 
     // One set of sprite helpers (and one icon cache) for the whole page, as the page had before the split.
@@ -98,7 +98,7 @@
       throw err;
     }
     try {
-      K.scenes.chameleon(THREE, { scene, sprites, sets });
+      K.scenes.chameleon(THREE, { scene, sprites, sets, stars: D.STARS });
     } catch (err) {
       const reason = String(err && err.message ? err.message : err).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // Not always a data problem: any failure while the legacy scene is built is shown with its own message (for example the missing track).

@@ -98,6 +98,7 @@ function buildStoryboardSchema() {
     properties: {
       schema_version: { type: 'integer', enum: [1] },
       chapter_tags: { type: 'boolean', description: 'shows the chapter tag line when true (left out = hidden)' },
+      stars: { type: 'boolean', description: 'draws the 1,200 background stars when true (left out = drawn)' },
       meta: named({
         title: { type: 'string', minLength: 1 },
         audio: { type: 'string', minLength: 1, description: 'a plain file name in the storyboard folder' },

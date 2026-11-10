@@ -135,7 +135,7 @@ test('the module is in place: a plain script with a plan, a build, a schema and 
   assert.equal(typeof lights.plan, 'function');
   assert.equal(typeof lights.build, 'function');
   assert.equal(typeof lights.schema, 'object');
-  assert.deepEqual(Object.keys(lights.LOOK).sort(), ['finaleMid', 'finaleSwing', 'intensityScale', 'keyOffset', 'pointDecay', 'pointDistance', 'rimOffset', 'start'].sort());
+  assert.deepEqual(Object.keys(lights.LOOK).sort(), ['finaleMid', 'finaleSwing', 'fogDefault', 'intensityScale', 'keyOffset', 'pointDecay', 'pointDistance', 'rimOffset', 'start'].sort());
 });
 
 test('kit/schema/storyboard-lights.schema.json is the same object as the module schema', () => {
@@ -243,11 +243,19 @@ const BROKEN = [
   ['finale colour_speed as text', s => { s.finale.colour_speed = 'fast'; }, /^lights\.finale\.colour_speed: must be a number/],
   ['finale from not an anchor', s => { s.finale.from = 55.2; }, /^lights\.finale\.from: an anchor must be an object/],
   ['root field unknown', s => { s.extra = {}; }, /^lights: unknown field "extra"/],
+  ['fog as text', s => { s.fog = 'off'; }, /^lights\.fog: must be false \(no fog\) or an object with "near" and "far" \(you gave "off"\)/],
+  ['fog true', s => { s.fog = true; }, /^lights\.fog: must be false \(no fog\) or an object with "near" and "far" \(you gave true\)/],
+  ['fog unknown field', s => { s.fog = { near: 1, far: 5, colour: 'red' }; }, /^lights\.fog: unknown field "colour"/],
+  ['fog far missing', s => { s.fog = { near: 24 }; }, /^lights\.fog: missing "far"/],
+  ['fog near as text', s => { s.fog = { near: '24', far: 70 }; }, /^lights\.fog\.near: must be a number \(you gave "24"\)/],
+  ['fog near negative', s => { s.fog = { near: -1, far: 70 }; }, /^lights\.fog\.near: must be a number of 0 or more/],
+  ['fog far zero', s => { s.fog = { near: 0, far: 0 }; }, /^lights\.fog\.far: must be a number above 0/],
+  ['fog near not below far', s => { s.fog = { near: 70, far: 24 }; }, /^lights\.fog: "near" \(70\) must be less than "far" \(24\)/],
 ];
 // Values that plan() refuses but the JSON schema cannot say (a letters-only colour name that is not in the table, a word that is
 // not in the captions, an anchor before the start, moods out of order, a text of spaces, a reversed window). The schema accepts these.
 const PLAN_ONLY = new Set(['colour name not in the table', 'mood anchor word unknown', 'mood anchor before the start', 'moods out of order',
-  'physics track empty', 'physics window reversed', 'rivals fade_out reversed']);
+  'physics track empty', 'physics window reversed', 'rivals fade_out reversed', 'fog near not below far']);
 for (const [name, edit, msg] of BROKEN) {
   test(`plan refuses a bad lights section: ${name}, and names its path`, () => {
     const s = clone(GOOD); edit(s);
@@ -415,7 +423,7 @@ test('the legacy scene has no lights code left (stage 2, camera group: it keeps 
 test('core.js builds the lights from the storyboard before the legacy scene, inside its own try, and sets them each frame from the camera target', () => {
   const core = fs.readFileSync(CORE, 'utf8');
   const build = core.indexOf('K.lights.build(THREE, scene, D.sb.lights, D.sb.words)');
-  const legacy = core.indexOf('K.scenes.chameleon(THREE, { scene, sprites, sets });');
+  const legacy = core.indexOf('K.scenes.chameleon(THREE, { scene, sprites, sets, stars: D.STARS });');
   assert.ok(build > 0 && legacy > build, 'the lights are built before the legacy scene');
   assert.match(core, /lights\.update\(t, camera\.update\(t\)\);/, 'core.js sets the lights each frame, from the camera\'s target');
   assert.ok(core.slice(0, build).lastIndexOf('try {') > core.slice(0, build).lastIndexOf('}'), 'the lights build sits in a try block');
@@ -437,7 +445,6 @@ test('the renderer settings in core.js are the reference page\'s (tone mapping, 
     'renderer.toneMapping = THREE.ACESFilmicToneMapping;',
     'renderer.toneMappingExposure = .78;',
     'renderer.setPixelRatio(1);',
-    'scene.fog = new THREE.Fog(0x0b1a14, 24, 70);',
     'scene.background = new THREE.Color(0x0b1a14);',
     'const cam = new THREE.PerspectiveCamera(54, W / H, 0.1, 300);',
   ];
@@ -445,6 +452,9 @@ test('the renderer settings in core.js are the reference page\'s (tone mapping, 
     assert.ok(core.includes(l), `core.js has: ${l}`);
     assert.ok(ref.includes(l), `the reference page has: ${l}`);
   }
+  // The fog is no longer made by core.js: the lights make it, with the storyboard's "fog" (default 24 to 70, see the fog tests below).
+  assert.ok(ref.includes('scene.fog = new THREE.Fog(0x0b1a14, 24, 70);'), 'the reference page has the fog 24 to 70');
+  assert.ok(!core.includes('new THREE.Fog'), 'core.js does not make the fog (engine/lights.js does)');
   for (const word of ['shadowMap', 'outputColorSpace', 'physicallyCorrectLights', 'useLegacyLights']) {
     assert.ok(!core.includes(word) && !ref.includes(word) && !fs.readFileSync(LIGHTS_JS, 'utf8').includes(word), `${word} is not set anywhere (three.js default)`);
   }
@@ -478,4 +488,91 @@ test('a colour written as a number is refused, naming the field (the key, rim an
     assert.ok(check(lights.schema, p).length > 0, `the schema refuses a numeric ${where}`);
     assert.throws(() => lights.plan(p, SB.words), new RegExp(`${escRe(where)}: must be a colour written as text`), where);
   }
+});
+
+// ---- the fog (the optional "fog" field: false, or { near, far }; left out = 24 to 70, the reference page's values) ------------
+
+// A scene with the background only (no fog), so the tests see what build() makes.
+function bareScene(THREE) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1a14);
+  return scene;
+}
+
+test('fog left out: build() makes the reference fog, 24 to 70, in the first mood\'s colour (before any frame)', async () => {
+  const THREE = await loadThree();
+  const sc = bareScene(THREE);
+  lights.build(THREE, sc, GOOD, SB.words);
+  assert.ok(sc.fog && sc.fog.isFog, 'a linear fog is set');
+  assert.equal(sc.fog.near, 24);
+  assert.equal(sc.fog.far, 70);
+  assert.equal(sc.fog.color.getHex(), 0x0b1a14, 'the first mood\'s background colour');
+  assert.deepEqual(planned.fog, { near: 24, far: 70 }, 'plan() gives the default distances');
+});
+
+test('fog false: no fog is set, and every frame still updates the lights and the background', async () => {
+  const THREE = await loadThree();
+  const s = clone(GOOD); s.fog = false;
+  const sc = bareScene(THREE);
+  const L = lights.build(THREE, sc, s, SB.words);
+  assert.equal(sc.fog, null, 'the scene has no fog');
+  assert.equal(lights.plan(s, SB.words).fog, null);
+  const target = new THREE.Vector3(0.3, 0.4, 0.5);
+  for (const t of [0, 3.3, 20.1, 46, 56, 61]) L.update(t, target);
+  const ref = makeScene(THREE), oldL = legacyLights(THREE, ref);
+  oldL.applyLights(61, target);
+  assert.equal(sc.background.getHex(), ref.background.getHex(), 'the background at 61 s is the reference\'s');
+});
+
+test('fog range from the storyboard: the fog takes near and far, and its colour is the background colour at every frame', async () => {
+  const THREE = await loadThree();
+  const s = clone(GOOD); s.fog = { near: 10, far: 40.5 };
+  const sc = bareScene(THREE);
+  const L = lights.build(THREE, sc, s, SB.words);
+  assert.equal(sc.fog.near, 10);
+  assert.equal(sc.fog.far, 40.5);
+  const target = new THREE.Vector3(0.1, 0.2, 0.3);
+  for (const t of [0, 1.7, 15.3, 30, 44.9, 52, 60]) {
+    L.update(t, target);
+    assert.ok(Object.is(sc.fog.color.r, sc.background.r) && Object.is(sc.fog.color.g, sc.background.g) &&
+      Object.is(sc.fog.color.b, sc.background.b), `t=${t}: fog colour equals the background (Object.is)`);
+  }
+  assert.equal(sc.fog.near, 10, 'the range does not change with time');
+});
+
+test('a storyboard fog of 24 to 70 gives the same fog and colours as the default (the chameleon\'s values)', async () => {
+  const THREE = await loadThree();
+  const s = clone(GOOD); s.fog = { near: 24, far: 70 };
+  const explicit = bareScene(THREE), dflt = bareScene(THREE);
+  const LA = lights.build(THREE, explicit, s, SB.words), LD = lights.build(THREE, dflt, GOOD, SB.words);
+  const target = new THREE.Vector3(0.2, 0.3, 0.4);
+  for (const t of [0, 9.5, 33, 58]) {
+    LA.update(t, target); LD.update(t, target);
+    assert.equal(explicit.fog.near, dflt.fog.near); assert.equal(explicit.fog.far, dflt.fog.far);
+    assert.ok(Object.is(explicit.fog.color.getHex(), dflt.fog.color.getHex()), `t=${t}`);
+  }
+});
+
+test('the schema accepts fog false and a { near, far } object, and the chameleon section still has no fog key', () => {
+  const s = clone(GOOD);
+  s.fog = false; assert.deepEqual(check(lights.schema, s), []);
+  s.fog = { near: 5, far: 9 }; assert.deepEqual(check(lights.schema, s), []);
+  assert.equal('fog' in GOOD, false, 'the chameleon storyboard leaves fog out (so the default applies)');
+});
+
+test('plan refuses every fog value the schema refuses (a battery made from the schema, with fog set)', () => {
+  const withFog = clone(GOOD); withFog.fog = { near: 24, far: 70 };
+  const { cases } = schemaBattery(lights.schema, withFog, { knownWord: SB.words[0].text, rootName: 'lights' });
+  assert.ok(cases.length > 1000, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => lights.plan(p, SB.words), cases, 'lights'), []);
+});
+
+test('first frame: the page sets the lights (and so the background and fog) before it draws, and the start colour is the chameleon\'s', () => {
+  const core = fs.readFileSync(CORE, 'utf8');
+  const update = core.indexOf('lights.update(t, camera.update(t));');
+  const render = core.indexOf('renderer.render(scene, cam);');
+  assert.ok(update > 0 && render > update, 'in draw(), the lights are set before the frame is rendered');
+  assert.ok(core.indexOf('draw(0);') > core.indexOf('function draw(t)'), 'the first frame is drawn through draw()');
+  assert.match(core, /scene\.background = new THREE\.Color\(0x0b1a14\);/, 'the start background is the chameleon\'s colour');
+  assert.equal(GOOD.moods[0].background, '#0b1a14', 'the chameleon\'s first mood sets the same colour, so the start colour is never shown');
 });

@@ -429,7 +429,7 @@ test('the legacy scene has no camera code left: no ck, CAM, camAt, placeCamera, 
 test('core.js builds the camera from the storyboard before the legacy scene, in its own try, and draws the camera first', () => {
   const core = fs.readFileSync(CORE, 'utf8');
   const build = core.indexOf('camera = K.camera.build(THREE, cam, D.sb.camera');
-  const legacy = core.indexOf('K.scenes.chameleon(THREE, { scene, sprites, sets });');
+  const legacy = core.indexOf('K.scenes.chameleon(THREE, { scene, sprites, sets, stars: D.STARS });');
   assert.ok(build > 0 && legacy > build, 'the camera is built first, then the legacy scene');
   assert.ok(core.includes("showMsg('<b>Storyboard camera is invalid.</b><br>' + reason);"), 'a bad camera section shows its own message');
   assert.ok(core.includes('t = clamp(t, 0, camera.end);'), 'the page draws no later time than the camera path ends');

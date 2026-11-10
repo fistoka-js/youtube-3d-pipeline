@@ -52,6 +52,10 @@
     if (SB.chapter_tags !== undefined && typeof SB.chapter_tags !== 'boolean') {
       out.push('"chapter_tags" has the wrong type (expected true or false)');
     }
+    // stars is optional (left out = true = the chameleon stars are drawn). Only true or false is allowed.
+    if (SB.stars !== undefined && typeof SB.stars !== 'boolean') {
+      out.push('"stars" has the wrong type (expected true or false)');
+    }
     return out;
   }
 
@@ -78,6 +82,8 @@
       DURATION: SB.meta.duration,
       // Chapter tag line switch (top-level chapter_tags). Left out = false = the line is hidden (see README).
       SHOW_TAGS: SB.chapter_tags === true,
+      // Star switch (top-level stars). Left out = true = the 1,200 stars are drawn, as before (see README, "Stars").
+      STARS: SB.stars !== false,
       CHAPTERS: SB.chapters,
     };
   }

@@ -114,6 +114,24 @@ chapters list, and the line is shown or hidden by one setting in the storyboard.
   line is given the `hide` style (`display: none`), so no text is written to it and it takes no space.
 - **The caption pop is not changed.** The 0.08 s caption transition stays in the kit page and in the video.
 
+## Stars (the `stars` switch)
+
+The background stars are the 1,200 small dots that drift across the whole flight path behind the sets. A top-level
+setting in the storyboard turns them on or off.
+
+- **Where the setting is:** the top level of the storyboard file, as `"stars": true` or `"stars": false`.
+- **Default: drawn.** If the field is left out, the stars are drawn exactly as before (the chameleon storyboard leaves it out,
+  so its picture is unchanged).
+- **Only true or false.** Any other value is refused. The checker (`tools/storyboard.cjs`) says, for example,
+  `stars: wrong value "yes" (expected true or false ...)`. The page shows its error box with
+  `"stars" has the wrong type (expected true or false)`.
+- **To hide them** in another video, set `"stars": false`. Nothing else changes: the stars are the only thing the switch
+  removes.
+- **How it works.** `engine/data.js` reads the switch (as `STARS`, true unless it is false). `engine/core.js` passes it to the
+  legacy scene (`scenes/chameleon_legacy.js`), which skips the stars when it is false.
+- **Tests.** `tests/stars.test.cjs` checks the switch with the real scene code: no stars with false, one set of 1,200 stars
+  when left out or true, the same star positions either way, and the refusals above.
+
 ## Make the video (MP4)
 
 1. Run:
@@ -534,6 +552,7 @@ option right after it). Negative numbers such as `-1` get their own message.
 3. Copy `storyboards/chameleon/storyboard.json` and change the title, duration, words, chapters and caption style.
    Each word needs `text`, `start` and `end` in seconds. Each chapter needs `text`, `start` and `end`.
    Decide whether the chapter tag line should show: set `"chapter_tags": true` or `"chapter_tags": false` (left out means false).
+   Decide whether the background stars should show: `"stars": false` hides them (left out means drawn; see "Stars").
 4. Check it with `node tools/build.cjs --storyboard storyboards/<name>/storyboard.json --out-dir build/<name>`.
    Any problem is printed with its field, for example `words[3].start: missing`. A bad `--name` (one with a folder part,
    `..` or `:`) is refused with exit code 2.
@@ -753,7 +772,8 @@ the message box "Storyboard lights are invalid." (the page checks it with the sa
               "rim_mix": 0.6, "key_mix": 0.22, "background_dim": 0.09},
   "rivals": {"colour": "#ff2a2a", "window": {...}, "fade_in": {...}, "fade_out": {...},
              "rim_mix": 0.8, "background_dim": 0.12},
-  "finale": {"from": <anchor>, "rim_mix": 0.5, "colour_speed": 0.85, "colour_phase": 1}
+  "finale": {"from": <anchor>, "rim_mix": 0.5, "colour_speed": 0.85, "colour_phase": 1},
+  "fog": {"near": 24, "far": 70}
 }
 ```
 
@@ -764,6 +784,13 @@ the message box "Storyboard lights are invalid." (the page checks it with the sa
 | `physics` (optional) | inside its window (strictly after `from`, strictly before `to`), the lights take on the wavelength colour of `track` (a number track). The strength is the fade in times (1 minus the fade out). `rim_mix` and `key_mix` say how much of the colour goes into the rim and key light; `background_dim` is the colour's brightness in the background. |
 | `rivals` (optional) | inside its window, a flash of `colour` on the rim light (`rim_mix`) and the background (`background_dim`), with the same fades. |
 | `finale` (optional) | from `from` on, the rim light takes a colour that cycles with `colour_speed` and `colour_phase`: the wavelength colour of .5 + .5 sin((t - from) × speed + phase), mixed in by `rim_mix`. |
+| `fog` (optional) | the scene's fog: `{"near": 24, "far": 70}` (the fog starts at `near` and is full at `far`, in the scene's distance units; `near` 0 or more, `far` above `near`). `false` = no fog. Left out = 24 and 70, the reference page's values. |
+
+- **Fog.** `build()` makes the fog (the page no longer makes it in `engine/core.js`). Its colour is the mood's background colour,
+  set every frame, as before. The chameleon storyboard leaves `fog` out, so it gets 24 to 70. A bad `fog` is refused with its
+  path, for example `lights.fog: "near" (70) must be less than "far" (24)` or `lights.fog: must be false (no fog) or an object
+  with "near" and "far" (you gave true)`. The fog's default distances are in `LOOK.fogDefault` (in `engine/lights.js`).
+  Tests: `tests/lights.test.cjs` (the default, `false`, a custom range, and the schema battery), and the regression run.
 
 - **Order.** Each frame: the moods, then the physics, then the rivals, then the finale. (The order matters: each step mixes into what the step before left.)
 - **Windows and fades** are written as anchors (see "Word anchors"). A window's `from` must be before its `to`.
@@ -774,7 +801,7 @@ the message box "Storyboard lights are invalid." (the page checks it with the sa
   (checked by `tests/lights.test.cjs`).
 - **Checks.** `plan()` (the same code in the page and in `tools/storyboard.cjs`) is at least as strict as the schema in `schema/storyboard-lights.schema.json`. It also checks what a schema cannot: that each anchor is found in the captions and is not before 0 s, that the moods go forward in time, that each window is in order, and that a colour name is in the table. Each message names the path, for example `lights.moods[2].background: must be a colour written as text`. `build()` also checks that the `physics` track is defined (`lights.physics.track: no number track named "wavelength" is defined`).
 - **The chameleon values** are in `storyboards/chameleon/storyboard.json`, under `lights`: ten moods, the physics effect on `wavelength`, the rivals' flash and the finale rim. All 23 anchors are written in the storyboard: 22 are word anchors and 1 is a plain `{"time": 0}` (the first mood: no caption word starts or ends within 0.3 s of 0 s).
-- **Renderer settings** (ACES tone mapping, exposure .78, one device pixel per pixel, the fog's near and far distances, and the start background) are not lighting data. They stay in `engine/core.js`, with the reference page's values. No shadow map or colour space is set, as in the reference.
+- **Renderer settings** (ACES tone mapping, exposure .78, one device pixel per pixel, and the start background) are not lighting data. They stay in `engine/core.js`, with the reference page's values. The fog's distances are lighting data now (the `fog` field above). No shadow map or colour space is set, as in the reference.
 - **Internal look** (in the `LOOK` table of `engine/lights.js`, not in the storyboard): the intensity scale (every intensity is multiplied by PI), the offsets of the key and rim lights from the camera's target, the point lights' reach and falloff (0 and 0), the values the lights are made with before the first frame, and the .5 and .5 that map the finale's sine to 0 to 1. Each is listed with its reason in `reports/stage2-report.md`, section 17.
 - **Creation and draw order.** `core.js` makes the lights before the legacy scene, so the three lights are the first objects in the scene (as before). `core.js` places the camera first, then calls the lights' `update` with the camera's look-at point, and only then draws the scenes (see "Camera").
 
@@ -1153,10 +1180,11 @@ The frozen reference page (`render_test/index.html`) keeps its own jsdelivr load
 | `captions.bottom_percent`, `tag_top_percent` | page: caption position and chapter tag line position |
 | `words` | page: caption text and the highlighted word. Regression: `--after-words` times. |
 | `chapter_tags` | page: shows the chapter tag line when true; hidden when false or left out. Regression: the tag-code run sets it to true in memory. The checker accepts only true, false or no value. |
+| `stars` | page: draws the 1,200 background stars when true or left out; not drawn when false. Read by `engine/data.js` (as `STARS`) and passed to the legacy scene by `engine/core.js`. The checker accepts only true, false or no value. See "Stars". |
 | `chapters` | page: chapter tag text and when it shows. Regression: the tag probe times (tag-code run). |
 | `chapters[].anchor_hint` | a note for stage 2 (not used by the page or the tools) |
 | `sets` | page: the five set positions (x in the world), read by the legacy scene (the stars), by `engine/camera.js` (the camera keys and the orbit) and by `engine/timeline.js` (a scene's `set` name sets its position). Checker: all five must be numbers. |
-| `lights` | page: the lighting (see "Lights"): the moods, the physics tint, the rivals' flash and the finale rim. Read by `engine/lights.js` before the legacy scene is built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
+| `lights` | page: the lighting (see "Lights"): the moods, the physics tint, the rivals' flash, the finale rim and the fog. Read by `engine/lights.js` before the legacy scene is built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
 | `camera` | page: the camera (see "Camera"): the path, the view, the shake and the finale orbit. Read by `engine/camera.js` before the scenes are built. Required. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page, with the words, the sets and the duration. |
 | `tracks` | page: the named number tracks (see "Number tracks"). Defined by `engine/core.js` before any scene is built. Left out = none. Checker: `tools/storyboard.cjs` runs the same `plan()` as the page. |
 | `scenes` | page: the scene list (see "Scene catalogue"). Each entry's `type`, `window` and `set` are read by `engine/timeline.js`; each scene's `params` by its module. Checker: `tools/validate.cjs` (the whole entry, each scene's params, the order rules); `tools/storyboard.cjs` checks the shape of each entry and that `set` is one of the five set names. |

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Storyboard lights",
-  "description": "The storyboard's top-level \"lights\" section: the lighting moods, and the three optional effects (physics, rivals, finale).",
+  "description": "The storyboard's top-level \"lights\" section: the lighting moods, the three optional effects (physics, rivals, finale), and the optional fog.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -28,6 +28,9 @@
     },
     "finale": {
       "$ref": "#/$defs/finale"
+    },
+    "fog": {
+      "$ref": "#/$defs/fog"
     }
   },
   "$defs": {
@@ -247,6 +250,34 @@
         }
       },
       "additionalProperties": false
+    },
+    "fog": {
+      "oneOf": [
+        {
+          "type": "boolean",
+          "enum": [
+            false
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "near",
+            "far"
+          ],
+          "properties": {
+            "near": {
+              "type": "number",
+              "minimum": 0
+            },
+            "far": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

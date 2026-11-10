@@ -4,8 +4,11 @@
 //   physics    (optional) inside its window, the lights take on the wavelength colour of a number track (named in "track").
 //   rivals     (optional) inside its window, a flash of the rivals' colour on the rim light and the background.
 //   finale     (optional) from its time on, the rim light takes a colour that cycles with a sine wave.
+//   fog        (optional) false for no fog, or { near, far } for the fog's distances. Left out = the reference page's 24 and 70.
+//              The fog's colour is the mood's background colour, every frame, as before.
 // The effects are applied in this order each frame: moods, physics, rivals, finale (as the page did before stage 2).
-// build() makes the three lights and adds them to the scene first, so they are the first objects in it (as before).
+// build() makes the three lights and adds them to the scene first, so they are the first objects in it (as before). It also
+// sets the scene's fog (from "fog", or none), because the fog is part of the lighting.
 // Every number the module uses is either in the storyboard, in LOOK below (the look of the page), or is 0 or 1.
 // Format: a plain script in the browser (it sets window.KIT.lights) and module.exports in Node (the tests).
 (function (root, factory) {
@@ -35,6 +38,7 @@
     },
     finaleMid: .5,               // the finale colour is finaleMid + finaleSwing * sin(...): the sine (-1 to 1) is mapped to 0 to 1
     finaleSwing: .5,
+    fogDefault: { near: 24, far: 70 },  // the fog distances when the storyboard leaves "fog" out (the reference page's values)
   };
 
   // The JSON Schema of the storyboard's "lights" section. The same object is in kit/schema/storyboard-lights.schema.json (a test
@@ -43,7 +47,7 @@
   const schema = {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: 'Storyboard lights',
-    description: 'The storyboard\'s top-level "lights" section: the lighting moods, and the three optional effects (physics, rivals, finale).',
+    description: 'The storyboard\'s top-level "lights" section: the lighting moods, the three optional effects (physics, rivals, finale), and the optional fog.',
     type: 'object',
     additionalProperties: false,
     required: ['blend', 'moods'],
@@ -53,6 +57,7 @@
       physics: { $ref: '#/$defs/physics' },
       rivals: { $ref: '#/$defs/rivals' },
       finale: { $ref: '#/$defs/finale' },
+      fog: { $ref: '#/$defs/fog' },
     },
     $defs: {
       anchor: { oneOf: [{ $ref: '#/$defs/wordAnchor' }, { $ref: '#/$defs/timeAnchor' }] },
@@ -125,10 +130,20 @@
         },
         additionalProperties: false,
       },
+      fog: {
+        oneOf: [
+          { type: 'boolean', enum: [false] },
+          {
+            type: 'object', required: ['near', 'far'],
+            properties: { near: { type: 'number', minimum: 0 }, far: { type: 'number', exclusiveMinimum: 0 } },
+            additionalProperties: false,
+          },
+        ],
+      },
     },
   };
 
-  const ROOT_FIELDS = ['blend', 'moods', 'physics', 'rivals', 'finale'];
+  const ROOT_FIELDS = ['blend', 'moods', 'physics', 'rivals', 'finale', 'fog'];
   const MOOD_FIELDS = ['at', 'key', 'rim', 'ambient', 'background'];
   const LIGHT_FIELDS = ['colour', 'intensity'];
   const PHYSICS_FIELDS = ['track', 'window', 'fade_in', 'fade_out', 'rim_mix', 'key_mix', 'background_dim'];
@@ -226,6 +241,18 @@
       colourPhase: num(p.colour_phase, `${where}.colour_phase`),
     };
   }
+  // The fog: false (no fog, returned as null), or the distances near and far (near below far). Returns { near, far }.
+  function fog(v, where) {
+    if (v === false) return null;
+    if (v === null || typeof v !== 'object' || Array.isArray(v)) {
+      throw new LightsError(`${where}: must be false (no fog) or an object with "near" and "far" (you gave ${shown(v)})`);
+    }
+    fields(v, ['near', 'far'], ['near', 'far'], where);
+    const near = num(v.near, `${where}.near`, { min: 0 });
+    const far = num(v.far, `${where}.far`, { min: 0, exclusiveMin: true });
+    if (!(near < far)) throw new LightsError(`${where}: "near" (${near}) must be less than "far" (${far})`);
+    return { near, far };
+  }
 
   // Reads and checks the section. Returns plain values only: times in seconds, colours as numbers (0xrrggbb).
   // Throws LightsError (or the anchor's own error) with the path of the bad value, for example "lights.moods[2].background: ...".
@@ -243,10 +270,12 @@
         throw new LightsError(`${L}.moods[${i}].at: time ${moods[i].t} is not after the mood before it (${moods[i - 1].t}); moods must go forward in time`);
       }
     }
-    const out = { blend, moods, physics: null, rivals: null, finale: null };
+    const out = { blend, moods, physics: null, rivals: null, finale: null, fog: null };
     if (section.physics !== undefined) out.physics = physics(section.physics, `${L}.physics`, words);
     if (section.rivals !== undefined) out.rivals = rivals(section.rivals, `${L}.rivals`, words);
     if (section.finale !== undefined) out.finale = finale(section.finale, `${L}.finale`, words);
+    // The fog is on with the reference page's distances when "fog" is left out. A "fog": false makes out.fog null (no fog).
+    out.fog = section.fog === undefined ? { near: LOOK.fogDefault.near, far: LOOK.fogDefault.far } : fog(section.fog, `${L}.fog`);
     return out;
   }
 
@@ -269,6 +298,10 @@
       t: m.t, key: new THREE.Color(m.key.colour), ki: m.key.intensity,
       rim: new THREE.Color(m.rim.colour), ri: m.rim.intensity, amb: m.ambient, bg: new THREE.Color(m.background),
     }));
+    // The scene's fog, made here: none when the storyboard says "fog": false. Its colour is set every frame in update (the mood's
+    // background colour), so the colour it starts with is not seen.
+    const fogObj = p.fog === null ? null : new THREE.Fog(moods[0].bg, p.fog.near, p.fog.far);
+    scene.fog = fogObj;
     const LK = { key: new THREE.Color(), rim: new THREE.Color(), bg: new THREE.Color() };
     const tmpC = new THREE.Color();     // a working colour: each effect writes it before it reads it
     const { physics: phys, rivals: riv, finale: fin } = p;
@@ -295,7 +328,7 @@
       }
       keyL.color.copy(LK.key); keyL.intensity = ki * LOOK.intensityScale;
       rimL.color.copy(LK.rim); rimL.intensity = ri * LOOK.intensityScale; ambient.intensity = am * LOOK.intensityScale;
-      scene.background.copy(LK.bg); scene.fog.color.copy(LK.bg);
+      scene.background.copy(LK.bg); if (fogObj !== null) fogObj.color.copy(LK.bg);
       const [kx, ky, kz] = LOOK.keyOffset, [rx, ry, rz] = LOOK.rimOffset;
       keyL.position.set(target.x + kx, target.y + ky, target.z + kz);
       rimL.position.set(target.x + rx, target.y + ry, target.z + rz);

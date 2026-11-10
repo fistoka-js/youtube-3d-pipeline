@@ -25,6 +25,10 @@
       "type": "boolean",
       "description": "shows the chapter tag line when true (left out = hidden)"
     },
+    "stars": {
+      "type": "boolean",
+      "description": "draws the 1,200 background stars when true (left out = drawn)"
+    },
     "meta": {
       "type": "object",
       "required": [
@@ -1444,7 +1448,7 @@
     },
     "lights": {
       "title": "Storyboard lights",
-      "description": "The storyboard's top-level \"lights\" section: the lighting moods, and the three optional effects (physics, rivals, finale).",
+      "description": "The storyboard's top-level \"lights\" section: the lighting moods, the three optional effects (physics, rivals, finale), and the optional fog.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1471,6 +1475,9 @@
         },
         "finale": {
           "$ref": "#/$defs/lights_finale"
+        },
+        "fog": {
+          "$ref": "#/$defs/lights_fog"
         }
       }
     },
@@ -1511,6 +1518,34 @@
         }
       },
       "additionalProperties": false
+    },
+    "lights_fog": {
+      "oneOf": [
+        {
+          "type": "boolean",
+          "enum": [
+            false
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "near",
+            "far"
+          ],
+          "properties": {
+            "near": {
+              "type": "number",
+              "minimum": 0
+            },
+            "far": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
     },
     "lights_light": {
       "type": "object",

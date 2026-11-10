@@ -43,6 +43,10 @@ function validateStoryboard(sb) {
   if (sb.chapter_tags !== undefined && typeof sb.chapter_tags !== 'boolean') {
     bad('chapter_tags', sb.chapter_tags, 'true or false (leave it out to hide the chapter tag line)');
   }
+  // Optional switch for the 1,200 background stars. Left out = true (drawn). Only true or false is accepted.
+  if (sb.stars !== undefined && typeof sb.stars !== 'boolean') {
+    bad('stars', sb.stars, 'true or false (leave it out to draw the stars)');
+  }
 
   const meta = sb.meta;
   if (!isObj(meta)) bad('meta', meta, 'an object');

@@ -29,8 +29,9 @@ const { iconTex } = env.sprites;
    so the camera can fly between them; the x positions are the storyboard's "sets")
    ===================================================================== */
 
-/* drifting dust / stars across the whole flight path (the spread reaches set P, read from the storyboard's "sets") */
-{
+/* drifting dust / stars across the whole flight path (the spread reaches set P, read from the storyboard's "sets").
+   Drawn unless the storyboard's top-level "stars" is false (env.stars is false then; left out, it is undefined and they are drawn). */
+if (env.stars !== false) {
   const N = 1200, p = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     p[i * 3] = -15 + hash(i) * (env.sets.P + 45); p[i * 3 + 1] = (hash(i + 500) - .5) * 18; p[i * 3 + 2] = -18 + hash(i + 900) * 22;
