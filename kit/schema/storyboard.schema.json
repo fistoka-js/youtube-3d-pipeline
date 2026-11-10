@@ -661,6 +661,48 @@
                 "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
               }
             }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "window"
+            ],
+            "additionalProperties": false,
+            "description": "scene type spectrum_split",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "spectrum_split"
+                ]
+              },
+              "window": {
+                "$ref": "#/$defs/window"
+              },
+              "set": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "S",
+                  "L",
+                  "T",
+                  "P"
+                ],
+                "description": "a name from \"sets\""
+              },
+              "params": {
+                "$ref": "#/$defs/scene_spectrum_split"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
+              }
+            }
           }
         ]
       }
@@ -4040,6 +4082,114 @@
         },
         "to": {
           "$ref": "#/$defs/scene_prop_bust_anchor"
+        }
+      }
+    },
+    "scene_spectrum_split": {
+      "title": "Scene type spectrum_split: params",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "prism",
+            "waves"
+          ]
+        },
+        "sun_in": {
+          "$ref": "#/$defs/scene_spectrum_split_anchor"
+        },
+        "beam": {
+          "$ref": "#/$defs/scene_spectrum_split_window"
+        },
+        "fan": {
+          "$ref": "#/$defs/scene_spectrum_split_window"
+        },
+        "colours": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/scene_spectrum_split_colour"
+          }
+        },
+        "waves_in": {
+          "$ref": "#/$defs/scene_spectrum_split_window"
+        },
+        "scatter": {
+          "$ref": "#/$defs/scene_spectrum_split_window"
+        },
+        "orange": {
+          "type": "boolean"
+        }
+      }
+    },
+    "scene_spectrum_split_anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "scene_spectrum_split_colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "scene_spectrum_split_window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/scene_spectrum_split_anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/scene_spectrum_split_anchor"
         }
       }
     },

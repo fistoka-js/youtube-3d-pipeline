@@ -22,13 +22,15 @@ That is 7 scenes (the handoff asks for 6 to 9). Scene 1 is one entry with two vi
 
 Change made during the build: scene 5's photon windows are the ones in the row above (blue to the end of "through", red from the second "Red" to the start of "passes"), not the whole scene. Reason: without it no blue is left in the frame at 31.5 s.
 
-## MUST-FIX at the preview stage (from the particle_field review)
+## MUST-FIX at the preview stage (from the particle_field and spectrum_split reviews)
 
-Seen in the `particle_field` stills; not fixed yet:
+Seen in the `particle_field` stills (1 to 3) and the `spectrum_split` stills (4 and 5); not fixed yet:
 
 1. The "not equally" frame near 19.5 s (scene 3): blue shows only as a faint dark-blue smear. "Blue scatters while red goes straight" must read clearly.
 2. Scene 5 near 29.5 s: the blue zig-zags are fat blobs and hard to follow.
 3. Framing: about 380 px of empty black between the cloud and the captions (the cloud sits at about y 245 to 1270 of the 1920 pixels; the captions start near y 1650).
+4. `spectrum_split` waves (scene 4, for example 21 s): the blue wave looks beaded on its steep slopes (its brightest blue per row goes about 198, 235, 198, repeating about every 8 rows) and its crests are clipped to 255 over up to 17 rows at a dip, so it is not evenly bright, although each point's brightness is scaled to make steep and flat parts equally bright (kit/README.md now says what renders).
+5. `spectrum_split` prism opening (scene 2, 9.5 s): the prism-alone shot sits about 200 px lower than the other shots and is small: the drawn part runs from y 687 to 1151 (465 px, 24% of the frame height), its middle at y ≈ 919, while the other spectrum_split stills (11, 12.3, 21 and 23.2 s) have their middles at y ≈ 697 to 753 (measured as the rows above y 1550 with any pixel whose r + g + b is over 120).
 
 Two rules for the real storyboard:
 

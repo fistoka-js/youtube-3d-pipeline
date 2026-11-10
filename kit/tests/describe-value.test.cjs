@@ -19,9 +19,9 @@ const cal = require('../tools/calibrate-camera.cjs');
 
 const KIT = path.resolve(__dirname, '..');
 const SB = loadStoryboard(path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json')).data;
-// The sky-blue stills storyboards: the samples for planet_atmosphere and particle_field, which the chameleon does not use (their words
-// are the sky-blue words).
-const STILLS = ['planet_atmosphere.json', 'particle_field.json']
+// The sky-blue stills storyboards: the samples for planet_atmosphere, particle_field and spectrum_split, which the chameleon
+// does not use (their words are the sky-blue words).
+const STILLS = ['planet_atmosphere.json', 'particle_field.json', 'spectrum_split.json']
   .map(f => loadStoryboard(path.join(KIT, 'storyboards', 'sky-blue', 'stills', f)).data);
 // The sample params and words for one scene type: the chameleon's scene of that type, else a stills storyboard's.
 function sampleFor(type) {
