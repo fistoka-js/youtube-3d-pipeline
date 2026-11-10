@@ -19,15 +19,19 @@ const cal = require('../tools/calibrate-camera.cjs');
 
 const KIT = path.resolve(__dirname, '..');
 const SB = loadStoryboard(path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json')).data;
-// The sky-blue stills storyboard: the sample for planet_atmosphere, which the chameleon does not use (its words are the sky-blue words).
-const STILLS = loadStoryboard(path.join(KIT, 'storyboards', 'sky-blue', 'stills', 'planet_atmosphere.json')).data;
-// The sample params and words for one scene type: the chameleon's scene of that type, else the stills storyboard's.
+// The sky-blue stills storyboards: the samples for planet_atmosphere and particle_field, which the chameleon does not use (their words
+// are the sky-blue words).
+const STILLS = ['planet_atmosphere.json', 'particle_field.json']
+  .map(f => loadStoryboard(path.join(KIT, 'storyboards', 'sky-blue', 'stills', f)).data);
+// The sample params and words for one scene type: the chameleon's scene of that type, else a stills storyboard's.
 function sampleFor(type) {
   const c = SB.scenes.find(s => s.type === type);
   if (c) return { params: c.params, words: SB.words };
-  const st = STILLS.scenes.find(s => s.type === type);
-  assert.ok(st, `${type} has a sample in the chameleon or in the sky-blue stills storyboard`);
-  return { params: st.params, words: STILLS.words };
+  for (const st of STILLS) {
+    const s = st.scenes.find(x => x.type === type);
+    if (s) return { params: s.params, words: st.words };
+  }
+  assert.fail(`${type} has a sample in the chameleon or in a sky-blue stills storyboard`);
 }
 const clone = o => JSON.parse(JSON.stringify(o));
 const BAD = [1n, Symbol('odd'), () => 1, {}];   // values JSON cannot hold: a BigInt, a symbol, a function, an object

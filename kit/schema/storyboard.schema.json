@@ -543,6 +543,48 @@
               "window"
             ],
             "additionalProperties": false,
+            "description": "scene type particle_field",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "particle_field"
+                ]
+              },
+              "window": {
+                "$ref": "#/$defs/window"
+              },
+              "set": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "S",
+                  "L",
+                  "T",
+                  "P"
+                ],
+                "description": "a name from \"sets\""
+              },
+              "params": {
+                "$ref": "#/$defs/scene_particle_field"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "window"
+            ],
+            "additionalProperties": false,
             "description": "scene type planet_atmosphere",
             "properties": {
               "type": {
@@ -3438,6 +3480,250 @@
         },
         "to": {
           "$ref": "#/$defs/scene_meter_gadget_anchor"
+        }
+      }
+    },
+    "scene_particle_field": {
+      "title": "Scene type particle_field: params",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "photons"
+      ],
+      "properties": {
+        "molecules": {
+          "$ref": "#/$defs/scene_particle_field_molecules"
+        },
+        "photons": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/scene_particle_field_photon"
+          }
+        },
+        "flood": {
+          "$ref": "#/$defs/scene_particle_field_flood"
+        }
+      }
+    },
+    "scene_particle_field_anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "scene_particle_field_colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "scene_particle_field_flood": {
+      "type": "object",
+      "required": [
+        "colour",
+        "window"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/scene_particle_field_colour"
+        },
+        "window": {
+          "$ref": "#/$defs/scene_particle_field_window"
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "scene_particle_field_molecules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "box": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "colour": {
+          "$ref": "#/$defs/scene_particle_field_colour"
+        },
+        "vibrate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.3
+        }
+      }
+    },
+    "scene_particle_field_photon": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scene_particle_field_photonColour"
+        },
+        {
+          "$ref": "#/$defs/scene_particle_field_photonWave"
+        }
+      ]
+    },
+    "scene_particle_field_photonColour": {
+      "type": "object",
+      "required": [
+        "colour",
+        "window"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/scene_particle_field_colour"
+        },
+        "window": {
+          "$ref": "#/$defs/scene_particle_field_window"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 20
+        },
+        "scatter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounces": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "scene_particle_field_photonWave": {
+      "type": "object",
+      "required": [
+        "wavelength",
+        "window"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wavelength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "window": {
+          "$ref": "#/$defs/scene_particle_field_window"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 20
+        },
+        "scatter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounces": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "scene_particle_field_window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/scene_particle_field_anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/scene_particle_field_anchor"
         }
       }
     },

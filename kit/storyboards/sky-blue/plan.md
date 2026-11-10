@@ -12,13 +12,30 @@ Sizes of new code are **guesses** (calibrated on the stage 2 scene modules: 185 
 | 2 | 8.54 to 12.56 | "Here's" to just before "When" | Sunlight contains every colour of the rainbow (shown by a beam being split into the colours; the white beam and the prism are pictures I add, the script does not mention them). | `spectrum_split` (sun, white beam, prism, seven colour beams from red to violet) | NEW (plus a sun object in `assets/`) | S | fly_to (from set A), then hold |
 | 3 | 12.56 to 20.22 | "When" to just before "Blue" | Light meets air molecules and is thrown off in all directions, not equally. | `particle_field` (white photons enter a cloud of molecules and scatter) | NEW | L | fly_to (from S), then a slow orbit |
 | 4 | 20.22 to 24.52 | "Blue" to just before "Think" | Blue has the shorter wavelength, so it is scattered far more than red or orange. | `spectrum_split` in its wave mode (a short blue wave beside a long red wave) | the type is new in scene 2; wave mode is a second use | T | fly_to (from L), then tilt |
-| 5 | 24.52 to 33.60 | "Think" to just before "That's" | Pinball: blue bounces everywhere and fills the sky; red mostly passes straight through. | `particle_field` (blue photons bounce around, red photons go straight through) | NEW (same type as scene 3, different params) | P | fly_to (from T), drift, then push_in at "Red" (29.94) for the change of view |
+| 5 | 24.52 to 33.60 | "Think" to just before "That's" | Pinball: blue bounces everywhere and fills the sky; red mostly passes straight through. | `particle_field` (blue photons from "Think" to the end of "through" (33.6 s) bounce around; red photons from the second "Red" (29.94 s) to the start of "passes" (32.38 s) go straight through) | NEW (same type as scene 3, different params) | P | fly_to (from T), drift, then push_in at "Red" (29.94) for the change of view |
 | 6 | 33.60 to 44.74 | "That's" to just before "So" | Sunset: low sun means a longer path through the air, the blue is scattered out of the beam, and mostly red and orange reach your eyes. | `path_compare` (short noon path vs long sunset path through the air; beam colour fades toward red along the long path; a small eye mark at the end) | NEW | S | fly_to (from P), pan, then push_in to a close view at "By" (39.68) |
 | 7 | 44.74 to 51.36 | "So" to the end | Back to the opening claim: not the ocean (X on the sea), but the air itself (the air shell glows blue). Sign-off. | `planet_atmosphere` (second use, seen from further away) plus `interaction` (X at "ocean") | reused from scene 1 | A | fly_to (from S), pull_out at "It is blue" (47.06), then hold to the end |
 
 That is 7 scenes (the handoff asks for 6 to 9). Scene 1 is one entry with two views (the camera push at 4.68 s is the change of view). Scenes 2 and 6 share set S, and scenes 1 and 7 share set A (the camera's `fly_to` must go to a different set from the one it leaves, so no two neighbouring scenes share a set). Two of the five sets (A and S) are used twice; none is left over.
 
 (Camera shot times in the table are the moments the view changes; the exact start and end of each shot are fixed when the storyboard is written, because the named shots are contiguous.)
+
+Change made during the build: scene 5's photon windows are the ones in the row above (blue to the end of "through", red from the second "Red" to the start of "passes"), not the whole scene. Reason: without it no blue is left in the frame at 31.5 s.
+
+## MUST-FIX at the preview stage (from the particle_field review)
+
+Seen in the `particle_field` stills; not fixed yet:
+
+1. The "not equally" frame near 19.5 s (scene 3): blue shows only as a faint dark-blue smear. "Blue scatters while red goes straight" must read clearly.
+2. Scene 5 near 29.5 s: the blue zig-zags are fat blobs and hard to follow.
+3. Framing: about 380 px of empty black between the cloud and the captions (the cloud sits at about y 245 to 1270 of the 1920 pixels; the captions start near y 1650).
+
+Two rules for the real storyboard:
+
+- The `particle_field` scenes (3 and 5) use the taller molecule box `[3.4, 6, 3.2]` and the molecule colour `#4f6786`, as in the stills.
+- The blue photons in scene 5 run to the end of "through" (33.6 s).
+
+One dedicated tuning pass on items 1 to 3 will be done when the real storyboard is assembled, with stills at those frames for Jacob.
 
 ## Change of view at least every 8 s (default from the handoff)
 

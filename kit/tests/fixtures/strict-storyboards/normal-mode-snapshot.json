@@ -9,7 +9,7 @@
     "file": "01-unknown-scene-type.patch.json",
     "exit": 1,
     "stdout": "",
-    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[2].type: unknown scene type \"hologram\" (known: character_pair, character_stage, interaction, lattice, layer_stack, light_rays, meter_gadget, planet_atmosphere, prop_bust)\n"
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - scenes[2].type: unknown scene type \"hologram\" (known: character_pair, character_stage, interaction, lattice, layer_stack, light_rays, meter_gadget, particle_field, planet_atmosphere, prop_bust)\n"
   },
   {
     "file": "02-numeric-colour.patch.json",
