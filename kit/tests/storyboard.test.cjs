@@ -67,6 +67,22 @@ test('the Caption-text rule scan reaches files in sub-folders', () => {
   assert.ok(problems.some(p => p.startsWith('(a) chapter text "The myth"') && p.includes('scenes/planted.js')), problems.join(' | '));
 });
 
+test('the Caption-text rule enforces the sky-blue words before its final storyboard exists (a planted run in a scene file is caught)', () => {
+  // The stills storyboards and the word list carry the real sky-blue words, so a run of 3 of them in a scene file must be reported.
+  const sbs = loadAllStoryboards(KIT);
+  const names = sbs.map(s => s.name);
+  assert.ok(names.includes('sky-blue/words.json'), names.join(' | '));
+  assert.ok(names.includes('sky-blue/stills/planet_atmosphere.json'), names.join(' | '));
+  const copy = tmpDir('kit-caption-stills-');
+  fs.cpSync(path.join(KIT, 'template'), copy, { recursive: true });
+  fs.writeFileSync(path.join(copy, 'scenes', 'planted-run.js'), '// what if sunlight\n');
+  const problems = findTemplateViolations(copy, sbs);
+  assert.ok(problems.includes('(b) caption run "what if sunlight" (sky-blue/stills/planet_atmosphere.json, scenes/planted-run.js)'), problems.join(' | '));
+  assert.ok(problems.includes('(b) caption run "what if sunlight" (sky-blue/words.json, scenes/planted-run.js)'), problems.join(' | '));
+  // The same run in the real template is not there, so the planted file is the only hit.
+  assert.deepEqual(findTemplateViolations(path.join(KIT, 'template'), sbs), [], 'the real template has no run of 3 sky-blue words');
+});
+
 test('the Caption-text rule scan finds a phrase split across two files (the files are also checked joined)', () => {
   // "Skin" in one file and "layers" in the next. Neither file alone has the chapter text; the joined text does.
   const sbs = loadAllStoryboards(KIT);

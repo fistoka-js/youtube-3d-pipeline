@@ -52,12 +52,33 @@ function findViolations(codeText, storyboard, label = 'storyboard') {
   return problems;
 }
 
-// Every storyboard in kit/storyboards/<name>/storyboard.json, checked by the storyboard loader, as { name, data }.
+// Everything the rule is checked against, as { name, data } (data has the words, and chapters and meta when the file has them):
+//   - kit/storyboards/<name>/storyboard.json, checked by the storyboard loader (the final video);
+//   - kit/storyboards/<name>/words.json, the word list of a video that has no final storyboard yet (a plain list of words);
+//   - kit/storyboards/<name>/stills/<file>.json, the small storyboards used for stills, checked by the storyboard loader.
+// So the real words of a video are enforced before its final storyboard exists.
 function loadAllStoryboards(kitDir) {
   const root = path.join(kitDir, 'storyboards');
-  return fs.readdirSync(root, { withFileTypes: true })
-    .filter(d => d.isDirectory() && fs.existsSync(path.join(root, d.name, 'storyboard.json')))
-    .map(d => ({ name: d.name, data: loadStoryboard(path.join(root, d.name, 'storyboard.json')).data }));
+  const out = [];
+  const folders = fs.readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory()).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const d of folders) {
+    const folder = path.join(root, d.name);
+    const sbFile = path.join(folder, 'storyboard.json');
+    if (fs.existsSync(sbFile)) out.push({ name: d.name, data: loadStoryboard(sbFile).data });
+    const wordsFile = path.join(folder, 'words.json');
+    if (fs.existsSync(wordsFile)) {
+      const words = JSON.parse(fs.readFileSync(wordsFile, 'utf8'));
+      if (!Array.isArray(words)) throw new Error(`${wordsFile}: expected a list of words`);
+      out.push({ name: `${d.name}/words.json`, data: { words } });
+    }
+    const stillsDir = path.join(folder, 'stills');
+    if (fs.existsSync(stillsDir)) {
+      for (const f of fs.readdirSync(stillsDir).filter(n => n.endsWith('.json')).sort()) {
+        out.push({ name: `${d.name}/stills/${f}`, data: loadStoryboard(path.join(stillsDir, f)).data });
+      }
+    }
+  }
+  return out;
 }
 
 // Every file under the template folder (index.html, engine/, scenes/, assets/ and any folder added later), as

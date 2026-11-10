@@ -19,6 +19,16 @@ const cal = require('../tools/calibrate-camera.cjs');
 
 const KIT = path.resolve(__dirname, '..');
 const SB = loadStoryboard(path.join(KIT, 'storyboards', 'chameleon', 'storyboard.json')).data;
+// The sky-blue stills storyboard: the sample for planet_atmosphere, which the chameleon does not use (its words are the sky-blue words).
+const STILLS = loadStoryboard(path.join(KIT, 'storyboards', 'sky-blue', 'stills', 'planet_atmosphere.json')).data;
+// The sample params and words for one scene type: the chameleon's scene of that type, else the stills storyboard's.
+function sampleFor(type) {
+  const c = SB.scenes.find(s => s.type === type);
+  if (c) return { params: c.params, words: SB.words };
+  const st = STILLS.scenes.find(s => s.type === type);
+  assert.ok(st, `${type} has a sample in the chameleon or in the sky-blue stills storyboard`);
+  return { params: st.params, words: STILLS.words };
+}
 const clone = o => JSON.parse(JSON.stringify(o));
 const BAD = [1n, Symbol('odd'), () => 1, {}];   // values JSON cannot hold: a BigInt, a symbol, a function, an object
 
@@ -207,12 +217,11 @@ test('every scene module refuses a BigInt, a symbol or a function in any paramet
   const BAD = [1n, Symbol('s'), () => 1];
   let probes = 0;
   for (const m of sceneModules()) {
-    const sc = SB.scenes.find(s => s.type === m.type);
-    assert.ok(sc, `the chameleon has a ${m.type} scene`);
-    for (const lf of leaves(sc.params)) {
+    const sample = sampleFor(m.type);
+    for (const lf of leaves(sample.params)) {
       for (const v of BAD) {
-        for (const words of [SB.words, []]) {
-          const p = clone(sc.params);
+        for (const words of [sample.words, []]) {
+          const p = clone(sample.params);
           setAt(p, lf.replace(/^\./, ''), v);
           probes++;
           try {
@@ -438,8 +447,8 @@ test('every public entry point that takes a received value gives its own error f
   probe('words', SBP.words, b => camera.plan(SBP.camera, { words: b, sets: SBP.sets, duration: SBP.meta.duration }));
   probe('timeline.planList', SBP.scenes, b => timeline.planList(b, { words: SBP.words, sets: SBP.sets, types: typeMap() }));
   for (const m of sceneModules()) {
-    const sc = SBP.scenes.find(s => s.type === m.type);
-    probe(`${m.type}.plan`, sc.params, b => m.plan(b, SBP.words));
+    const sample = sampleFor(m.type);
+    probe(`${m.type}.plan`, sample.params, b => m.plan(b, sample.words));
   }
   probe('storyboard.validate', SBP, b => validateStoryboard(b));
   for (const v of ODD) {

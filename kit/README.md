@@ -33,6 +33,7 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `template/scenes/character_stage.js` | The scene type `character_stage` (the chameleon on its branch, set A: its backdrop colours, leaves, skin pulse and sway, and the finale colour cycle and sparkles). Stage 2, group D. A scene module, like `prop_bust.js`. |
 | `template/scenes/layer_stack.js` | The scene type `layer_stack` (set S: the see-through labelled skin slabs that slide in, the granules that spread and contract, the swatch and the glows). Stage 2, group E. A scene module, like `prop_bust.js`. |
 | `template/scenes/character_pair.js` | The scene type `character_pair` (set P: two chameleons, hearts, bolts, the sun and the grey pictures). Stage 2, group F. A scene module, like `prop_bust.js`. |
+| `template/scenes/planet_atmosphere.js` | The scene type `planet_atmosphere` (stage 3, sky-blue video): the sea and sky seen from the ground (a sky whose colour follows keys), or a planet with a see-through air shell whose glow follows keys. A scene module, like `prop_bust.js`. See "Scene catalogue". |
 | `template/assets/chameleon.js` | The chameleon character (`makeChameleon2`) and its shared scale texture. Moved unchanged from the chameleon scene in group D; every chameleon on the page is made by it. |
 | `template/engine/timeline.js` | Reads the storyboard's `scenes` list, builds each scene with its module, places it at its set, and shows or hides it by its time window. |
 | `template/assets/sprites.js` | Shared icon and sprite helpers (the X, glow and other icon textures; the sprite on/off helper). |
@@ -42,17 +43,21 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 | `schema/scenes/character_stage.schema.json` | JSON Schema of the `character_stage` params (the same object as in `character_stage.js`; a test checks they match). |
 | `schema/scenes/layer_stack.schema.json` | JSON Schema of the `layer_stack` params (the same object as in `layer_stack.js`; a test checks they match). |
 | `schema/scenes/character_pair.schema.json` | JSON Schema of the `character_pair` params (the same object as in `character_pair.js`; a test checks they match). |
+| `schema/scenes/planet_atmosphere.schema.json` | JSON Schema of the `planet_atmosphere` params (the same object as in `planet_atmosphere.js`; a test checks they match). |
 | `schema/storyboard-lights.schema.json` | JSON Schema of the storyboard's `lights` section (the same object as `schema` in `engine/lights.js`; a test checks they match). See "Lights". |
 | `schema/storyboard-camera.schema.json` | JSON Schema of the storyboard's `camera` section (the same object as `schema` in `engine/camera.js`; a test checks they match). See "Camera". |
 | `schema/storyboard-tracks.schema.json` | JSON Schema of the storyboard's `tracks` section (the same object as `schema` in `engine/tracks.js`; a test checks they match). See "Number tracks". |
 | `storyboards/chameleon/camera-named.json` | The chameleon storyboard with its `camera` section in named mode (step 6). For comparison only; it is not the video. Made by `tools/calibrate-camera.cjs`. See "Named shots". |
 | `storyboards/chameleon/storyboard.json` | Data for the chameleon video: meta (title, audio file, duration, fps, canvas), caption style, the chapter tag switch (`chapter_tags`, set to false), 165 caption words, 17 chapters, the five set positions (`sets`), the `tracks` section (one number track, `wavelength`: 18 word-anchored keys, all `smooth`, and a cosine tail after the last key; see "Number tracks"), the `lights` section (see "Lights"), the `camera` section (see "Camera"), and the `scenes` list (a `lattice` scene, then a `light_rays` scene, then a `character_stage` scene, then a `meter_gadget` scene, then a `prop_bust` scene, then an `interaction` scene, then a `layer_stack` scene, then a `character_pair` scene). |
 | `storyboards/chameleon/voice.mp3` | The narration the storyboard points to (copy of `render_test/voice.mp3`). |
+| `storyboards/sky-blue/stills/planet_atmosphere.json` | The stills storyboard for the `planet_atmosphere` scene: the sky-blue words, sets and captions, two scenes (ground in set A, planet in set S), and a named camera. Used by `tools/still.cjs`. |
+| `storyboards/sky-blue/stills/voice.mp3` | A copy of `storyboards/sky-blue/voice.mp3`. The loader needs the audio file in the same folder as the storyboard. |
 | `vendor/three.module.js` | three.js 0.160.0, the exact module file the reference page loads from jsdelivr (1,272,972 bytes, SHA-256 `76dea815...61a495`). |
 | `vendor/THREE-LICENSE.txt` | The three.js license (MIT), copied from the same release. |
 | `tools/render.cjs` | Renders a storyboard to an MP4 (frames from Chrome, joined with ffmpeg, voice muxed). |
 | `tools/build.cjs` | Makes a page you can double-click: `build/chameleon.html` plus `build/voice.mp3`. three.js is inside the page. Every `<script src>` in `template/index.html` is inlined, so a new scene file needs only its script tag there (group B added `scenes/meter_gadget.js` this way). |
 | `tools/regress.cjs` | Regression check: renders the same timestamps in two pages and compares them. Runs two checks by default (main and tag-code). |
+| `tools/still.cjs` | Draws single frames of a storyboard as PNG pictures (one browser, one page). See "Stills". |
 | `tools/storyboard.cjs` | Loads and checks a storyboard. Reports each problem with its field path. |
 | `tools/common.cjs` | Shared helpers: finds Chrome and ffmpeg, opens the page the same way for every tool, and holds the CSS motion switch and the tag-line hide used by the regression tool. |
 | `tests/` | Automatic tests (`npm test`). `caption-rule.cjs` holds the Caption-text rule check and `temp-dirs.cjs` the temporary test folders, including a copy of the whole template folder (neither is a test file itself). `anchors.test.cjs`, `tracks.test.cjs` and `colors.test.cjs` test the engine modules without a browser (`tracks.test.cjs` also checks the storyboard `tracks` section against its schema); `wavelength-track.test.cjs` compares the chameleon's storyboard track with the old list, bit for bit; `timeline.test.cjs`, `prop-bust.test.cjs`, `meter-gadget.test.cjs`, `interaction.test.cjs`, `character-stage.test.cjs`, `layer-stack.test.cjs` and `character-pair.test.cjs` do the same for the timeline and the `prop_bust`, `meter_gadget`, `interaction`, `character_stage`, `layer_stack` and `character_pair` scenes. `lattice.test.cjs` and `light-rays.test.cjs` do the same for the `lattice` and `light_rays` scenes (group H), and `light-rays.test.cjs` also runs both through the real `engine/timeline.js`. `lights.test.cjs` tests the lights (`engine/lights.js`): its schema, its checks, its anchors, its look list, and a frame-by-frame comparison with the old lights code (real three.js). `camera.test.cjs` does the same for the camera (`engine/camera.js`): its schema, its checks, its anchors, its look list, and a frame-by-frame comparison with the old camera code (position, look-at point, field of view, view offset and shake) at every 1/30 s from 0 to 61.1 s and around every edge (real three.js). `schema-check.cjs` is the small JSON Schema checker the scene tests share (a helper, not a test file). It also builds the schema battery (`schemaBattery`, `batteryMisses`): bad values made from each module's schema (wrong types, numbers outside their range, bad enums or patterns, numeric colours, missing or extra fields, lists too short or too long, every place inside the value, and the other form of a oneOf), one change at a time. Every module's test file runs the battery through its `plan()` and checks that every value is refused and that the error names the scene (or section) and the field. |
@@ -65,10 +70,9 @@ shown or hidden from the storyboard. It is hidden in the chameleon video on purp
 
 ## One-time setup
 
-1. Install Node.js 18 or newer (puppeteer-core 23 needs 18 or newer). The eight test files pass on Node 24 (run one at a time
-   in the stage 2 fix rounds; see the stage 2 report, section 2.2). Node 18 and Node 20 were not run in those rounds, because
-   neither is installed on the PC used for the checks. The test script lists its files by name, so it does not depend on
-   the shell's glob rules.
+1. Install Node.js 18 or newer (puppeteer-core 23 needs 18 or newer). The checks were run on Node 24.
+   Node 18 and Node 20 are not installed on the PC used for the checks, so they were not run.
+   The test script lists its files by name, so it does not depend on the shell's glob rules.
 2. Open a PowerShell window in `E:\Youtube Project\youtube-3d-pipeline\kit`.
 3. Run `npm install`. This installs `puppeteer-core` (the same version the reference renderer uses), `pngjs` and `jpeg-js`
    (image reading and writing for the comparisons).
@@ -166,6 +170,24 @@ setting in the storyboard turns them on or off.
    missing, the tool stops at once with `RENDER ERROR: voice file named in the storyboard not found: <path>` and exit code 1.
    Nothing is rendered and no output folder is created. `--no-audio` skips this check, because that mode does not use the
    voice file.
+
+## Stills (`tools/still.cjs`)
+
+The stills tool draws single frames of a storyboard as PNG pictures. It uses the same page as the video, so the captions and
+the tag line are in the picture, as they are in the video. Run it from the `kit` folder:
+
+```
+node tools/still.cjs --storyboard storyboards/sky-blue/stills/planet_atmosphere.json --time 2 --time 7.9 --time 49 --out render/stage3-stills
+```
+
+- `--storyboard <file>`: the storyboard. It is checked first, as the renderer checks it.
+- `--time <seconds>`: a frame. Give it once for each frame. It must be from 0 to the storyboard's duration, and no time may be given twice.
+- `--out <folder or .png file>`: a folder gives one file per time, named `<storyboard name>-<time>.png` (for example `planet_atmosphere-7.9.png`). A single `.png` file is allowed only with one `--time`.
+- `--width` and `--height` (optional): whole, even numbers. Left out, the size is the storyboard's canvas (1080 by 1920 for the sky-blue stills).
+- `--chrome <path>` (optional): the Chrome to use (otherwise the same lookup as the other tools).
+- Exit codes: 0 = done; 2 = a mistake on the command line (a `USAGE:` line, nothing rendered); 1 = the storyboard or the page failed. A page error stops the tool with exit 1; other browser messages are printed as `WARNING` lines.
+- One browser is started for all the times. Each picture is taken the way the video frames are: after the time is set, two animation frames pass and the fonts are waited for.
+- Tests: `tests/still.test.cjs` (the command-line checks and file names, and one real render of a small storyboard).
 
 ## Run the regression check
 
@@ -315,9 +337,9 @@ Single ordinary words in code comments, variable names and asset names are allow
 
 Enforced by: `tests/storyboard.test.cjs`, test "Caption-text rule: every file under kit/template has no chapter text, no run
 of 3 caption words and no duration literal, for every storyboard". The rule itself is in `tests/caption-rule.cjs`. The test
-checks every storyboard in `storyboards/` against EVERY file under `template/` (index.html, engine/, scenes/ and any folder
+checks every word source in `storyboards/` (each `storyboard.json`, each `words.json` word list, and each `stills/*.json`, so the real words of a video are enforced before its final storyboard exists) against EVERY file under `template/` (index.html, engine/, scenes/ and any folder
 added later), one file at a time and also all files joined together (so a phrase split across two files is found). Two more
-tests check the scan itself: one plants a chapter text in a sub-folder, one plants a phrase split across two files, and
+tests check the scan itself: one plants a chapter text in a sub-folder, one plants a phrase split across two files, one plants a run of 3 sky-blue words in a scene file, and
 "the Caption-text rule check catches planted violations" runs the checker on small planted examples of each kind of
 violation (and on allowed cases).
 
@@ -519,13 +541,13 @@ The test file is `tests/validate-strict.test.cjs`.
 
 ## Run the tests
 
-From the `kit` folder, run `npm test`. There are 681 tests in twenty-four files: `tests/camera-named.test.cjs` (52), `tests/describe-value.test.cjs` (26), `tests/anchors.test.cjs` (33),
+From the `kit` folder, run `npm test`. There are 732 tests in twenty-seven files: `tests/camera-named.test.cjs` (52), `tests/describe-value.test.cjs` (26), `tests/anchors.test.cjs` (33),
 `tests/tracks.test.cjs` (28), `tests/wavelength-track.test.cjs` (12), `tests/colors.test.cjs` (33), `tests/timeline.test.cjs` (19), `tests/prop-bust.test.cjs` (18),
 `tests/meter-gadget.test.cjs` (17), `tests/interaction.test.cjs` (17), `tests/build.test.cjs` (20), `tests/chapter-tags.test.cjs` (10),
-`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (21), `tests/character-stage.test.cjs` (19), `tests/layer-stack.test.cjs` (18),
-`tests/character-pair.test.cjs` (20), `tests/lattice.test.cjs` (16), `tests/light-rays.test.cjs` (20), `tests/lights.test.cjs` (53), `tests/camera.test.cjs` (72) and `tests/validate.test.cjs` (92) and `tests/validate-strict.test.cjs` (34, strict mode). That is 620 tests without a
-browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera, camera-named, describe-value, validate, validate-strict) and 61 with one (build,
-chapter-tags, regress, render). The test script lists
+`tests/regress.test.cjs` (21), `tests/render.test.cjs` (10), `tests/storyboard.test.cjs` (22), `tests/character-stage.test.cjs` (19), `tests/layer-stack.test.cjs` (18),
+`tests/character-pair.test.cjs` (20), `tests/lattice.test.cjs` (16), `tests/light-rays.test.cjs` (20), `tests/lights.test.cjs` (68), `tests/camera.test.cjs` (72) and `tests/validate.test.cjs` (92) and `tests/validate-strict.test.cjs` (34, strict mode), `tests/stars.test.cjs` (10), `tests/planet-atmosphere.test.cjs` (21) and `tests/still.test.cjs` (4: 3 without a browser, 1 with one). That is 670 tests without a
+browser (anchors, tracks, wavelength-track, colors, timeline, prop-bust, meter-gadget, interaction, character-stage, layer-stack, character-pair, storyboard, lattice, light-rays, lights, camera, camera-named, describe-value, validate, validate-strict, stars, planet-atmosphere, and the 3 non-browser tests in still) and 62 with a browser (build 20,
+chapter-tags 10, regress 21, render 10, and the one browser test in still). 670 + 62 = 732. The four files that start Chrome are build, chapter-tags, regress and render; still.test.cjs also starts one. The test script lists
 these files by name: when you add a new test file, add it to the `test` line in `package.json` as well. The build, regress,
 chapter-tag and render tests start Chrome or run the tools, so the browser files take several minutes. Run one file at a
 time. The times below are from the latest logs: the build test took 7.9 s (`browser-build-fix7.txt`, 7.86 s, the last
@@ -599,6 +621,7 @@ Note: stage 1 only changes data. The scenes (camera moves, lights, the chameleon
 | `scenes/character_stage.js` | The `character_stage` scene module (stage 2, group D): the chameleon on its branch (set A), its backdrop, leaves and finale. |
 | `scenes/layer_stack.js` | The `layer_stack` scene module (stage 2, group E): the skin slabs of set S, their labels, granules, swatch and glows. |
 | `scenes/character_pair.js` | The `character_pair` scene module (stage 2, group F): the two chameleons of set P, their skin colours, the hearts, bolts, sun and grey pictures. |
+| `scenes/planet_atmosphere.js` | The `planet_atmosphere` scene module (stage 3, sky-blue video): the sea, the sky dome, the planet and its air shell. No lights of its own. |
 | `scenes/lattice.js` | The `lattice` scene module (stage 2, group H): the crystals, their lines, the glow light and the small chameleon of set L. It publishes its spacing for `light_rays`. |
 | `scenes/light_rays.js` | The `light_rays` scene module (stage 2, group H): the white light going in and the coloured light coming out of set L. |
 | `scenes/chameleon_legacy.js` | The chameleon video's scene code: now the stars only (the camera is `engine/camera.js`, the lights are `engine/lights.js`), with the parts that moved into scene modules gone (set A is `character_stage`, set L is `lattice` and `light_rays`, set P is `character_pair`, set S is `layer_stack`, set T is `meter_gadget` and `prop_bust`, and the icons are `interaction`). |
@@ -986,6 +1009,23 @@ The storyboard's `scenes` list (optional; left out means no scenes) holds one en
 | `character_stage` | The chameleon on its branch (set A). In the opening part (up to 7.8 s) a leafy backdrop changes colour through its keys, the skin follows it for a moment and then pulses with a glow, and the leaves move. The set is hidden from 7.8 s to 54.8 s. In the finale part the skin's colour cycles and sparkles grow around it. | `hero`, `backdrop`, `leaves`, `myth`, `pulse`, `shown`, `finale` (see below) | 20 word anchors; 3 plain times (the window's 0 s and 62 s, and the first backdrop key at 0 s) |
 | `layer_stack` | The skin in cross-section (set S): four see-through slabs, each with its label, slide in one after another, and the labels fade out at 14.7 s to 15.2 s. Granules on the pigment slab spread and contract as the skin darkens (a number track), a swatch beside the stack gets lighter or darker, and the pigment and crystal slabs glow. | `slide_distance`, `skin_layer`, `pigment_layer`, `crystal_layer`, `layers`, `label_out`, `darken`, `skin_dark`, `swatch`, `granules`, `pigment_glow`, `nano_glow`, `hints` (see below) | all 46 time values are word anchors (none is a plain time) |
 | `character_pair` | Two chameleons side by side (set P). Hearts drift from the first to the second, two bolts flicker between them, a sun shines over the first, and three grey pictures fade out one after another. The first character is dimmed in its window, and both turn grey together. | `first`, `second`, `grey`, `hearts`, `bolts`, `sun`, `icons` (see below) | all 47 time values are word anchors (none is a plain time) |
+| `planet_atmosphere` | Seen from the ground (view `ground`): a sea plane with a slow wave shimmer that flattens with distance, lighter and darker wave bands, a far horizon that fades into the sky, and a sky dome whose zenith and horizon colours follow `sky.keys`. Seen from further out (view `planet`): a sea-coloured planet with up to 8 land patches that do not overlap, and an air shell whose rim glow follows `glow.keys`. | `view`, `sea`, `land`, `sky`, `glow` (see below) | the sky and glow keys are word anchors (the stills use `blue`, `alien` and `ocean`), and the window times are plain times |
+
+**`planet_atmosphere` params** (the stills values are in `storyboards/sky-blue/stills/planet_atmosphere.json`: `scenes[0]` is the ground view in set A, `scenes[1]` the planet in set S). Only `view` is required.
+
+| Param | Meaning |
+|---|---|
+| `view` | `"ground"` (the sea and sky, seen from the ground) or `"planet"` (a planet with its air shell). |
+| `sea` | the colour of the sea (ground) or of the planet's sphere (planet). Left out: `#1d5a84`. |
+| `land` | planet only: the colour of the land patches (up to 8 flat ovals, placed by a seeded layout so that no two overlap). Left out: `#7fa04e`. |
+| `sky.keys` | ground only: a list of `{"at": <anchor>, "zenith": <colour>, "horizon": <colour>}`. The colours at the top of the sky and at the horizon. Eased between keys and held before the first and after the last; the keys go forward in time. Left out: one key at 0 s, blue (`#2f6fc4` and `#bfe0f5`). |
+| `glow` | planet only: `colour` (the air shell's glow colour, left out `#7fd3ff`) and `keys`, a list of `{"at": <anchor>, "v": <number>}` with v from 0 (no glow) to 1 (full glow), eased between keys. Left out: full glow from 0 s. |
+
+A param that does not belong to the view is refused with its name: `sky` on the planet view, and `glow` or `land` on the ground view. Colours are text (a number is refused).
+
+**Internal look of `planet_atmosphere`** (in `scenes/planet_atmosphere.js`, not in the storyboard): the sea is 240 units square with 120 segments, a matt (diffuse only, Lambert) material with no shine, and waves .12 high (speed .9) that flatten to nothing between 8 and 60 units from the middle; its wave bands are 3 steps each way, a lighter crest colour (#8fd3ff, mix .4) and a darker trough colour (#0c3d66, mix .5), weak within 3 units of the middle and full from 10 units on; the sea turns into the horizon colour and fades to see-through between 30 and 120 units (so the dome behind it shows through the far sea and the horizon is the sky's colour); the sky dome has a radius of 200, reaches the zenith colour at half its radius in height, and rises with a power of .6; the planet has a radius of 3 and turns .08 radians a second; the land patches (a matt Lambert material, so no shine; at most 8; each is a seeded direction at least .9 from every other one, as unit vectors, and at most 200 directions are tried) have a radius of .6 and are 1.6 times as long; the air shell is 1.14 times the planet's radius and is drawn from the inside, so only the ring outside the planet's edge shows: its glow is 1.6 at v = 1 and falls off outwards from the edge with a power of 2.5, and there is no haze over the planet's face. The sea and the sky dome use the storyboard's lights; the scene adds none. The stars and the fog are switched off in the storyboard (`"stars": false` and `"fog": false`), not by this scene.
+
+**Word anchors in `planet_atmosphere`:** the stills storyboard's sky keys are the second "blue" (5.62 s) and "alien" (7.72 s); the glow keys are the second "ocean" at its end (47.06 s) and a plain `{"time": 50}`. The window times (0, 28.5 and 51.36 s) are plain times. The randomness is seeded (`KIT.math.hash`); the state is a function of time only (a test checks that a cold frame equals a warm one).
 
 **`character_stage` params** (the chameleon values are in `storyboards/chameleon/storyboard.json`, `scenes[2]`). The scene's window is
 `{"time": 0}` to `{"time": 62}`, so the scene is built at the start and runs through the video. The set is `"A"`. The set itself is

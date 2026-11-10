@@ -543,6 +543,48 @@
               "window"
             ],
             "additionalProperties": false,
+            "description": "scene type planet_atmosphere",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "planet_atmosphere"
+                ]
+              },
+              "window": {
+                "$ref": "#/$defs/window"
+              },
+              "set": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "S",
+                  "L",
+                  "T",
+                  "P"
+                ],
+                "description": "a name from \"sets\""
+              },
+              "params": {
+                "$ref": "#/$defs/scene_planet_atmosphere"
+              },
+              "overlap": {
+                "type": "boolean",
+                "description": "optional: this scene may be shown at the same time as a scene listed before it (at most 4 s, at most 2 scenes at once); --strict only"
+              },
+              "length_ok": {
+                "type": "boolean",
+                "description": "optional: this scene may be shorter than 1 s or longer than 20 s; --strict only"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "window"
+            ],
+            "additionalProperties": false,
             "description": "scene type prop_bust",
             "properties": {
               "type": {
@@ -3396,6 +3438,151 @@
         },
         "to": {
           "$ref": "#/$defs/scene_meter_gadget_anchor"
+        }
+      }
+    },
+    "scene_planet_atmosphere": {
+      "title": "Scene type planet_atmosphere: params",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view"
+      ],
+      "properties": {
+        "view": {
+          "enum": [
+            "ground",
+            "planet"
+          ]
+        },
+        "sea": {
+          "$ref": "#/$defs/scene_planet_atmosphere_colour"
+        },
+        "land": {
+          "$ref": "#/$defs/scene_planet_atmosphere_colour"
+        },
+        "sky": {
+          "type": "object",
+          "required": [
+            "keys"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scene_planet_atmosphere_skyKey"
+              }
+            }
+          }
+        },
+        "glow": {
+          "type": "object",
+          "required": [
+            "keys"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "colour": {
+              "$ref": "#/$defs/scene_planet_atmosphere_colour"
+            },
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scene_planet_atmosphere_glowKey"
+              }
+            }
+          }
+        }
+      }
+    },
+    "scene_planet_atmosphere_anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "scene_planet_atmosphere_colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "scene_planet_atmosphere_glowKey": {
+      "type": "object",
+      "required": [
+        "at",
+        "v"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/scene_planet_atmosphere_anchor"
+        },
+        "v": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "scene_planet_atmosphere_skyKey": {
+      "type": "object",
+      "required": [
+        "at",
+        "zenith",
+        "horizon"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/scene_planet_atmosphere_anchor"
+        },
+        "zenith": {
+          "$ref": "#/$defs/scene_planet_atmosphere_colour"
+        },
+        "horizon": {
+          "$ref": "#/$defs/scene_planet_atmosphere_colour"
         }
       }
     },
