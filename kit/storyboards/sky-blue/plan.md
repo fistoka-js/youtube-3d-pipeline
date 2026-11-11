@@ -1,6 +1,11 @@
 # Sky-blue video: scene plan (stage 3, step 2)
 
-Voice: `voice.mp3`, 51.36 s. Script: `script-final.txt` (166 spoken words; 168 if the two dashes are counted). Times below are caption-word times from `words.json`
+> Re-voiced on 2026-11-11: new voice (`voice.mp3`, 54.74 s) and `script-final.txt` with new punctuation (no word changed).
+> The times in the table below are from the old 51.36 s voice (so are the scene lengths they imply); the table was not rewritten.
+> The storyboard has the real anchors for the new voice.
+> Details, numbers, attempts and every hand-changed value: `voice-notes.md`. Hand-edited caption words: `reconciliation.txt`.
+
+Voice: `voice.mp3`, 54.74 s (new voice; the times in the table are from the old 51.36 s voice). Script: `script-final.txt` (166 spoken words; 168 if the two dashes are counted). Times below are caption-word times from `words.json`
 (the word's start, in seconds). Every scene boundary will be written as a word anchor in the storyboard.
 Sizes of new code are **guesses** (calibrated on the stage 2 scene modules: 185 to 390 lines of code each, 109 to 427 lines of schema).
 
