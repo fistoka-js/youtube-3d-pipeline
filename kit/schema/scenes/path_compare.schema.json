@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene type path_compare: params",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "noon_in",
+    "sun_low",
+    "long_beam",
+    "scatter",
+    "arrive"
+  ],
+  "properties": {
+    "earth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "type": "number",
+          "minimum": 3,
+          "maximum": 6
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        }
+      }
+    },
+    "air": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thickness": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.9
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        }
+      }
+    },
+    "noon_in": {
+      "$ref": "#/$defs/anchor"
+    },
+    "glow": {
+      "$ref": "#/$defs/window"
+    },
+    "sun_low": {
+      "$ref": "#/$defs/anchor"
+    },
+    "long_beam": {
+      "$ref": "#/$defs/window"
+    },
+    "noon_dim": {
+      "$ref": "#/$defs/window"
+    },
+    "scatter": {
+      "$ref": "#/$defs/window"
+    },
+    "arrive": {
+      "$ref": "#/$defs/window"
+    },
+    "sparks": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 120
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "word"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "occ": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "edge": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "time"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time": {
+              "type": "number",
+              "minimum": 0
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "colour": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]+)$"
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "to": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    }
+  }
+}

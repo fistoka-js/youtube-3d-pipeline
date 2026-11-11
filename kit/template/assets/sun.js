@@ -1,4 +1,4 @@
-// Assets: a glowing stylised sun (stage 3, sky-blue video). Used by the spectrum_split scene, and meant for path_compare too.
+// Assets: a glowing stylised sun (stage 3, sky-blue video). Used by the spectrum_split and path_compare scenes.
 // It is a second, separate sun: character_pair keeps its own sun, so the chameleon video does not change.
 // Format: a plain script. It sets window.KIT.assets.sun = { makeSun }, and module.exports in Node (the tests).
 // makeSun(THREE, opts) returns { group, update(t, strength), dispose() }:

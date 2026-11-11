@@ -13,7 +13,7 @@ Sizes of new code are **guesses** (calibrated on the stage 2 scene modules: 185 
 | 3 | 12.56 to 20.22 | "When" to just before "Blue" | Light meets air molecules and is thrown off in all directions, not equally. | `particle_field` (white photons enter a cloud of molecules and scatter) | NEW | L | fly_to (from S), then a slow orbit |
 | 4 | 20.22 to 24.52 | "Blue" to just before "Think" | Blue has the shorter wavelength, so it is scattered far more than red or orange. | `spectrum_split` in its wave mode (a short blue wave beside a long red wave) | the type is new in scene 2; wave mode is a second use | T | fly_to (from L), then tilt |
 | 5 | 24.52 to 33.60 | "Think" to just before "That's" | Pinball: blue bounces everywhere and fills the sky; red mostly passes straight through. | `particle_field` (blue photons from "Think" to the end of "through" (33.6 s) bounce around; red photons from the second "Red" (29.94 s) to the start of "passes" (32.38 s) go straight through) | NEW (same type as scene 3, different params) | P | fly_to (from T), drift, then push_in at "Red" (29.94) for the change of view |
-| 6 | 33.60 to 44.74 | "That's" to just before "So" | Sunset: low sun means a longer path through the air, the blue is scattered out of the beam, and mostly red and orange reach your eyes. | `path_compare` (short noon path vs long sunset path through the air; beam colour fades toward red along the long path; a small eye mark at the end) | NEW | S | fly_to (from P), pan, then push_in to a close view at "By" (39.68) |
+| 6 | 33.60 to 44.74 | "That's" to just before "So" | Sunset: low sun means a longer path through the air, the blue is scattered out of the beam, and mostly red and orange reach your eyes. | `path_compare` (short noon path vs long sunset path through the air; beam colour fades toward red along the long path; a small glowing dot at the end) | NEW | S | fly_to (from P), pan, then a gentle push_in at "By" (39.68) toward the middle of the long path |
 | 7 | 44.74 to 51.36 | "So" to the end | Back to the opening claim: not the ocean (X on the sea), but the air itself (the air shell glows blue). Sign-off. | `planet_atmosphere` (second use, seen from further away) plus `interaction` (X at "ocean") | reused from scene 1 | A | fly_to (from S), pull_out at "It is blue" (47.06), then hold to the end |
 
 That is 7 scenes (the handoff asks for 6 to 9). Scene 1 is one entry with two views (the camera push at 4.68 s is the change of view). Scenes 2 and 6 share set S, and scenes 1 and 7 share set A (the camera's `fly_to` must go to a different set from the one it leaves, so no two neighbouring scenes share a set). Two of the five sets (A and S) are used twice; none is left over.
@@ -22,15 +22,18 @@ That is 7 scenes (the handoff asks for 6 to 9). Scene 1 is one entry with two vi
 
 Change made during the build: scene 5's photon windows are the ones in the row above (blue to the end of "through", red from the second "Red" to the start of "passes"), not the whole scene. Reason: without it no blue is left in the frame at 31.5 s.
 
-## MUST-FIX at the preview stage (from the particle_field and spectrum_split reviews)
+Change made during the build (scene 6): push_in toward the middle of the long path, not the dot, so the low sun and the beam's start stay in frame.
 
-Seen in the `particle_field` stills (1 to 3) and the `spectrum_split` stills (4 and 5); not fixed yet:
+## MUST-FIX at the preview stage (from the particle_field, spectrum_split and path_compare reviews)
+
+Seen in the `particle_field` stills (1 to 3), the `spectrum_split` stills (4 and 5) and the `path_compare` stills (6); not fixed yet:
 
 1. The "not equally" frame near 19.5 s (scene 3): blue shows only as a faint dark-blue smear. "Blue scatters while red goes straight" must read clearly.
 2. Scene 5 near 29.5 s: the blue zig-zags are fat blobs and hard to follow.
 3. Framing: about 380 px of empty black between the cloud and the captions (the cloud sits at about y 245 to 1270 of the 1920 pixels; the captions start near y 1650).
 4. `spectrum_split` waves (scene 4, for example 21 s): the blue wave looks beaded on its steep slopes (its brightest blue per row goes about 198, 235, 198, repeating about every 8 rows) and its crests are clipped to 255 over up to 17 rows at a dip, so it is not evenly bright, although each point's brightness is scaled to make steep and flat parts equally bright (kit/README.md now says what renders).
 5. `spectrum_split` prism opening (scene 2, 9.5 s): the prism-alone shot sits about 200 px lower than the other shots and is small: the drawn part runs from y 687 to 1151 (465 px, 24% of the frame height), its middle at y ≈ 919, while the other spectrum_split stills (11, 12.3, 21 and 23.2 s) have their middles at y ≈ 697 to 753 (measured as the rows above y 1550 with any pixel whose r + g + b is over 120).
+6. `path_compare` close shots (41 s, 43.8 s): the low sun's left rays and halo are cut by the left frame edge (column 0 reaches (87, 56, 52) at row 883 at 43.8 s), and the dashed horizon line runs off the right edge, so its soft end is never seen. Tune the real storyboard's `push_in` so neither is cropped.
 
 Two rules for the real storyboard:
 
@@ -66,12 +69,12 @@ number tracks, colour rule by wavelength, word anchors, named camera shots, time
 | `planet_atmosphere` | A ground horizon with sea, a sky whose colour is driven by storyboard keys, and a see-through air shell (seen from outside in scene 7). Nothing in the library draws a sky or a landscape. | about 280 lines of code, 150 of schema, 150 of tests | scenes 1 and 7 |
 | `spectrum_split` | A sun, a white beam, a prism and seven colour beams (red to violet, matching "every color of the rainbow"); and a second mode with two wave ribbons (short blue, long red). The nearest existing thing (`light_rays`) is tied to the lattice. | about 260 lines of code, 150 of schema, 150 of tests | scenes 2 and 4 |
 | `particle_field` | Many small particles (molecules and photons): photons arrive, and each one either goes straight on or is thrown off in a new direction, with a chance that depends on its colour (blue much more than red). This is the heart of the explanation. | about 330 lines of code, 170 of schema, 170 of tests | scenes 3 and 5 |
-| `path_compare` | The noon path and the sunset path through a curved slice of air, with the beam losing its blue along the long path, and a small eye mark where it ends. | about 300 lines of code, 160 of schema, 150 of tests | scene 6 |
+| `path_compare` | The noon path and the sunset path through a curved slice of air, with the beam losing its blue along the long path, and a small glowing dot where it ends. | about 300 lines of code, 160 of schema, 150 of tests | scene 6 |
 | asset: sun object (`assets/sun.js`) | A glowing sun (core and rays) for scenes 2 and 6. `character_pair` has its own sun, built inside it; I will **not** change that scene (the chameleon must stay identical). So this is a second copy of an idea. | about 60 lines | scenes 2 and 6 |
 
 Total guess for new code: roughly **1,230 lines of scene and asset code, 630 of schema, 620 of tests** (about 2,500 lines). I will report the real count at the end.
 Four new scene types is more than the handoff's "a few new objects"; it still fits its list (sun, planet with air shell, `particle_field`, `path_compare`, a spectrum strip).
-I do **not** need the eye or person icon for "our eyes are less sensitive to violet": the script has no violet part. The small eye mark in scene 6 is a part of `path_compare`, not an icon scene.
+I do **not** need the eye or person icon for "our eyes are less sensitive to violet": the script has no violet part. The small glowing dot in scene 6 is a part of `path_compare`, not an icon scene.
 
 ## Changes to shared code (kept to the minimum; the chameleon regression runs after each)
 

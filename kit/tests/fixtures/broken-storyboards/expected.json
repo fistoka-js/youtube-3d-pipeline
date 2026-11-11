@@ -1,6 +1,6 @@
 [
   { "file": "00-control-valid.patch.json", "exit": 0, "path": null, "message": "is valid" },
-  { "file": "01-unknown-scene-type.patch.json", "exit": 1, "path": "scenes[2].type", "message": "unknown scene type \"hologram\" (known: character_pair, character_stage, interaction, lattice, layer_stack, light_rays, meter_gadget, particle_field, planet_atmosphere, prop_bust, spectrum_split)" },
+  { "file": "01-unknown-scene-type.patch.json", "exit": 1, "path": "scenes[2].type", "message": "unknown scene type \"hologram\" (known: character_pair, character_stage, interaction, lattice, layer_stack, light_rays, meter_gadget, particle_field, path_compare, planet_atmosphere, prop_bust, spectrum_split)" },
   { "file": "02-numeric-colour.patch.json", "exit": 1, "path": "scenes[4].params.can.color", "message": "a colour must be written as text" },
   { "file": "03-word-anchor-not-in-captions.patch.json", "exit": 1, "path": "camera.keys[5].at", "message": "no caption word matches \"unicorn\"" },
   { "file": "04-word-anchor-occ-too-high.patch.json", "exit": 1, "path": "tracks.wavelength.keys[3].at", "message": "occurrence 99 is out of range" },
