@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "title": "Why Is the Sky Blue? (3D)",
+    "audio": "voice.mp3",
+    "duration": 51.36,
+    "fps": 30,
+    "canvas": {"width": 1080, "height": 1920}
+  },
+  "captions": {
+    "max_words": 4,
+    "max_chars": 22,
+    "comma_break_min_chars": 11,
+    "active_scale": 1.06,
+    "gap_em": 0.5,
+    "base_color": "#ffffff",
+    "active_color": "#ffe14d",
+    "bottom_percent": 9,
+    "tag_top_percent": 6
+  },
+  "words": [
+    {"text": "Everyone", "start": 0, "end": 0.36},
+    {"text": "says", "start": 0.36, "end": 0.68},
+    {"text": "the", "start": 0.68, "end": 0.86},
+    {"text": "sky", "start": 0.86, "end": 1.14},
+    {"text": "is", "start": 1.14, "end": 1.36},
+    {"text": "blue", "start": 1.36, "end": 1.62},
+    {"text": "because", "start": 1.62, "end": 1.96},
+    {"text": "it", "start": 1.96, "end": 2.11},
+    {"text": "reflects", "start": 2.11, "end": 2.4},
+    {"text": "the", "start": 2.4, "end": 2.68},
+    {"text": "ocean.", "start": 2.68, "end": 3.38},
+    {"text": "That's", "start": 3.38, "end": 3.56},
+    {"text": "completely", "start": 3.56, "end": 3.82},
+    {"text": "wrong.", "start": 3.82, "end": 4.68},
+    {"text": "What", "start": 4.68, "end": 4.89},
+    {"text": "if", "start": 4.89, "end": 5.04},
+    {"text": "sunlight", "start": 5.04, "end": 5.19},
+    {"text": "had", "start": 5.19, "end": 5.42},
+    {"text": "no", "start": 5.42, "end": 5.62},
+    {"text": "blue", "start": 5.62, "end": 5.86},
+    {"text": "in", "start": 5.86, "end": 6.02},
+    {"text": "it", "start": 6.02, "end": 6.17},
+    {"text": "at", "start": 6.17, "end": 6.32},
+    {"text": "all?", "start": 6.32, "end": 6.76},
+    {"text": "Our", "start": 6.76, "end": 6.91},
+    {"text": "sky", "start": 6.91, "end": 7.1},
+    {"text": "would", "start": 7.1, "end": 7.26},
+    {"text": "look", "start": 7.26, "end": 7.41},
+    {"text": "totally", "start": 7.41, "end": 7.72},
+    {"text": "alien.", "start": 7.72, "end": 8.54},
+    {"text": "Here's", "start": 8.54, "end": 8.76},
+    {"text": "what's", "start": 8.76, "end": 8.94},
+    {"text": "actually", "start": 8.94, "end": 9.2},
+    {"text": "happening.", "start": 9.2, "end": 10.08},
+    {"text": "Sunlight", "start": 10.08, "end": 10.36},
+    {"text": "contains", "start": 10.36, "end": 10.7},
+    {"text": "every", "start": 10.7, "end": 11.28},
+    {"text": "color", "start": 11.28, "end": 11.58},
+    {"text": "of", "start": 11.58, "end": 11.76},
+    {"text": "the", "start": 11.76, "end": 11.91},
+    {"text": "rainbow.", "start": 11.91, "end": 12.56},
+    {"text": "When", "start": 12.56, "end": 12.74},
+    {"text": "it", "start": 12.74, "end": 12.89},
+    {"text": "enters", "start": 12.89, "end": 13.08},
+    {"text": "our", "start": 13.08, "end": 13.28},
+    {"text": "atmosphere,", "start": 13.28, "end": 14.14},
+    {"text": "it", "start": 14.14, "end": 14.29},
+    {"text": "collides", "start": 14.29, "end": 14.62},
+    {"text": "with", "start": 14.62, "end": 14.78},
+    {"text": "gas", "start": 14.78, "end": 14.98},
+    {"text": "molecules.", "start": 14.98, "end": 16.06},
+    {"text": "Those", "start": 16.06, "end": 16.28},
+    {"text": "molecules", "start": 16.28, "end": 16.78},
+    {"text": "scatter", "start": 16.78, "end": 17.18},
+    {"text": "light", "start": 17.18, "end": 17.5},
+    {"text": "in", "start": 17.5, "end": 17.78},
+    {"text": "all", "start": 17.78, "end": 18.06},
+    {"text": "directions,", "start": 18.06, "end": 18.9},
+    {"text": "but", "start": 18.9, "end": 19.1},
+    {"text": "not", "start": 19.1, "end": 19.28},
+    {"text": "equally.", "start": 19.28, "end": 20.22},
+    {"text": "Blue", "start": 20.22, "end": 20.38},
+    {"text": "light", "start": 20.38, "end": 20.6},
+    {"text": "has", "start": 20.6, "end": 20.8},
+    {"text": "a", "start": 20.8, "end": 20.95},
+    {"text": "shorter", "start": 20.95, "end": 21.16},
+    {"text": "wavelength,", "start": 21.16, "end": 21.88},
+    {"text": "so", "start": 21.88, "end": 22.06},
+    {"text": "it", "start": 22.06, "end": 22.21},
+    {"text": "gets", "start": 22.21, "end": 22.36},
+    {"text": "scattered", "start": 22.36, "end": 22.68},
+    {"text": "far", "start": 22.68, "end": 23},
+    {"text": "more", "start": 23, "end": 23.24},
+    {"text": "than", "start": 23.24, "end": 23.44},
+    {"text": "red", "start": 23.44, "end": 23.74},
+    {"text": "or", "start": 23.74, "end": 24.2},
+    {"text": "orange.", "start": 24.2, "end": 24.52},
+    {"text": "Think", "start": 24.52, "end": 25.2},
+    {"text": "of", "start": 25.2, "end": 25.36},
+    {"text": "it", "start": 25.36, "end": 25.48},
+    {"text": "like", "start": 25.48, "end": 25.63},
+    {"text": "a", "start": 25.63, "end": 25.78},
+    {"text": "pinball", "start": 25.78, "end": 26.06},
+    {"text": "machine.", "start": 26.06, "end": 26.88},
+    {"text": "Blue", "start": 26.88, "end": 27.03},
+    {"text": "bounces", "start": 27.03, "end": 27.34},
+    {"text": "everywhere,", "start": 27.34, "end": 28.32},
+    {"text": "flooding", "start": 28.32, "end": 28.48},
+    {"text": "the", "start": 28.48, "end": 28.66},
+    {"text": "entire", "start": 28.66, "end": 29.06},
+    {"text": "sky.", "start": 29.06, "end": 29.94},
+    {"text": "Red", "start": 29.94, "end": 30.1},
+    {"text": "light", "start": 30.1, "end": 30.26},
+    {"text": "is", "start": 30.26, "end": 30.46},
+    {"text": "scattered", "start": 30.46, "end": 30.74},
+    {"text": "much", "start": 30.74, "end": 30.98},
+    {"text": "less,", "start": 30.98, "end": 31.72},
+    {"text": "so", "start": 31.72, "end": 31.88},
+    {"text": "most", "start": 31.88, "end": 32.08},
+    {"text": "of", "start": 32.08, "end": 32.23},
+    {"text": "it", "start": 32.23, "end": 32.38},
+    {"text": "passes", "start": 32.38, "end": 32.6},
+    {"text": "straight", "start": 32.6, "end": 32.92},
+    {"text": "through.", "start": 32.92, "end": 33.6},
+    {"text": "That's", "start": 33.6, "end": 33.84},
+    {"text": "also", "start": 33.84, "end": 34.06},
+    {"text": "why", "start": 34.06, "end": 34.3},
+    {"text": "sunsets", "start": 34.3, "end": 34.7},
+    {"text": "are", "start": 34.7, "end": 34.92},
+    {"text": "red.", "start": 34.92, "end": 35.52},
+    {"text": "When", "start": 35.52, "end": 35.67},
+    {"text": "the", "start": 35.67, "end": 35.82},
+    {"text": "sun", "start": 35.82, "end": 35.97},
+    {"text": "sits", "start": 35.97, "end": 36.12},
+    {"text": "low", "start": 36.12, "end": 36.38},
+    {"text": "on", "start": 36.38, "end": 36.53},
+    {"text": "the", "start": 36.53, "end": 36.68},
+    {"text": "horizon,", "start": 36.68, "end": 37.44},
+    {"text": "light", "start": 37.44, "end": 37.59},
+    {"text": "travels", "start": 37.59, "end": 37.92},
+    {"text": "through", "start": 37.92, "end": 38.18},
+    {"text": "much", "start": 38.18, "end": 38.48},
+    {"text": "more", "start": 38.48, "end": 38.68},
+    {"text": "atmosphere.", "start": 38.68, "end": 39.68},
+    {"text": "By", "start": 39.68, "end": 39.83},
+    {"text": "then,", "start": 39.83, "end": 40.4},
+    {"text": "most", "start": 40.4, "end": 40.55},
+    {"text": "of", "start": 40.55, "end": 40.7},
+    {"text": "the", "start": 40.7, "end": 40.85},
+    {"text": "blue", "start": 40.85, "end": 41},
+    {"text": "has", "start": 41, "end": 41.18},
+    {"text": "scattered", "start": 41.18, "end": 41.52},
+    {"text": "away", "start": 41.52, "end": 41.84},
+    {"text": "and", "start": 41.84, "end": 42.34},
+    {"text": "mostly", "start": 42.34, "end": 42.7},
+    {"text": "red", "start": 42.7, "end": 43.02},
+    {"text": "and", "start": 43.02, "end": 43.32},
+    {"text": "orange", "start": 43.32, "end": 43.6},
+    {"text": "reach", "start": 43.6, "end": 43.82},
+    {"text": "your", "start": 43.82, "end": 44.02},
+    {"text": "eyes.", "start": 44.02, "end": 44.74},
+    {"text": "So", "start": 44.74, "end": 44.9},
+    {"text": "the", "start": 44.9, "end": 45.05},
+    {"text": "sky", "start": 45.05, "end": 45.24},
+    {"text": "is", "start": 45.24, "end": 45.39},
+    {"text": "not", "start": 45.39, "end": 45.54},
+    {"text": "blue", "start": 45.54, "end": 45.84},
+    {"text": "because", "start": 45.84, "end": 46.14},
+    {"text": "of", "start": 46.14, "end": 46.29},
+    {"text": "the", "start": 46.29, "end": 46.44},
+    {"text": "ocean.", "start": 46.44, "end": 47.06},
+    {"text": "It", "start": 47.06, "end": 47.21},
+    {"text": "is", "start": 47.21, "end": 47.36},
+    {"text": "blue", "start": 47.36, "end": 47.52},
+    {"text": "because", "start": 47.52, "end": 47.84},
+    {"text": "of", "start": 47.84, "end": 48.02},
+    {"text": "the", "start": 48.02, "end": 48.178},
+    {"text": "air", "start": 48.178, "end": 48.328},
+    {"text": "itself.", "start": 48.328, "end": 48.6},
+    {"text": "Subscribe", "start": 48.6, "end": 49.38},
+    {"text": "for", "start": 49.38, "end": 49.68},
+    {"text": "discoveries", "start": 49.68, "end": 50.16},
+    {"text": "that", "start": 50.16, "end": 50.38},
+    {"text": "blow", "start": 50.38, "end": 50.56},
+    {"text": "your", "start": 50.56, "end": 50.71},
+    {"text": "mind.", "start": 50.71, "end": 50.94}
+  ],
+  "stars": false,
+  "chapter_tags": false,
+  "sets": {"A": 0, "S": 8, "L": 16, "T": 24, "P": 32},
+  "chapters": [
+    {"text": "The myth", "start": 0, "end": 8.54, "anchor_hint": "scene 1: word 0 \"Everyone\" (start 0 s)"},
+    {
+      "text": "Every colour in sunlight",
+      "start": 8.54,
+      "end": 12.56,
+      "anchor_hint": "scene 2: word 30 \"Here's\" (start 8.54 s)"
+    },
+    {"text": "Scattering", "start": 12.56, "end": 20.22, "anchor_hint": "scene 3: word 41 \"When\" (start 12.56 s)"},
+    {
+      "text": "Short wavelengths",
+      "start": 20.22,
+      "end": 24.52,
+      "anchor_hint": "scene 4: word 61 \"Blue\" (start 20.22 s)"
+    },
+    {"text": "Pinball", "start": 24.52, "end": 33.59, "anchor_hint": "scene 5: word 77 \"Think\" (start 24.52 s)"},
+    {"text": "Sunsets", "start": 33.59, "end": 44.74, "anchor_hint": "scene 6: word 104 \"That's\" (start 33.6 s)"},
+    {
+      "text": "The air itself",
+      "start": 44.74,
+      "end": 51.36,
+      "anchor_hint": "scene 7: word 141 \"So\" (start 44.74 s)"
+    }
+  ],
+  "lights": {
+    "blend": 0.005,
+    "moods": [
+      {
+        "at": {"time": 0},
+        "key": {"colour": "#e8f4ff", "intensity": 1.6},
+        "rim": {"colour": "#66aaff", "intensity": 1.2},
+        "ambient": 0.7,
+        "background": "#0b2d4f"
+      },
+      {
+        "at": {"word": "Here's"},
+        "key": {"colour": "#e8f4ff", "intensity": 1.2},
+        "rim": {"colour": "#66aaff", "intensity": 0.8},
+        "ambient": 0.5,
+        "background": "#03050b"
+      },
+      {
+        "at": {"word": "When"},
+        "key": {"colour": "#e8f4ff", "intensity": 1.2},
+        "rim": {"colour": "#66aaff", "intensity": 0.8},
+        "ambient": 0.5,
+        "background": "#03050b"
+      },
+      {
+        "at": {"word": "Blue", "occ": 3},
+        "key": {"colour": "#e8f4ff", "intensity": 1.2},
+        "rim": {"colour": "#66aaff", "intensity": 0.8},
+        "ambient": 0.5,
+        "background": "#03050b"
+      },
+      {
+        "at": {"word": "Think"},
+        "key": {"colour": "#e8f4ff", "intensity": 1.2},
+        "rim": {"colour": "#66aaff", "intensity": 0.8},
+        "ambient": 0.5,
+        "background": "#03050b"
+      },
+      {
+        "at": {"word": "That's", "occ": 2, "offset": -0.01},
+        "key": {"colour": "#f2e6ff", "intensity": 1.1},
+        "rim": {"colour": "#ff9a5a", "intensity": 0.6},
+        "ambient": 0.45,
+        "background": "#0d0b1f"
+      },
+      {
+        "at": {"word": "So", "occ": 3},
+        "key": {"colour": "#fff4e6", "intensity": 2.4},
+        "rim": {"colour": "#7fd3ff", "intensity": 1.4},
+        "ambient": 0.3,
+        "background": "#000005"
+      }
+    ],
+    "fog": false
+  },
+  "camera": {
+    "mode": "named",
+    "view": {"height": 1, "shift": 0.03},
+    "start": {"at": {"time": 0}, "set": "A", "pos": [0, 1.5, 7], "target": [0, 1.6, -30]},
+    "segments": [
+      {"shot": "hold", "to": {"word": "What"}},
+      {
+        "shot": "push_in",
+        "target": [0, 1.6, -6],
+        "distance": 10,
+        "ease": "fly",
+        "to": {"word": "all?", "edge": "end"}
+      },
+      {
+        "shot": "cut",
+        "set": "S",
+        "target": [0, -0.08, 0],
+        "distance": 5.5,
+        "height": 0.19,
+        "azimuth": 0,
+        "to": {"word": "Here's"}
+      },
+      {"shot": "hold", "to": {"word": "Sunlight", "occ": 2}},
+      {
+        "shot": "pull_out",
+        "target": [0, 0.5, 0],
+        "distance": 12,
+        "ease": "fly",
+        "to": {"word": "contains", "edge": "end"}
+      },
+      {
+        "shot": "cut",
+        "set": "L",
+        "target": [0, -0.1, 0],
+        "distance": 10.2,
+        "height": 0.9,
+        "azimuth": 0,
+        "to": {"word": "When"}
+      },
+      {
+        "shot": "orbit",
+        "target": [0, -0.1, 0],
+        "angle": 25,
+        "height": 0.9,
+        "to": {"word": "Blue", "occ": 3, "offset": -0.1}
+      },
+      {
+        "shot": "cut",
+        "set": "T",
+        "target": [0, 0, 0],
+        "distance": 12,
+        "height": 1,
+        "azimuth": 0,
+        "to": {"word": "Blue", "occ": 3}
+      },
+      {"shot": "tilt", "angle": 3, "to": {"word": "Think", "offset": -0.1}},
+      {
+        "shot": "cut",
+        "set": "P",
+        "target": [0, -0.1, 0],
+        "distance": 10.2,
+        "height": 0.9,
+        "azimuth": 0,
+        "to": {"word": "Think"}
+      },
+      {"shot": "drift", "offset": [0, -0.15, 0], "to": {"word": "Red", "occ": 2}},
+      {"shot": "push_in", "target": [0, -0.4, 0], "distance": 9.6, "ease": "fly", "to": {"word": "so", "occ": 2}},
+      {
+        "shot": "cut",
+        "set": "S",
+        "target": [0.21, 0.1, 0],
+        "distance": 12,
+        "height": 0.1,
+        "azimuth": 0,
+        "to": {"word": "That's", "occ": 2, "offset": -0.01}
+      },
+      {"shot": "pan", "angle": -2, "to": {"word": "By"}},
+      {
+        "shot": "push_in",
+        "target": [-0.07, -0.1, 0],
+        "distance": 11.1,
+        "ease": "fly",
+        "to": {"word": "has", "occ": 2}
+      },
+      {
+        "shot": "cut",
+        "set": "A",
+        "target": [0, 0, 0],
+        "distance": 12,
+        "height": 1,
+        "azimuth": 0,
+        "to": {"word": "So", "occ": 3}
+      },
+      {"shot": "hold", "to": {"word": "It", "occ": 8}},
+      {
+        "shot": "pull_out",
+        "target": [0, 0, 0],
+        "distance": 15,
+        "ease": "fly",
+        "to": {"word": "itself", "edge": "end"}
+      },
+      {"shot": "hold", "to": {"time": 51.36}}
+    ]
+  },
+  "scenes": [
+    {
+      "type": "planet_atmosphere",
+      "window": {"from": {"time": 0}, "to": {"word": "Here's"}},
+      "set": "A",
+      "params": {
+        "view": "ground",
+        "sea": "#1a6ea8",
+        "sky": {
+          "keys": [
+            {"at": {"time": 0}, "zenith": "#2f6fc4", "horizon": "#bfe0f5"},
+            {"at": {"word": "blue", "occ": 2, "edge": "start"}, "zenith": "#2f6fc4", "horizon": "#bfe0f5"},
+            {"at": {"word": "alien", "edge": "start"}, "zenith": "#7fb83a", "horizon": "#e6ef8a"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "interaction",
+      "window": {"from": {"word": "wrong", "edge": "start", "offset": -0.05}, "to": {"word": "alien", "edge": "start"}},
+      "set": "A",
+      "overlap": true,
+      "params": {
+        "x": {
+          "sprite": "x",
+          "color": "#ff3b3b",
+          "position": [0, 0.7, 1],
+          "size": 1.4,
+          "bob": false,
+          "pulse": false,
+          "on": {"word": "wrong"},
+          "pop_to": {"word": "wrong", "edge": "start", "offset": 0.3},
+          "opacity": [[{"out": {"from": {"word": "What"}, "to": {"word": "if", "edge": "end"}}}]]
+        },
+        "q": {
+          "sprite": "q",
+          "color": "#ffe14d",
+          "position": [0, 2.9, -2],
+          "size": 1.6,
+          "bob": true,
+          "pulse": true,
+          "opacity": [
+            [
+              {"in": {"from": {"word": "What"}, "to": {"word": "if", "edge": "end"}}},
+              {"out": {"from": {"word": "totally"}, "to": {"word": "alien"}}}
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "type": "spectrum_split",
+      "window": {"from": {"word": "Here's"}, "to": {"word": "When"}},
+      "set": "S",
+      "params": {
+        "mode": "prism",
+        "sun_in": {"word": "Sunlight", "occ": 2},
+        "beam": {"from": {"word": "Sunlight", "occ": 2, "offset": 0.2}, "to": {"word": "contains", "edge": "end"}},
+        "fan": {"from": {"word": "every"}, "to": {"word": "rainbow"}}
+      }
+    },
+    {
+      "type": "particle_field",
+      "window": {"from": {"word": "When"}, "to": {"word": "Blue", "occ": 3}},
+      "set": "L",
+      "params": {
+        "molecules": {"count": 120, "box": [3.4, 6, 3.2], "colour": "#4f6786"},
+        "photons": [
+          {
+            "colour": "#ffffff",
+            "count": 60,
+            "window": {"from": {"word": "When"}, "to": {"word": "in", "occ": 2}},
+            "scatter": 0.6,
+            "bounces": 3,
+            "brightness": 0.55
+          },
+          {
+            "wavelength": 0,
+            "count": 40,
+            "window": {"from": {"word": "scatter"}, "to": {"word": "equally", "edge": "end", "offset": -0.4}},
+            "scatter": 0.9,
+            "bounces": 4,
+            "speed": 7,
+            "brightness": 1.6
+          },
+          {
+            "wavelength": 1,
+            "count": 12,
+            "window": {"from": {"word": "directions"}, "to": {"word": "equally"}},
+            "scatter": 0.12,
+            "bounces": 2,
+            "speed": 8,
+            "spread": 0,
+            "brightness": 1.5
+          }
+        ]
+      }
+    },
+    {
+      "type": "spectrum_split",
+      "window": {"from": {"word": "Blue", "occ": 3}, "to": {"word": "Think"}},
+      "set": "T",
+      "params": {
+        "mode": "waves",
+        "waves_in": {"from": {"word": "Blue", "occ": 3, "offset": -1}, "to": {"word": "Blue", "occ": 3, "offset": 0.3}},
+        "scatter": {"from": {"word": "scattered"}, "to": {"word": "more", "edge": "end"}}
+      }
+    },
+    {
+      "type": "particle_field",
+      "window": {"from": {"word": "Think"}, "to": {"word": "That's", "occ": 2, "offset": -0.01}},
+      "set": "P",
+      "params": {
+        "molecules": {"count": 120, "box": [3.4, 6, 3.2], "colour": "#4f6786"},
+        "photons": [
+          {
+            "wavelength": 0,
+            "count": 90,
+            "window": {"from": {"word": "Think"}, "to": {"word": "through", "edge": "end"}},
+            "scatter": 0.9,
+            "bounces": 6,
+            "speed": 4.5
+          },
+          {
+            "wavelength": 1,
+            "count": 16,
+            "window": {"from": {"word": "Red", "occ": 2}, "to": {"word": "passes"}},
+            "scatter": 0.12,
+            "bounces": 2,
+            "speed": 7,
+            "spread": 0,
+            "brightness": 2
+          }
+        ],
+        "flood": {
+          "colour": "#3a8cff",
+          "window": {"from": {"word": "bounces"}, "to": {"word": "sky", "occ": 3, "edge": "end"}},
+          "strength": 0.5
+        }
+      }
+    },
+    {
+      "type": "path_compare",
+      "window": {"from": {"word": "That's", "occ": 2, "offset": -0.01}, "to": {"word": "So", "occ": 3}},
+      "set": "S",
+      "params": {
+        "noon_in": {"word": "That's", "occ": 2},
+        "glow": {"from": {"word": "sunsets"}, "to": {"word": "are"}},
+        "sun_low": {"word": "low"},
+        "long_beam": {"from": {"word": "travels"}, "to": {"word": "more", "occ": 2}},
+        "noon_dim": {"from": {"word": "much", "occ": 2}, "to": {"word": "atmosphere", "occ": 2, "edge": "end"}},
+        "scatter": {"from": {"word": "most", "occ": 2}, "to": {"word": "away", "edge": "end"}},
+        "arrive": {"from": {"word": "mostly"}, "to": {"word": "reach"}}
+      }
+    },
+    {
+      "type": "planet_atmosphere",
+      "window": {"from": {"word": "So", "occ": 3}, "to": {"time": 51.36}},
+      "set": "A",
+      "params": {
+        "view": "planet",
+        "sea": "#1a6ea8",
+        "land": "#7fa04e",
+        "glow": {
+          "colour": "#7fd3ff",
+          "keys": [
+            {"at": {"time": 0}, "v": 0},
+            {"at": {"word": "ocean", "occ": 2, "edge": "end"}, "v": 0},
+            {"at": {"word": "itself", "edge": "end"}, "v": 1}
+          ]
+        }
+      }
+    },
+    {
+      "type": "interaction",
+      "window": {"from": {"word": "of", "occ": 5}, "to": {"word": "air"}},
+      "set": "A",
+      "overlap": true,
+      "params": {
+        "x": {
+          "sprite": "x",
+          "color": "#ff3b3b",
+          "position": [0.7, 1.5, 3.2],
+          "size": 1.6,
+          "bob": false,
+          "pulse": false,
+          "on": {"word": "ocean", "occ": 2},
+          "pop_to": {"word": "ocean", "occ": 2, "edge": "start", "offset": 0.3},
+          "opacity": [[{"out": {"from": {"word": "It", "occ": 8}, "to": {"word": "is", "occ": 4, "edge": "end"}}}]]
+        },
+        "q": {
+          "sprite": "q",
+          "color": "#ffe14d",
+          "position": [0.7, 1.5, 3.2],
+          "size": 1.6,
+          "bob": false,
+          "pulse": false,
+          "opacity": [[{"out": {"from": {"time": 0}, "to": {"time": 0.1}}}]]
+        }
+      }
+    }
+  ]
+}

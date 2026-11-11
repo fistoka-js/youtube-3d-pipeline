@@ -462,6 +462,24 @@ test('waves: a blue and a red wave on one height scale, the blue with more wiggl
   three.dispose();
 });
 
+test('waves: evenly bright (steep and flat parts alike) and drawn with the MAX blend, so overlapping points do not add up', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, WV_SMALL);
+  g.update(2.5);                                       // fully grown, before "scatter" (no dimming)
+  const o = byName(g.group, 'waves');
+  assert.equal(o.material.blending, THREE.CustomBlending);
+  assert.equal(o.material.blendEquation, THREE.MaxEquation);
+  assert.equal(o.material.premultipliedAlpha, true, 'the colour is multiplied by the glow, so the MAX blend keeps the soft edge');
+  for (const k of [0, 1]) {
+    const w = wavePoints(g, k), mid = w.filter((p, i) => i / (w.length - 1) > .1 && i / (w.length - 1) < .75);
+    const sums = mid.map(p => p.c[0] + p.c[1] + p.c[2]);
+    assert.ok(Math.max(...sums) - Math.min(...sums) < 1e-6, `wave ${k}: every point away from the ends is equally bright (${Math.min(...sums)} to ${Math.max(...sums)})`);
+  }
+  const sparks = byName(g.group, 'sparks');
+  assert.equal(sparks.material.blending, THREE.AdditiveBlending, 'the sparks are still added');
+  g.dispose();
+});
+
 test('waves: dark before their window, grown from the left during it, zero at both ends after it, and moving to the right', async () => {
   const THREE = await loadThree();
   const g = made(THREE, WV_SMALL);

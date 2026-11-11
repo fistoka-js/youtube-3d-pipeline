@@ -232,3 +232,9 @@ for (const [name, mutate, expected] of WORD_STORY_CASES) {
     assert.ok(all.every(p => !/Cannot read|TypeError/.test(p)), 'no raw JavaScript error');
   });
 }
+
+test('the sky-blue storyboard\'s caption words are exactly storyboards/sky-blue/words.json (entry for entry; no added space)', () => {
+  const dir = path.join(KIT, 'storyboards', 'sky-blue');
+  const sky = loadStoryboard(path.join(dir, 'storyboard.json')).data;
+  assert.deepEqual(sky.words, JSON.parse(fs.readFileSync(path.join(dir, 'words.json'), 'utf8')));
+});

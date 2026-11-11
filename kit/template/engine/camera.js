@@ -13,7 +13,8 @@
 //   shake    (optional) the camera jitters while each window is open: a window is "fade_in" (ramps up) and "fade_out" (ramps
 //            down), times "amount". Its jitter uses the frequencies "x" and "y".
 //   orbit    (optional) from its time on, the camera circles its set's target at a radius and a height that change in time.
-// Each frame the field of view is worked out from how fast the camera moves (the "whoosh", as the page always did).
+// Each frame the field of view is worked out from how fast the camera moves (the "whoosh", as the page always did). A named "cut"
+// is an instant jump: it is not a move, so the speed is never measured across it.
 // build() sets the camera for a time t and returns the target, which the lights use. The end of the path (the last key's time)
 // is the last time the page draws (engine/core.js clamps to it), so it must not be before the end of the video.
 // Every number the module uses is in the storyboard, in LOOK below, or is 0, 1, 2 or 3. Format: a plain script in the browser (it
@@ -68,7 +69,15 @@
       required: ['shot', 'to', ...required],
       properties: { shot: { type: 'string', enum: [name] }, to: { $ref: '#/$defs/anchor' }, ...props },
     });
-    const NAMED = ['hold', 'push_in', 'pull_out', 'orbit', 'pan', 'tilt', 'fly_to', 'drift', 'whip'];
+    const NAMED = ['hold', 'push_in', 'pull_out', 'orbit', 'pan', 'tilt', 'fly_to', 'drift', 'whip', 'cut'];
+    // The framing a fly_to ends on and a cut jumps to: a set, a look-at point in it, and the camera's distance, height and direction.
+    const framing = (what) => ({
+      set: { type: 'string', minLength: 1, description: `the ${what} set (a name from "sets")` },
+      target: localPoint(`the point the camera looks at, relative to the ${what} set (x, y, z)`),
+      distance: bounded(1, 20, 'the distance from the camera to the target at the end (units)'),
+      height: bounded(-1, 6, 'the camera\'s height at the end (y, units)'),
+      azimuth: bounded(-360, 360, 'the direction of the camera around the target at the end, in degrees (0 = on the z side)'),
+    });
     return {
       $schema: 'https://json-schema.org/draft/2020-12/schema',
       title: 'Storyboard camera',
@@ -173,11 +182,7 @@
           ease: ease('linear'),
         }, ['angle'], 'The camera stays put and tilts its look direction up or down by "angle" degrees.'),
         shot_fly_to: shot('fly_to', {
-          set: { type: 'string', minLength: 1, description: 'the destination set (a name from "sets")' },
-          target: localPoint('the point the camera looks at, relative to the destination set (x, y, z)'),
-          distance: bounded(1, 20, 'the distance from the camera to the target at the end (units)'),
-          height: bounded(-1, 6, 'the camera\'s height at the end (y, units)'),
-          azimuth: bounded(-360, 360, 'the direction of the camera around the target at the end, in degrees (0 = on the z side)'),
+          ...framing('destination'),
           arc: { type: 'number', minimum: 0, maximum: 6, default: 0, description: 'how high the camera rises in the middle of the move (units; 0 = straight)' },
           ease: ease('fly'),
         }, ['set', 'target', 'distance', 'height', 'azimuth'], 'Flies the camera to another set: it ends "distance" from "target" in that set.'),
@@ -190,6 +195,8 @@
           target: localPoint('the new point the camera looks at, relative to the current set (x, y, z)'),
           ease: ease('fly'),
         }, ['target'], 'The camera stays put and its look direction swings quickly to "target".'),
+        shot_cut: shot('cut', framing('new'), ['set', 'target', 'distance', 'height', 'azimuth'],
+          'Keeps the camera where it is until "to", then jumps at "to" to the new framing (this set or another): an instant cut, with no move and no whoosh.'),
         shake: {
           type: 'object', required: ['windows', 'freq'],
           properties: {
@@ -443,6 +450,18 @@
     }
     const P0 = cur.pos, T0 = cur.target;
     const C = add3([cur.setX, 0, 0], p.target || [0, 0, 0]);   // the point the shot looks at (absolute), where it has one
+    // The framing a fly_to ends on and a cut jumps to (absolute): the look-at point C1 in the new set, and the camera P1.
+    const framed = () => {
+      const C1 = [p.set.x + p.target[0], p.target[1], p.target[2]], az = p.azimuth * LOOK.degree;
+      return { C1, P1: [C1[0] + p.distance * Math.sin(az), p.height, C1[2] + p.distance * Math.cos(az)] };
+    };
+    if (s.shot === 'cut') {
+      // One key at "to", marked as a cut: the camera keeps its pose until then and is on the new framing from then on (camAt).
+      const { C1, P1 } = framed();
+      coordsOk(P1, where);
+      coordsOk(C1, where);
+      return { cur: { set: p.set.name, setX: p.set.x, pos: P1, target: C1 }, keys: [{ t: to, pos: P1, target: C1, fly: false, cut: true }] };
+    }
     let poseAt, next = { ...cur };
     if (s.shot === 'hold') {
       poseAt = () => ({ pos: P0, target: T0 });
@@ -487,12 +506,9 @@
       if (p.set.name === cur.set) {
         throw new CameraError(`${where}.set: fly_to goes to another set, but the camera is already in "${cur.set}" (use push_in, pull_out, orbit, pan, tilt, drift or whip inside a set)`);
       }
-      const destX = p.set.x;
-      const C1 = [destX + p.target[0], p.target[1], p.target[2]];
-      const az = p.azimuth * LOOK.degree;
-      const P1 = [C1[0] + p.distance * Math.sin(az), p.height, C1[2] + p.distance * Math.cos(az)];
+      const { C1, P1 } = framed();
       poseAt = u => ({ pos: add3(lerp3(P0, P1, u), [0, p.arc * Math.sin(Math.PI * u), 0]), target: lerp3(T0, C1, u) });
-      next = { ...next, set: p.set.name, setX: destX };
+      next = { ...next, set: p.set.name, setX: p.set.x };
     } else if (s.shot === 'drift') {
       poseAt = u => ({ pos: add3(P0, scale3(p.offset, u)), target: add3(T0, scale3(p.offset, u)) });
     } else if (s.shot === 'whip') {
@@ -608,11 +624,15 @@
     const camP = new THREE.Vector3(), camT = new THREE.Vector3();
     const pA = new THREE.Vector3(), pB = new THREE.Vector3(), tA = new THREE.Vector3();
 
-    // The camera's position and look-at point at time t (before the shake and the view are applied).
-    function camAt(t, P, T) {
-      let i = 0; while (i < keys.length - 2 && keys[i + 1].t <= t) i++;
+    // The times of the cuts (named "cut" shots): the camera jumps there, so the whoosh never measures across one.
+    const cuts = keys.filter(k => k.cut).map(k => k.t);
+    // The camera's position and look-at point at time t (before the shake and the view are applied). A cut key holds the pose
+    // before it until its time and gives its own pose from then on; before = true asks for the pose just before a cut at t.
+    function camAt(t, P, T, before = false) {
+      let i = 0; while (i < keys.length - 2 && (keys[i + 1].t < t || (keys[i + 1].t === t && !(before && keys[i + 1].cut)))) i++;
       const a = keys[i], b = keys[i + 1];
       let u = M.clamp((t - a.t) / (b.t - a.t)); if (b.fly) u = fly(u);
+      if (b.cut) u = t < b.t || before ? 0 : 1;
       P.set(M.lerp(a.pos[0], b.pos[0], u), M.lerp(a.pos[1], b.pos[1], u), M.lerp(a.pos[2], b.pos[2], u));
       T.set(M.lerp(a.target[0], b.target[0], u), M.lerp(a.target[1], b.target[1], u), M.lerp(a.target[2], b.target[2], u));
       if (p.orbit !== null && t >= p.orbit.from) {          // the orbit: the camera circles the set's target
@@ -635,8 +655,16 @@
     }
     function placeCamera(t) {
       camAt(t, camP, camT);
-      camAt(Math.max(0, t - LOOK.whooshStep), pA, tA); camAt(Math.min(end, t + LOOK.whooshStep), pB, tA);
-      const speed = pA.distanceTo(pB) / LOOK.whooshSpan;
+      // The speed is measured between two places on the same side of every cut (a cut is a jump, not a move): the earlier place
+      // is no earlier than the last cut at or before t, the later one no later than just before the next cut after t. When there
+      // is a cut, the distance is divided by the real time between the two places (next to a cut it is shorter than whooshSpan);
+      // with no cut (the raw mode, the chameleon) it is divided by whooshSpan, as the page always did.
+      let lo = 0, hi = end, behind = false, ahead = false;
+      for (const c of cuts) { if (c <= t) { lo = c; behind = true; } else if (!ahead) { hi = c; ahead = true; } }
+      const t0 = Math.max(lo, t - LOOK.whooshStep), t1 = Math.min(hi, t + LOOK.whooshStep);
+      camAt(t0, pA, tA); camAt(t1, pB, tA, ahead);
+      const span = behind || ahead ? t1 - t0 : LOOK.whooshSpan;
+      const speed = span > 0 ? pA.distanceTo(pB) / span : 0;
       cam.fov = LOOK.fovBase + LOOK.fovRange * M.clamp(speed / LOOK.fovSpeed);   // whoosh while flying between sets
       if (p.shake !== null) {
         const sh = shakeAt(t);

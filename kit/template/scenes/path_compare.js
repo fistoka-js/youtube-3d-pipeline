@@ -167,8 +167,8 @@
   const AIR_A = 0.26, AIR_SOFT = Object.freeze([0.5, 1.4]), RIM_A = 0.08, RIM_W = 0.035, AIR_BELOW = 0.12;
   // The dot's horizon line: from LINE_PAST beyond the low sun to LINE_RIGHT right of the dot, LINE_HALF half wide, dashes
   // LINE_DASH apart (on for LINE_ON of each; each dash fades in over the first LINE_FADE of the spacing and out over the
-  // LINE_FADE before LINE_ON), soft over LINE_SOFT units at both ends, drawn over what lies behind (normal blending) in a pale colour at most
-  // LINE_A strong.
+  // LINE_FADE before LINE_ON), soft over LINE_SOFT units at both ends, drawn over what lies behind (normal blending) in a
+  // pale colour at most LINE_A strong.
   const LINE_PAST = 0.6, LINE_RIGHT = 1.2, LINE_HALF = 0.022, LINE_DASH = 0.2, LINE_ON = 0.55, LINE_FADE = 0.15;
   const LINE_SOFT = 0.5;
   const LINE_A = 0.45, LINE_COLOUR = 0xdfe6ff;

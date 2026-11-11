@@ -52,7 +52,7 @@ test('the module registers as particle_field, with a schema and a build function
   assert.equal(mod.type, 'particle_field');
   assert.equal(typeof mod.build, 'function');
   assert.equal(typeof mod.schema, 'object');
-  assert.equal(mod.PHOTON_SAMPLES, 12, 'each photon is drawn as 12 glow points (its head and its trail)');
+  assert.equal(mod.PHOTON_SAMPLES, 46, 'each photon is drawn as 46 glow points (its head and its trail)');
 });
 
 test('kit/schema/scenes/particle_field.schema.json is the same object as the module schema', () => {
@@ -324,8 +324,9 @@ test('brightness scales a photon group: brightness 2 gives twice the colour of b
 test('the trail: the head is the brightest point of a photon, and each point further back is dimmer (a streak shows the direction)', async () => {
   const THREE = await loadThree();
   // 40 photons, no scatter, so each photon is a straight line (6 units, 1 s). Photon 0 starts at 0.0125 s and is fully faded in
-  // from 0.2625 s; at 0.6 s its trail reaches back to 0.16 s, so only its last three trail points (0.24, 0.20, 0.16 s) are still fading in. Each point
-  // further back is dimmer mainly because the trail's brightness falls as the square of the share of the trail left.
+  // from 0.2625 s; at 0.6 s its trail reaches back to 0.15 s, so only its last twelve trail points (0.26 to 0.15 s) are still
+  // fading in. Each point further back is dimmer mainly because the trail's brightness falls as the square of the share of the
+  // trail left.
   const g = made(THREE, { molecules: { count: 40, box: [5.2, 3.2, 3.2], vibrate: 0 },
     photons: [{ wavelength: 0, count: 40, scatter: 0, window: W(0, 1) }] });
   const p = parts(g.group);

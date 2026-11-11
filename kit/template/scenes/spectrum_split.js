@@ -164,14 +164,15 @@
   // they reach their own brightness over the first FAN_SEP of their length.
   const FAN_SEP = .6;
   // Waves mode: one height scale for every wave (WAVE_AMP), the left and right ends, the rows (top to bottom), the wavelengths
-  // drawn (in scene units), the travel speed (units per second), the glow points per wave, their size and their gain; the blue
-  // wave dims to BLUE_AFTER of its brightness over "scatter".
+  // drawn (in scene units), the travel speed (units per second), the glow points per wave, their size, their brightness and the
+  // sharpness of their glow (exp(-WAVE_SHARP r^2) (1 - r^2), r from a point's middle to its edge); the blue wave dims to BLUE_AFTER
+  // of its brightness over "scatter".
   const WAVE_AMP = .8, WAVE_X = [-2.55, 2.55], WAVE_SPEED = 1.2, BLUE_AFTER = .6;
   const LAMBDA_SHORT = .7, LAMBDA_ORANGE = 1.5, LAMBDA_LONG = 2.45;
   const ROWS_TWO = [3.4, -1.5], ROWS_THREE = [3.7, 1, -1.7];
-  const WAVE_POINTS = 700, WAVE_SIZE = .42, WAVE_GAIN = 3;
+  const WAVE_POINTS = 2800, WAVE_SIZE = .42, WAVE_BRIGHT = .9, WAVE_SHARP = 8;
   // The sparks: how many, their life (s), speed (units per second, from the seed), trail points and spacing (s), size, brightness.
-  const SPARKS = 40, SPARK_LIFE = .8, SPARK_SPEED = [1, 1.8], SPARK_TRAIL = 6, SPARK_STEP = .03, SPARK_SIZE = .38, SPARK_BRIGHT = 2;
+  const SPARKS = 40, SPARK_LIFE = .8, SPARK_SPEED = [1, 1.8], SPARK_TRAIL = 6, SPARK_STEP = .03, SPARK_SIZE = .38, SPARK_BRIGHT = .35;
   const SEED_SPARK = 7000;
   // Every wave, the white beam's start at the sun and the fan's far ends fade in over the first ALONG_IN of the length and out
   // from ALONG_OUT to the end (the beams' ends inside the glass use JOIN instead); while a beam or wave grows, its head fades
@@ -305,34 +306,40 @@
         });
       };
     } else {
-      // A soft round glow texture for the points, made here (no canvas), so the scene also runs in Node.
-      const glowN = 64, glowData = new Uint8Array(glowN * glowN * 4);
-      for (let y = 0; y < glowN; y++) {
-        for (let x = 0; x < glowN; x++) {
-          const r = Math.min(1, Math.hypot((x + .5) / glowN * 2 - 1, (y + .5) / glowN * 2 - 1));
-          const o = 4 * (y * glowN + x);
-          glowData[o] = glowData[o + 1] = glowData[o + 2] = 255;
-          glowData[o + 3] = Math.round((1 - r) * (1 - r) * 255);
+      // Soft round glow textures for the points, made here (no canvas), so the scene also runs in Node. f(r): the glow at r, from
+      // the middle (0) to the edge (1).
+      const glowTexture = f => {
+        const glowN = 64, glowData = new Uint8Array(glowN * glowN * 4);
+        for (let y = 0; y < glowN; y++) {
+          for (let x = 0; x < glowN; x++) {
+            const r = Math.min(1, Math.hypot((x + .5) / glowN * 2 - 1, (y + .5) / glowN * 2 - 1));
+            const o = 4 * (y * glowN + x);
+            glowData[o] = glowData[o + 1] = glowData[o + 2] = 255;
+            glowData[o + 3] = Math.round(f(r) * 255);
+          }
         }
-      }
-      const glow = keep(new THREE.DataTexture(glowData, glowN, glowN, THREE.RGBAFormat));
-      glow.minFilter = THREE.LinearFilter; glow.magFilter = THREE.LinearFilter; glow.needsUpdate = true;
-      const points = (n, size, name) => {
+        const glow = keep(new THREE.DataTexture(glowData, glowN, glowN, THREE.RGBAFormat));
+        glow.minFilter = THREE.LinearFilter; glow.magFilter = THREE.LinearFilter; glow.needsUpdate = true;
+        return glow;
+      };
+      // max: true draws each pixel as the brightest point over it (the MAX blend, with the colour multiplied by the glow), so points
+      // that overlap do not add up; otherwise the points are added (additive).
+      const points = (n, size, name, map, max) => {
         const pos = new Float32Array(3 * n), col = new Float32Array(3 * n);
         const g = keep(new THREE.BufferGeometry());
         g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-        const o = new THREE.Points(g, keep(new THREE.PointsMaterial({ size, map: glow, vertexColors: true,
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+        const o = new THREE.Points(g, keep(new THREE.PointsMaterial({ size, map, vertexColors: true, transparent: true, depthWrite: false,
+          ...(max ? { blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, premultipliedAlpha: true } : { blending: THREE.AdditiveBlending }) })));
         o.name = name; o.frustumCulled = false;      // the points move every frame
         root.add(o);
         return { pos, col, g };
       };
       // The waves: each is a chain of WAVE_POINTS soft glow points along a sine line (a ribbon of flat strips folds over itself at
-      // the tight crests of a short wave; points do not). Every point's brightness is scaled by the length of line it stands for,
-      // meant to make a steep part of the wave as bright as a flat part (on screen the short blue wave still looks beaded on its
-      // steep slopes and is clipped at its crests; see kit/README.md). The waves travel to the right (the phase moves with t),
-      // and the drawn part grows from the left over "waves_in".
+      // the tight crests of a short wave; points do not). The points are drawn with the MAX blend and all have the same brightness,
+      // so where they overlap (densely on the steep slopes, and from both sides at a tight crest or dip) the line is not brighter:
+      // it is evenly bright, with no beads on the slopes and no flat clipped patch at the crests. The waves travel to the right
+      // (the phase moves with t), and the drawn part grows from the left over "waves_in".
       const rows = P.orange ? ROWS_THREE : ROWS_TWO;
       const waves = [{ s: WAVE_BLUE, lambda: LAMBDA_SHORT }];
       if (P.orange) waves.push({ s: WAVE_ORANGE, lambda: LAMBDA_ORANGE });
@@ -340,8 +347,7 @@
       waves.forEach((w, i) => { w.y = rows[i]; w.rgb = ruleRGB(w.s); });
       const blue = waves[0];
       const wy = (w, x, t) => w.y + WAVE_AMP * Math.sin(2 * Math.PI * (x - WAVE_SPEED * t) / w.lambda);
-      const W = points(waves.length * WAVE_POINTS, WAVE_SIZE, 'waves');
-      const step = (WAVE_X[1] - WAVE_X[0]) / (WAVE_POINTS - 1);
+      const W = points(waves.length * WAVE_POINTS, WAVE_SIZE, 'waves', glowTexture(r => Math.exp(-WAVE_SHARP * r * r) * (1 - r * r)), true);
       // The sparks: each leaves the blue wave at a seeded time in the "scatter" window, from a seeded point on it, in a seeded
       // direction (all around), and flies straight on, fading out over its life. Each is a soft point with a short trail.
       const sparks = [];
@@ -352,7 +358,7 @@
         const ang = 2 * Math.PI * h(k + 2), speed = SPARK_SPEED[0] + (SPARK_SPEED[1] - SPARK_SPEED[0]) * h(k + 3);
         sparks.push({ t0, p: [x0, wy(blue, x0, t0), .1], d: [Math.cos(ang) * speed, Math.sin(ang) * speed, (h(k + 4) - .5) * speed * .4] });
       }
-      const S = points(SPARKS * SPARK_TRAIL, SPARK_SIZE, 'sparks');
+      const S = points(SPARKS * SPARK_TRAIL, SPARK_SIZE, 'sparks', glowTexture(r => (1 - r) * (1 - r)), false);
       const sparkRGB = blue.rgb.map(v => .1 + v);         // the rule blue, a little lighter, so the small sparks read on the dark
       update = t => {
         const grow = 1.1 * M.seg(t, P.wavesIn.from, P.wavesIn.to), on = M.lin(t, P.wavesIn.from, P.wavesIn.from + .2);
@@ -361,9 +367,8 @@
           for (let k = 0; k < WAVE_POINTS; k++) {
             const u = k / (WAVE_POINTS - 1), x = WAVE_X[0] + (WAVE_X[1] - WAVE_X[0]) * u, o = 3 * (wi * WAVE_POINTS + k);
             const phase = 2 * Math.PI * (x - WAVE_SPEED * t) / w.lambda;
-            const slope = WAVE_AMP * 2 * Math.PI / w.lambda * Math.cos(phase);
             W.pos[o] = x; W.pos[o + 1] = w.y + WAVE_AMP * Math.sin(phase); W.pos[o + 2] = 0;
-            const b = WAVE_GAIN * step * Math.sqrt(1 + slope * slope) / WAVE_SIZE * envelope(u, grow) * on * dim;
+            const b = WAVE_BRIGHT * envelope(u, grow) * on * dim;
             for (let c = 0; c < 3; c++) W.col[o + c] = w.rgb[c] * b;
           }
         });

@@ -41,11 +41,11 @@ const SMALL = {
   ],
 };
 const planned = camera.plan(SMALL, OPTS);
-const SHOT_NAMES = ['hold', 'push_in', 'pull_out', 'orbit', 'pan', 'tilt', 'fly_to', 'drift', 'whip'];
+const SHOT_NAMES = ['hold', 'push_in', 'pull_out', 'orbit', 'pan', 'tilt', 'fly_to', 'drift', 'whip', 'cut'];
 
 // ---- the named mode: the module, its schema, determinism and its keys ----------------------------------------------------------
 
-test('the named mode is in the module: all nine shots are named, and the schema has a definition for each', () => {
+test('the named mode is in the module: all ten shots are named, and the schema has a definition for each', () => {
   assert.deepEqual([...camera.NAMED_SHOTS].sort(), [...SHOT_NAMES].sort());
   for (const n of SHOT_NAMES) assert.ok(camera.schema.$defs[`shot_${n}`], `shot_${n} in the schema`);
   assert.deepEqual(camera.schema.oneOf, [{ $ref: '#/$defs/rawCamera' }, { $ref: '#/$defs/namedCamera' }]);
@@ -102,7 +102,7 @@ test('the named mode keeps the raw mode: the raw chameleon section still plans t
 
 const BAD = [
   ['a named camera has keys', s => { s.keys = []; }, /^camera\.mode: a named camera has no "keys" \(use "start" and "segments"/],
-  ['a shot name that is not a shot', s => { s.segments[1].shot = 'spiral'; }, /^camera\.segments\[1\]\.shot: must be one of hold, push_in, pull_out, orbit, pan, tilt, fly_to, drift, whip \(you gave "spiral"\)/],
+  ['a shot name that is not a shot', s => { s.segments[1].shot = 'spiral'; }, /^camera\.segments\[1\]\.shot: must be one of hold, push_in, pull_out, orbit, pan, tilt, fly_to, drift, whip, cut \(you gave "spiral"\)/],
   ['a shot with a field it does not take', s => { s.segments[6].distance = 3; }, /^camera\.segments\[6\]: unknown field "distance"/],
   ['a shot without its required field', s => { delete s.segments[0].distance; }, /^camera\.segments\[0\]: missing "distance"/],
   ['a shot ends before the one before it', s => { s.segments[2].to = { time: 5 }; }, /^camera\.segments\[2\]\.to: 5 s is not after the segment before it \(20 s\)/],
@@ -348,7 +348,7 @@ test('bounded seeded fuzz: every accepted named section gives strictly increasin
         if (sp.index === undefined) seg[sp.name] = v;
         else { seg[sp.name] = seg[sp.name] || []; seg[sp.name][sp.index] = v; }
       }
-      if (shot === 'fly_to') seg.set = pick(['A', 'S', 'L']);
+      if (shot === 'fly_to' || shot === 'cut') seg.set = pick(['A', 'S', 'L']);
       segments.push(seg);
     }
     // The view, shake and orbit take their extremes (and values beyond them) part of the time, so the bounds are fuzzed too.
@@ -454,6 +454,130 @@ test('a named shot that ends beyond the time bound is refused with its path (1e3
       return true;
     });
   }
+});
+
+// ---- the cut: an instant jump to a new framing, with no move and no whoosh ----------------------------------------------------
+
+// A push in set A, held from 8 s; a cut to set S at 8.54 s (between the frames at 8.5333 and 8.5667 s at 30 fps); a hold, a
+// pull out, a second cut inside set S at 12.56 s, and a hold to the end.
+const CUT = { mode: 'named', view: { height: 1, shift: 0.03 }, start: { at: { time: 0 }, set: 'A', pos: [0, 1, 10], target: [0, 0, 0] },
+  segments: [
+    { shot: 'push_in', to: { time: 8 }, target: [0, 0, 0], distance: 6 },
+    { shot: 'cut', to: { time: 8.54 }, set: 'S', target: [0, -0.1, 0], distance: 5.5, height: 0.2, azimuth: 30 },
+    { shot: 'hold', to: { time: 9.5 } },
+    { shot: 'pull_out', to: { time: 12 }, target: [0, -0.1, 0], distance: 9 },
+    { shot: 'cut', to: { time: 12.56 }, set: 'S', target: [0.5, 0, 0], distance: 7, height: 1, azimuth: 0 },
+    { shot: 'hold', to: { time: 61.1 } },
+  ] };
+// The framing a cut jumps to (absolute), worked out here from the shot's own numbers.
+const framingOf = (seg, sets) => {
+  const az = seg.azimuth * Math.PI / 180, C1 = [sets[seg.set] + seg.target[0], seg.target[1], seg.target[2]];
+  return { pos: [C1[0] + seg.distance * Math.sin(az), seg.height, C1[2] + seg.distance * Math.cos(az)], target: C1 };
+};
+const near3 = (a, b, tol = 1e-9) => [0, 1, 2].every(i => Math.abs(a[i] - b[i]) <= tol);
+async function builtCamera(section, sets = SB.sets, words = SB.words) {
+  const THREE = await cal.loadThree();
+  const cam = new THREE.PerspectiveCamera(54, 540 / 960, 0.1, 300);
+  const built = camera.build(THREE, cam, section, { words, sets, W: 540, H: 960 });
+  return t => { const T = built.update(t); return { pos: [cam.position.x, cam.position.y, cam.position.z], target: [T.x, T.y, T.z], fov: cam.fov }; };
+}
+
+test('a cut is one key at its "to", marked as a cut, on the framing its numbers give; the shot after it starts there', () => {
+  const p = camera.plan(CUT, OPTS);
+  const cutKeys = p.keys.filter(k => k.cut);
+  assert.deepEqual(cutKeys.map(k => k.t), [8.54, 12.56]);
+  assert.equal(p.keys.length, 1 + 4 * camera.LOOK.subSteps + 2, 'four shots of 8 keys and two cuts of one key');
+  const want = framingOf(CUT.segments[1], SB.sets);
+  assert.ok(near3(cutKeys[0].pos, want.pos) && near3(cutKeys[0].target, want.target), 'the first cut lands on its framing');
+  const holdEnd = p.keys.find(k => Object.is(k.t, 9.5));
+  assert.ok(near3(holdEnd.pos, want.pos) && near3(holdEnd.target, want.target), 'the hold after the cut keeps the new framing');
+});
+
+test('the frames next to a cut have the normal field of view (54 degrees) and the exact framing of their own side', async () => {
+  const at = await builtCamera(CUT);
+  const p = camera.plan(CUT, OPTS);
+  const pushEnd = p.keys.find(k => Object.is(k.t, 8));
+  const after = framingOf(CUT.segments[1], SB.sets);
+  const f0 = at(256 / 30), f1 = at(257 / 30);           // 8.5333 s (before the cut) and 8.5667 s (after it)
+  assert.equal(f0.fov, camera.LOOK.fovBase, `the frame before the cut: ${f0.fov} degrees`);
+  assert.equal(f1.fov, camera.LOOK.fovBase, `the frame after the cut: ${f1.fov} degrees`);
+  assert.ok(near3(f0.pos, pushEnd.pos) && near3(f0.target, pushEnd.target), 'the frame before is where the push ended');
+  assert.ok(near3(f1.pos, after.pos) && near3(f1.target, after.target), 'the frame after is on the cut\'s framing');
+  // Every time from 0.1 s before to 0.1 s after each cut (1 ms steps, the cut's own time included): no whoosh at all.
+  for (const c of [8.54, 12.56]) {
+    for (let k = -100; k <= 100; k++) {
+      const s = at(c + k / 1000);
+      assert.equal(s.fov, camera.LOOK.fovBase, `${c + k / 1000} s: ${s.fov} degrees`);
+    }
+    assert.ok(!near3(at(c - 1e-6).pos, at(c).pos, 1e-3), `the camera jumps at ${c} s`);
+  }
+  // The same change done as the shortest fly_to (0.05 s) has the whoosh on the frames next to it (why the cut exists).
+  const fly = clone(CUT);
+  fly.segments.splice(1, 1, { shot: 'hold', to: { time: 8.515 } },
+    { shot: 'fly_to', to: { time: 8.565 }, set: 'S', target: [0, -0.1, 0], distance: 5.5, height: 0.2, azimuth: 30 });
+  const atFly = await builtCamera(fly);
+  assert.ok(atFly(256 / 30).fov > camera.LOOK.fovBase + 1 && atFly(257 / 30).fov > camera.LOOK.fovBase + 1, 'a short fly_to widens both frames');
+});
+
+test('a cut as the last shot: the old pose until its time, the new framing at it, and no whoosh before it', async () => {
+  const s = { mode: 'named', view: { height: 1, shift: 0.03 }, start: { at: { time: 0 }, set: 'A', pos: [0, 1, 10], target: [0, 0, 0] },
+    segments: [{ shot: 'cut', to: { time: 61.1 }, set: 'A', target: [1, 0, 0], distance: 4, height: 2, azimuth: -45 }] };
+  const at = await builtCamera(s);
+  assert.ok(near3(at(61.09).pos, [0, 1, 10]), 'before the cut: the start pose');
+  assert.ok(near3(at(61.1).pos, framingOf(s.segments[0], SB.sets).pos), 'at the cut: the new framing (a cut may stay in its set)');
+  assert.equal(at(61.09).fov, camera.LOOK.fovBase);
+  assert.equal(at(61.1).fov, camera.LOOK.fovBase);
+});
+
+const CUT_BAD = [
+  ['a cut to a set that is not in the storyboard', s => { s.segments[1].set = 'Q'; }, /^camera\.segments\[1\]\.set: "Q" is not a set in the storyboard/, false],
+  ['a cut without its azimuth', s => { delete s.segments[1].azimuth; }, /^camera\.segments\[1\]: missing "azimuth"/, true],
+  ['a cut distance below its bound', s => { s.segments[1].distance = 0.5; }, /^camera\.segments\[1\]\.distance: must be a number from 1 to 20 \(you gave 0\.5\)/, true],
+  ['a cut with an arc (a cut does not move)', s => { s.segments[1].arc = 1; }, /^camera\.segments\[1\]: unknown field "arc"/, true],
+  ['a cut with an ease (a cut does not move)', s => { s.segments[1].ease = 'fly'; }, /^camera\.segments\[1\]: unknown field "ease"/, true],
+  ['a cut target out of bounds', s => { s.segments[1].target = [0, 0, 7]; }, /^camera\.segments\[1\]\.target\[2\]: must be a number from -6 to 6 \(you gave 7\)/, true],
+  ['a cut shorter than the shortest shot', s => { s.segments[1].to = { time: 8.04 }; }, /^camera\.segments\[1\]\.to: this shot is too short \(it lasts 0\.04/, false],
+];
+for (const [name, mutate, want, schemaToo] of CUT_BAD) {
+  test(`named mode refuses: ${name}, and names its path`, () => {
+    const s = clone(CUT);
+    mutate(s);
+    assert.throws(() => camera.plan(s, OPTS), err => { assert.match(err.message, want); return true; });
+    if (schemaToo) assert.ok(check(camera.schema, s).length > 0, 'the schema refuses it too');
+  });
+}
+
+test('plan refuses every value the schema refuses in a section with cuts (the schema battery, one change at a time)', () => {
+  const namedOnly = { ...camera.schema, oneOf: [{ $ref: '#/$defs/namedCamera' }] };
+  assert.deepEqual(check(camera.schema, CUT), [], 'the schema accepts the cut section');
+  const { cases } = schemaBattery(namedOnly, CUT, { knownWord: SB.words[0].text, knownSet: 'A', rootName: 'camera', noOtherForms: true });
+  assert.ok(cases.length > 100, `the battery has ${cases.length} cases`);
+  assert.deepEqual(batteryMisses(p => camera.plan(p, OPTS), cases, 'camera'), []);
+});
+
+// The frame before each cut is in the cut's own hold, so it is exactly the pose before and 54 degrees. The frame after it is up to
+// one frame into the next shot (orbit, tilt, drift and pan start moving at the cut), so it is within 0.01 units of the cut's
+// framing, and its field of view is the next shot's own (the same as 0.1 s later, to 0.01 degrees): the cut adds nothing.
+test('the sky-blue storyboard changes scene with a cut at each of its 6 scene changes: no whoosh next to a cut, and the framing of each side', async () => {
+  const sky = loadStoryboard(path.join(KIT, 'storyboards', 'sky-blue', 'storyboard.json')).data;
+  const cutsIn = sky.camera.segments.filter(s => s.shot === 'cut');
+  assert.equal(cutsIn.length, 6, 'six cuts');
+  assert.equal(sky.camera.segments.filter(s => s.shot === 'fly_to').length, 0, 'no fly_to');
+  const p = camera.plan(sky.camera, { words: sky.words, sets: sky.sets, duration: sky.meta.duration });
+  const at = await builtCamera(sky.camera, sky.sets, sky.words);
+  const fps = sky.meta.fps;
+  const cutKeys = p.keys.map((x, k) => [x, k]).filter(([x]) => x.cut);
+  assert.equal(cutKeys.length, 6);
+  cutKeys.forEach(([key, k], n) => {
+    assert.ok(near3(key.pos, framingOf(cutsIn[n], sky.sets).pos), `cut ${n} lands on its framing`);
+    const c = key.t, before = p.keys[k - 1];
+    const f0 = Math.ceil(c * fps - 1e-9) - 1, f1 = f0 + 1;
+    const a = at(f0 / fps), b = at(f1 / fps);
+    assert.equal(a.fov, camera.LOOK.fovBase, `frame ${f0} (before the cut at ${c} s): ${a.fov} degrees`);
+    assert.ok(Math.abs(b.fov - at(f1 / fps + 0.1).fov) < 0.01 && b.fov < camera.LOOK.fovBase + 0.2, `frame ${f1} (after the cut at ${c} s): ${b.fov} degrees`);
+    assert.ok(near3(a.pos, before.pos) && near3(a.target, before.target), `frame ${f0} is on the pose before the cut`);
+    assert.ok(near3(b.pos, key.pos, 0.01) && near3(b.target, key.target, 0.01), `frame ${f1} is on the cut's framing`);
+  });
 });
 
 test('package.json runs this file in its test script', () => {

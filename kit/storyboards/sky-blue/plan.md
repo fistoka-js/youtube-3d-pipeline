@@ -9,14 +9,14 @@ Sizes of new code are **guesses** (calibrated on the stage 2 scene modules: 185 
 | # | Time (s) | Words that start / end it | What the viewer should understand | Scene type | Exists? | Set | Camera (named shots only) |
 |---|---|---|---|---|---|---|---|
 | 1 | 0.00 to 8.54 | "Everyone" to just before "Here's" | The common belief (sky = reflection of the sea) is wrong. Then: take the blue out of sunlight and the sky would look strange. | `planet_atmosphere` (sea + sky, seen from the ground) plus `interaction` (red X at "wrong", "?" at "What if") | `planet_atmosphere` NEW; `interaction` reused unchanged | A | hold, then push_in at "What" (4.68) |
-| 2 | 8.54 to 12.56 | "Here's" to just before "When" | Sunlight contains every colour of the rainbow (shown by a beam being split into the colours; the white beam and the prism are pictures I add, the script does not mention them). | `spectrum_split` (sun, white beam, prism, seven colour beams from red to violet) | NEW (plus a sun object in `assets/`) | S | fly_to (from set A), then hold |
-| 3 | 12.56 to 20.22 | "When" to just before "Blue" | Light meets air molecules and is thrown off in all directions, not equally. | `particle_field` (white photons enter a cloud of molecules and scatter) | NEW | L | fly_to (from S), then a slow orbit |
-| 4 | 20.22 to 24.52 | "Blue" to just before "Think" | Blue has the shorter wavelength, so it is scattered far more than red or orange. | `spectrum_split` in its wave mode (a short blue wave beside a long red wave) | the type is new in scene 2; wave mode is a second use | T | fly_to (from L), then tilt |
-| 5 | 24.52 to 33.60 | "Think" to just before "That's" | Pinball: blue bounces everywhere and fills the sky; red mostly passes straight through. | `particle_field` (blue photons from "Think" to the end of "through" (33.6 s) bounce around; red photons from the second "Red" (29.94 s) to the start of "passes" (32.38 s) go straight through) | NEW (same type as scene 3, different params) | P | fly_to (from T), drift, then push_in at "Red" (29.94) for the change of view |
-| 6 | 33.60 to 44.74 | "That's" to just before "So" | Sunset: low sun means a longer path through the air, the blue is scattered out of the beam, and mostly red and orange reach your eyes. | `path_compare` (short noon path vs long sunset path through the air; beam colour fades toward red along the long path; a small glowing dot at the end) | NEW | S | fly_to (from P), pan, then a gentle push_in at "By" (39.68) toward the middle of the long path |
-| 7 | 44.74 to 51.36 | "So" to the end | Back to the opening claim: not the ocean (X on the sea), but the air itself (the air shell glows blue). Sign-off. | `planet_atmosphere` (second use, seen from further away) plus `interaction` (X at "ocean") | reused from scene 1 | A | fly_to (from S), pull_out at "It is blue" (47.06), then hold to the end |
+| 2 | 8.54 to 12.56 | "Here's" to just before "When" | Sunlight contains every colour of the rainbow (shown by a beam being split into the colours; the white beam and the prism are pictures I add, the script does not mention them). | `spectrum_split` (sun, white beam, prism, seven colour beams from red to violet) | NEW (plus a sun object in `assets/`) | S | cut (from set A) at "Here's", hold, pull_out from the second "Sunlight" (10.08) to the end of "contains" (10.70), then hold |
+| 3 | 12.56 to 20.22 | "When" to just before "Blue" | Light meets air molecules and is thrown off in all directions, not equally. | `particle_field` (white photons enter a cloud of molecules and scatter) | NEW | L | cut (from S) at "When", then a slow orbit (to 0.1 s before "Blue") |
+| 4 | 20.22 to 24.52 | "Blue" to just before "Think" | Blue has the shorter wavelength, so it is scattered far more than red or orange. | `spectrum_split` in its wave mode (a short blue wave beside a long red wave) | the type is new in scene 2; wave mode is a second use | T | cut (from L) at "Blue", then tilt (to 0.1 s before "Think") |
+| 5 | 24.52 to 33.59 (see the note below the table) | "Think" to just before "That's" | Pinball: blue bounces everywhere and fills the sky; red mostly passes straight through. | `particle_field` (blue photons from "Think" to the end of "through" (33.6 s) bounce around; red photons from the second "Red" (29.94 s) to the start of "passes" (32.38 s) go straight through) | NEW (same type as scene 3, different params) | P | cut (from T) at "Think", drift, then push_in at "Red" (29.94) to the second "so" (31.72) for the change of view, then hold |
+| 6 | 33.59 to 44.74 (see the note below the table) | "That's" to just before "So" | Sunset: low sun means a longer path through the air, the blue is scattered out of the beam, and mostly red and orange reach your eyes. | `path_compare` (short noon path vs long sunset path through the air; beam colour fades toward red along the long path; a small glowing dot at the end) | NEW | S | cut (from P) at 33.59, pan, then a gentle push_in at "By" (39.68) toward the middle of the long path, then hold |
+| 7 | 44.74 to 51.36 | "So" to the end | Back to the opening claim: not the ocean (X on the sea), but the air itself (the air shell glows blue). Sign-off. | `planet_atmosphere` (second use, seen from further away) plus `interaction` (X at "ocean") | reused from scene 1 | A | cut (from S) at "So", hold, pull_out at "It is blue" (47.06), then hold to the end |
 
-That is 7 scenes (the handoff asks for 6 to 9). Scene 1 is one entry with two views (the camera push at 4.68 s is the change of view). Scenes 2 and 6 share set S, and scenes 1 and 7 share set A (the camera's `fly_to` must go to a different set from the one it leaves, so no two neighbouring scenes share a set). Two of the five sets (A and S) are used twice; none is left over.
+That is 7 scenes (the handoff asks for 6 to 9). Scene 1 is one entry with two views (the camera push at 4.68 s is the change of view). Scenes 2 and 6 share set S, and scenes 1 and 7 share set A (the plan's `fly_to` had to go to a different set from the one it leaves, so no two neighbouring scenes share a set; the scene changes are now `cut`s, see below). Two of the five sets (A and S) are used twice; none is left over.
 
 (Camera shot times in the table are the moments the view changes; the exact start and end of each shot are fixed when the storyboard is written, because the named shots are contiguous.)
 
@@ -24,27 +24,41 @@ Change made during the build: scene 5's photon windows are the ones in the row a
 
 Change made during the build (scene 6): push_in toward the middle of the long path, not the dot, so the low sun and the beam's start stay in frame.
 
+Change made during the build (scenes 5 and 6): their shared boundary is at 33.59 s (0.01 s before the second "That's"), not 33.60. 33.60 s is a frame time (frame 1008); with the two windows touching there, strict mode left that frame with no scene. Scene 6's window, its lights mood and the cut start at 33.59 s, so frame 1008 belongs to scene 6.
+
+Change made during the build (scene 2): the close prism shot is widened by a pull_out from the second "Sunlight" (10.08 s) to the end of "contains" (10.70 s), so the sun and the fan fit in the frame.
+
+Change made during the build (all six scene changes): each one is a named `cut` (added to the camera for this: the camera keeps its pose until the boundary and is on the new set's framing from the boundary on, with no move and no field-of-view whoosh), not a `fly_to`. The lights' moods change at the same anchors with a `blend` of 0.005 s (less than the 0.0067 s between a boundary and the nearest frame on either side), so each new scene's first frame already has its own background. The sets stay 8 units apart.
+
+Change made during the build (scene 4): `waves_in` runs from 1 s before "Blue" to 0.3 s after it (not from "Blue" to "shorter"), so the scene's first frame (20.2333 s) already shows both waves almost whole.
+
+Change made during the build (scene 5): the push_in ends 9.6 units from (0, -0.4, 0), not 9 units from (0, -0.6, 0), so the photon streaks stay inside the frame and above the captions.
+
+Change made during the build (scene 3): the white photons have `brightness` 0.55, so the thin white streaks are no brighter than the old fat ones.
+
+Change made during the build (scene 7): the X sits at (0.7, 1.5, 3.2), on the sea in the upper right of the planet, not at (0, 0.4, 3.4), where it covered the big land patch.
+
 ## MUST-FIX at the preview stage (from the particle_field, spectrum_split and path_compare reviews)
 
-Seen in the `particle_field` stills (1 to 3), the `spectrum_split` stills (4 and 5) and the `path_compare` stills (6); not fixed yet:
+Seen in the `particle_field` stills (1 to 3), the `spectrum_split` stills (4 and 5) and the `path_compare` stills (6). Items 1 to 6 were all fixed in the real storyboard tuning pass (`storyboard.json`); the descriptions below are kept as the record of what was seen:
 
-1. The "not equally" frame near 19.5 s (scene 3): blue shows only as a faint dark-blue smear. "Blue scatters while red goes straight" must read clearly.
-2. Scene 5 near 29.5 s: the blue zig-zags are fat blobs and hard to follow.
-3. Framing: about 380 px of empty black between the cloud and the captions (the cloud sits at about y 245 to 1270 of the 1920 pixels; the captions start near y 1650).
-4. `spectrum_split` waves (scene 4, for example 21 s): the blue wave looks beaded on its steep slopes (its brightest blue per row goes about 198, 235, 198, repeating about every 8 rows) and its crests are clipped to 255 over up to 17 rows at a dip, so it is not evenly bright, although each point's brightness is scaled to make steep and flat parts equally bright (kit/README.md now says what renders).
-5. `spectrum_split` prism opening (scene 2, 9.5 s): the prism-alone shot sits about 200 px lower than the other shots and is small: the drawn part runs from y 687 to 1151 (465 px, 24% of the frame height), its middle at y ≈ 919, while the other spectrum_split stills (11, 12.3, 21 and 23.2 s) have their middles at y ≈ 697 to 753 (measured as the rows above y 1550 with any pixel whose r + g + b is over 120).
-6. `path_compare` close shots (41 s, 43.8 s): the low sun's left rays and halo are cut by the left frame edge (column 0 reaches (87, 56, 52) at row 883 at 43.8 s), and the dashed horizon line runs off the right edge, so its soft end is never seen. Tune the real storyboard's `push_in` so neither is cropped.
+1. The "not equally" frame near 19.5 s (scene 3): blue shows only as a faint dark-blue smear. "Blue scatters while red goes straight" must read clearly. (Fixed in the real storyboard tuning pass.)
+2. Scene 5 near 29.5 s: the blue zig-zags are fat blobs and hard to follow. (Fixed in the real storyboard tuning pass.)
+3. Framing: about 380 px of empty black between the cloud and the captions (the cloud sits at about y 245 to 1270 of the 1920 pixels; the captions start near y 1650). (Fixed in the real storyboard tuning pass.)
+4. `spectrum_split` waves (scene 4, for example 21 s): the blue wave looks beaded on its steep slopes (its brightest blue per row goes about 198, 235, 198, repeating about every 8 rows) and its crests are clipped to 255 over up to 17 rows at a dip, so it is not evenly bright, although each point's brightness is scaled to make steep and flat parts equally bright (kit/README.md now says what renders). (Fixed in the real storyboard tuning pass.)
+5. `spectrum_split` prism opening (scene 2, 9.5 s): the prism-alone shot sits about 200 px lower than the other shots and is small: the drawn part runs from y 687 to 1151 (465 px, 24% of the frame height), its middle at y ≈ 919, while the other spectrum_split stills (11, 12.3, 21 and 23.2 s) have their middles at y ≈ 697 to 753 (measured as the rows above y 1550 with any pixel whose r + g + b is over 120). (Fixed in the real storyboard tuning pass.)
+6. `path_compare` close shots (41 s, 43.8 s): the low sun's left rays and halo are cut by the left frame edge (column 0 reaches (87, 56, 52) at row 883 at 43.8 s), and the dashed horizon line runs off the right edge, so its soft end is never seen. Tune the real storyboard's `push_in` so neither is cropped. (Fixed in the real storyboard tuning pass.)
 
 Two rules for the real storyboard:
 
 - The `particle_field` scenes (3 and 5) use the taller molecule box `[3.4, 6, 3.2]` and the molecule colour `#4f6786`, as in the stills.
 - The blue photons in scene 5 run to the end of "through" (33.6 s).
 
-One dedicated tuning pass on items 1 to 3 will be done when the real storyboard is assembled, with stills at those frames for Jacob.
+Items 1 to 6 were tuned in the real storyboard (`storyboard.json`).
 
 ## Change of view at least every 8 s (default from the handoff)
 
-Changes of view happen at 0, 4.68, 8.54, 12.56, 20.22, 24.52, 29.94, 33.60, 39.68, 44.74 and 47.06 s. The longest gap is
+Changes of view happen at 0, 4.68, 8.54, 12.56, 20.22, 24.52, 29.94, 33.59, 39.68, 44.74 and 47.06 s. The longest gap is
 12.56 to 20.22 = **7.66 s** (scene 3), inside the 8 s default. All scene lengths are inside the validator's 1 to 20 s.
 **Flags (longer than the 8 s default as a scene, each with a named camera move inside it as its change of view):**
 scene 1 is 8.54 s (push_in at 4.68 s), scene 5 is 9.08 s (push_in at 29.94 s) and scene 6 is 11.14 s (push_in at 39.68 s).

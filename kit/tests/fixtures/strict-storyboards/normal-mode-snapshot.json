@@ -141,7 +141,7 @@
     "file": "23-named-unknown-shot.patch.json",
     "exit": 1,
     "stdout": "",
-    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.segments[1].shot: must be one of hold, push_in, pull_out, orbit, pan, tilt, fly_to, drift, whip (you gave \"spiral\")\n"
+    "stderr": "storyboard.json has 1 problem(s). Each line is PATH: what is wrong and what is allowed.\n  - camera.segments[1].shot: must be one of hold, push_in, pull_out, orbit, pan, tilt, fly_to, drift, whip, cut (you gave \"spiral\")\n"
   },
   {
     "file": "24-named-orbit-angle-400.patch.json",

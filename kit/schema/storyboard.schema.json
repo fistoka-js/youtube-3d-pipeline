@@ -868,6 +868,9 @@
               },
               {
                 "$ref": "#/$defs/camera_shot_whip"
+              },
+              {
+                "$ref": "#/$defs/camera_shot_cut"
               }
             ]
           }
@@ -1076,6 +1079,65 @@
         }
       },
       "additionalProperties": false
+    },
+    "camera_shot_cut": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Keeps the camera where it is until \"to\", then jumps at \"to\" to the new framing (this set or another): an instant cut, with no move and no whoosh.",
+      "required": [
+        "shot",
+        "to",
+        "set",
+        "target",
+        "distance",
+        "height",
+        "azimuth"
+      ],
+      "properties": {
+        "shot": {
+          "type": "string",
+          "enum": [
+            "cut"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/camera_anchor"
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the new set (a name from \"sets\")"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "the point the camera looks at, relative to the new set (x, y, z)",
+          "items": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          }
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "the distance from the camera to the target at the end (units)"
+        },
+        "height": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 6,
+          "description": "the camera's height at the end (y, units)"
+        },
+        "azimuth": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "the direction of the camera around the target at the end, in degrees (0 = on the z side)"
+        }
+      }
     },
     "camera_shot_drift": {
       "type": "object",

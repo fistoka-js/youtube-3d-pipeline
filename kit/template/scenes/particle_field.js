@@ -206,9 +206,9 @@
   const VIB_FREQ = [.5, 1.5];                                 // the vibration's speeds (radians per second, from the seed)
   const EDGE = .4;                                            // photons start this far left of the box and leave this far past it (inside the frame)
   const FADE_IN = .25, FADE_OUT = .35;                        // seconds: a photon (or beam) fades in as it appears and out as it ends
-  const PHOTON_SAMPLES = 12, TRAIL_STEP = .04;                // each photon is drawn as this many glow points: its head, then points
+  const PHOTON_SAMPLES = 46, TRAIL_STEP = .01;                // each photon is drawn as this many glow points: its head, then points
                                                               // TRAIL_STEP seconds apart behind it (a streak that shows its direction)
-  const PHOTON_SIZE = 1.1, PHOTON_BRIGHT = 1.4;               // the photon points (world size, and brightness)
+  const PHOTON_SIZE = .55, PHOTON_BRIGHT = .6;                // the photon points (world size, and brightness): thin streaks
   const BEAM_BRIGHT = .3, BEAM_MIN = .25;                    // a group's beam: its strength, and its half-height beyond the spread
   const FLASH_SIZE = .9, FLASH_BRIGHT = 1.2, FLASH_RISE = .06, FLASH_DECAY = .45;  // a molecule's flash: rises, then fades
   const FLOOD_SCALE = 1.8;                                    // the flood glow's size, as a multiple of the box's width and height
