@@ -183,6 +183,18 @@ function meshes(group) {
   group.traverse(o => { if (o.isMesh || o.isLine || o.isPoints) out.push(o); });
   return out;
 }
+// The ground view's parts, found by what they are: the dome (back faces, with the sky uniforms), the sea (the shader with the
+// wave list), the coast (the mesh with a per-vertex alpha), and the cloud cards (basic material with a map).
+function parts(THREE, g) {
+  const ms = meshes(g.group);
+  return {
+    dome: ms.find(m => m.material.side === THREE.BackSide),
+    sea: ms.find(m => m.material.uniforms && m.material.uniforms.uW),
+    coast: ms.find(m => m.geometry.attributes.aAlpha),
+    clouds: ms.filter(m => m.material.type === 'MeshBasicMaterial'),
+  };
+}
+const rgb = c => [c.r, c.g, c.b];
 
 test('build adds no lights of its own (the storyboard lights are used), and the sky dome carries the sky colours', async () => {
   const THREE = await loadThree();
@@ -190,83 +202,120 @@ test('build adds no lights of its own (the storyboard lights are used), and the 
   let lights = 0;
   g.group.traverse(o => { if (o.isLight) lights++; });
   assert.equal(lights, 0, 'no lights in the scene');
-  // The dome is the mesh with BackSide faces. Its top vertex is at the zenith colour, its bottom vertex at the horizon colour.
-  const dome = meshes(g.group).find(m => m.material.side === THREE.BackSide);
-  const pos = dome.geometry.attributes.position, col = dome.geometry.attributes.color;
-  let top = 0, bottom = 0;
-  for (let i = 0; i < pos.count; i++) {
-    if (pos.getY(i) > pos.getY(top)) top = i;
-    if (pos.getY(i) < pos.getY(bottom)) bottom = i;
-  }
-  const near = (i, hex) => {
-    const c = new THREE.Color(hex);
-    return [col.getX(i) - c.r, col.getY(i) - c.g, col.getZ(i) - c.b].every(d => Math.abs(d) < 1e-5);
-  };
+  const { dome } = parts(THREE, g);
+  const near = (c, hex) => rgb(c).every((v, i) => Math.abs(v - rgb(new THREE.Color(hex))[i]) < 1e-5);
   g.update(2);                                       // before the alien key: blue
-  assert.ok(near(top, colors.parseColor('#2f6fc4')), 'the top of the dome is the zenith colour at 2 s');
-  assert.ok(near(bottom, colors.parseColor('#bfe0f5')), 'the bottom of the dome is the horizon colour at 2 s');
-  g.update(9);                                       // after the alien key: green-yellow
-  assert.ok(near(top, colors.parseColor('#7fb83a')), 'the top of the dome is the alien zenith at 9 s');
-  assert.ok(near(bottom, colors.parseColor('#e6ef8a')), 'the bottom of the dome is the alien horizon at 9 s');
+  assert.ok(near(dome.material.uniforms.uZen.value, colors.parseColor('#2f6fc4')), 'the zenith colour is the blue one at 2 s');
+  assert.ok(near(dome.material.uniforms.uHor.value, colors.parseColor('#bfe0f5')), 'the horizon colour is the pale one at 2 s');
+  g.update(9);                                       // after the alien key
+  assert.ok(near(dome.material.uniforms.uZen.value, colors.parseColor('#7fb83a')), 'the alien zenith at 9 s');
+  assert.ok(near(dome.material.uniforms.uHor.value, colors.parseColor('#e6ef8a')), 'the alien horizon at 9 s');
   g.dispose();
 });
 
 test('the sky colour is held before its first key and after its last one, and eases between keys (halfway at the middle of the change)', async () => {
   const THREE = await loadThree();
   const g = made(THREE, GROUND.params);
-  const dome = meshes(g.group).find(m => m.material.side === THREE.BackSide);
-  const col = dome.geometry.attributes.color, dpos = dome.geometry.attributes.position;
-  let top = 0;
-  for (let i = 0; i < dpos.count; i++) if (dpos.getY(i) > dpos.getY(top)) top = i;
-  const zen = t => { g.update(t); return [col.getX(top), col.getY(top), col.getZ(top)]; };
+  const { dome, sea, coast } = parts(THREE, g);
+  const zen = t => { g.update(t); return rgb(dome.material.uniforms.uZen.value); };
   const blue = new THREE.Color(colors.parseColor('#2f6fc4')), green = new THREE.Color(colors.parseColor('#7fb83a'));
   assert.deepEqual(zen(0), zen(5.62), 'held blue up to the second "blue"');
   assert.deepEqual(zen(8), zen(100), 'held alien from the "alien" key on');
   const mid = (5.62 + 7.72) / 2, w = seg(mid, 5.62, 7.72);
-  const want = [0, 1, 2].map(k => [blue, green].map(c => [c.r, c.g, c.b][k]).reduce((a, b) => a + (b - a) * w));
+  const want = [0, 1, 2].map(k => [blue, green].map(c => rgb(c)[k]).reduce((a, b) => a + (b - a) * w));
   const got = zen(mid);
   for (let k = 0; k < 3; k++) assert.ok(Math.abs(got[k] - want[k]) < 1e-5, `channel ${k} at the middle`);
+  // The sea and the coast share the very same colour objects as the dome, so all three agree at the horizon.
+  assert.equal(sea.material.uniforms.uHor.value, dome.material.uniforms.uHor.value);
+  assert.equal(coast.material.uniforms.uHor.value, dome.material.uniforms.uHor.value);
   g.dispose();
 });
 
-test('time-only state: a frame drawn cold equals the same frame drawn after other frames (sea vertices and sky)', async () => {
+test('time-only state: a frame drawn cold equals the same frame drawn after other frames (sky, sea time, cloud positions and tints)', async () => {
   const THREE = await loadThree();
   const snap = g => {
-    const m = meshes(g.group);
-    return m.map(x => [...x.geometry.attributes.position.array, ...x.geometry.attributes.color.array]);
+    const p = parts(THREE, g);
+    return {
+      zen: rgb(p.dome.material.uniforms.uZen.value), hor: rgb(p.dome.material.uniforms.uHor.value),
+      time: p.sea.material.uniforms.uTime.value,
+      clouds: p.clouds.map(c => [c.position.toArray(), rgb(c.material.color)]),
+    };
   };
   const warm = made(THREE, GROUND.params);
   warm.update(3); warm.update(12); warm.update(40);
   warm.update(9.25);
   const cold = made(THREE, GROUND.params);
   cold.update(9.25);
-  assert.deepEqual(snap(warm), snap(cold), 'the sea and the dome match frame for frame');
+  assert.deepEqual(snap(warm), snap(cold), 'the sea, clouds and sky match frame for frame');
   warm.dispose(); cold.dispose();
 });
 
-test('the sea waves are flat far away and move near the camera: the vertex heights change between two times', async () => {
+test('the sea ripples and the clouds drift from the very first moment: the sea time follows t, and every cloud has moved after one second', async () => {
   const THREE = await loadThree();
   const g = made(THREE, GROUND.params);
-  const sea = meshes(g.group).find(m => m.material.vertexColors && m.material.side === THREE.FrontSide);
-  const pos = sea.geometry.attributes.position;
-  let far = null, near = null;
-  for (let i = 0; i < pos.count; i++) {
-    const d = Math.hypot(pos.getX(i), pos.getZ(i));
-    if (far === null && d > 100) far = i;
-    if (near === null && d < 2) near = i;
-  }
-  g.update(1); const y1n = pos.getY(near), y1f = pos.getY(far);
-  g.update(1.7); const y2n = pos.getY(near), y2f = pos.getY(far);
-  assert.ok(Math.abs(y1n - y2n) > 1e-3, 'a near vertex moves');
-  assert.ok(Math.abs(y1f) < 1e-12, 'a far vertex is flat (no wave beyond the flat distance)');
-  assert.ok(Math.abs(y2f) < 1e-12, 'a far vertex stays flat');
+  const { sea, clouds } = parts(THREE, g);
+  g.update(0);
+  const x0 = clouds.map(c => c.position.x), t0 = sea.material.uniforms.uTime.value;
+  g.update(1);
+  assert.equal(t0, 0);
+  assert.equal(sea.material.uniforms.uTime.value, 1, 'the sea shader is driven by the time');
+  clouds.forEach((c, i) => assert.ok(Math.abs(c.position.x - x0[i]) > 0.1, `cloud ${i} moved`));
   g.dispose();
+});
+
+test('the clouds are in three depth layers that drift at different speeds (nearer drifts faster), and stay in a loop wider than the view', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, GROUND.params);
+  const { clouds } = parts(THREE, g);
+  const zs = [...new Set(clouds.map(c => Math.round(c.position.z / 50)))];
+  assert.ok(zs.length >= 3, `clouds sit at 3 or more depth bands (${zs})`);
+  g.update(0);
+  const x0 = clouds.map(c => c.position.x);
+  g.update(2);
+  const moved = clouds.map((c, i) => ({ z: c.position.z, dx: c.position.x - x0[i] }));
+  const speed = lo => { const m = moved.filter(q => q.z > lo[0] && q.z < lo[1]); return Math.abs(m[0].dx) / 2; };
+  assert.ok(speed([-70, -40]) > speed([-130, -90]) && speed([-130, -90]) > speed([-200, -150]), 'near > middle > far speed');
+  for (const t of [0, 100, 1000, 12345.6]) {
+    g.update(t);
+    for (const c of clouds) assert.ok(Math.abs(c.position.x) <= 200, `cloud x ${c.position.x} stays in the loop at ${t} s`);
+  }
+  g.dispose();
+});
+
+test('the coast is a piece of the Earth asset\'s own land: its colours come from the same land field, and it has land and open sea', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, GROUND.params);
+  const { coast } = parts(THREE, g);
+  const alpha = coast.geometry.attributes.aAlpha.array;
+  const landCount = alpha.filter(a => a > .5).length, seaCount = alpha.filter(a => a < .01).length;
+  assert.ok(landCount > alpha.length * .1, `some land (${landCount} of ${alpha.length})`);
+  assert.ok(seaCount > alpha.length * .1, `some open sea, so there is a shoreline (${seaCount} of ${alpha.length})`);
+  g.dispose();
+});
+
+test('the planet: the globe is the Earth asset (a lit material with a surface picture holding sea and land), with no separate land patches', async () => {
+  const THREE = await loadThree();
+  const p = made(THREE, PLANET.params);
+  const ms = meshes(p.group);
+  const surface = ms.find(m => m.name === 'earth-surface');
+  assert.equal(surface.material.type, 'MeshStandardMaterial', 'a lit material, shaded by the storyboard lights');
+  assert.ok(surface.material.map && surface.material.map.isDataTexture, 'the colour comes from a texture made in code');
+  assert.equal(ms.filter(m => m.material.type === 'MeshLambertMaterial').length, 0, 'no separate flat land patches');
+  assert.equal(surface.geometry.parameters.radius, 3);
+  // The texture holds both: count bluish and greenish texels.
+  const d = surface.material.map.image.data;
+  let bluish = 0, landish = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 2] > d[i] + 40 && d[i + 2] > d[i + 1]) bluish++; if (d[i + 1] > d[i + 2] + 20 && d[i] > d[i + 2]) landish++; }
+  const texels = d.length / 4;
+  assert.ok(bluish > texels * .3 && landish > texels * .05, `sea (${bluish}) and land (${landish}) are both in the texture (${texels} texels)`);
+  p.dispose();
 });
 
 test('the planet: the air shell is hidden before its glow and grows with the glow keys (47.06 to 50 s)', async () => {
   const THREE = await loadThree();
   const p = made(THREE, PLANET.params);
-  const shell = meshes(p.group).find(m => m.material.type === 'ShaderMaterial');
+  const shell = meshes(p.group).find(m => m.name === 'earth-air-shell');
+  const skin = meshes(p.group).find(m => m.name === 'earth-air-skin');
   const strength = () => shell.material.uniforms.uStrength.value;
   p.update(30);
   assert.equal(shell.visible, false, 'hidden at 30 s (glow 0)');
@@ -276,49 +325,16 @@ test('the planet: the air shell is hidden before its glow and grows with the glo
   const v49 = seg(49, 47.06, 50);
   assert.ok(Math.abs(strength() - v49 * 1.6) < 1e-9, `strength at 49 s is ${strength()} (want ${v49 * 1.6})`);
   assert.equal(shell.visible, true, 'visible at 49 s');
+  assert.equal(skin.visible, true, 'the edge skin is visible too');
   p.update(60);
   assert.ok(Math.abs(strength() - 1.6) < 1e-9, 'full after 50 s');
   p.dispose();
 });
 
-test('the planet: the sphere is in the sea colour and has 8 land patches, each lying along the surface (flat side out)', async () => {
-  const THREE = await loadThree();
-  const p = made(THREE, PLANET.params);
-  const ms = meshes(p.group);
-  const sphere = ms.find(m => m.geometry.type === 'SphereGeometry' && m.material.type === 'MeshStandardMaterial' && m.geometry.parameters.radius === 3);
-  assert.equal(sphere.material.color.getHex(), colors.parseColor(PLANET.params.sea), 'the sphere is the storyboard sea colour');
-  const patches = ms.filter(m => m.material.type === 'MeshLambertMaterial' && m.material.color.getHex() === colors.parseColor('#7fa04e'));
-  assert.equal(patches.length, 8, 'eight land patches');
-  for (const q of patches) {
-    const r = q.position.length();
-    assert.ok(Math.abs(r - 3 - (-0.07)) < 1e-9, 'each patch sits on the surface');
-    // Its +z axis (the flat side) points along the surface normal, which is the direction it sits in.
-    const z = new THREE.Vector3(0, 0, 1).applyQuaternion(q.quaternion).normalize();
-    assert.ok(z.dot(q.position.clone().normalize()) > 0.999, 'the flat side faces out');
-  }
-  p.dispose();
-});
-
-test('the planet: the land patches never overlap (every pair of patch directions is at least 0.9 apart), and the layout is the same every time', async () => {
-  const THREE = await loadThree();
-  const dirsOf = () => meshes(made(THREE, PLANET.params).group)
-    .filter(m => m.material.type === 'MeshLambertMaterial' && m.material.color.getHex() === colors.parseColor('#7fa04e'))
-    .map(q => q.position.clone().normalize());
-  const dirs = dirsOf();
-  assert.equal(dirs.length, 8, 'eight patches (the seeded layout fits 8 with the spacing)');
-  for (let i = 0; i < dirs.length; i++) {
-    for (let j = i + 1; j < dirs.length; j++) {
-      assert.ok(dirs[i].distanceTo(dirs[j]) >= 0.9 - 1e-9, `patches ${i} and ${j} are ${dirs[i].distanceTo(dirs[j])} apart`);
-    }
-  }
-  const again = dirsOf();
-  assert.deepEqual(again.map(v => v.toArray()), dirs.map(v => v.toArray()), 'the same seeded layout on every build');
-});
-
 test('the planet: the air shell is drawn from the inside (BackSide), so the planet face is not tinted by it', async () => {
   const THREE = await loadThree();
   const p = made(THREE, PLANET.params);
-  const shell = meshes(p.group).find(m => m.material.type === 'ShaderMaterial');
+  const shell = meshes(p.group).find(m => m.name === 'earth-air-shell');
   assert.equal(shell.material.side, THREE.BackSide);
   assert.equal(shell.material.depthWrite, false, 'the shell does not write depth (the planet stays in front)');
   p.dispose();
@@ -326,36 +342,33 @@ test('the planet: the air shell is drawn from the inside (BackSide), so the plan
 
 test('time-only state, planet: a frame drawn cold equals the same frame drawn after other frames', async () => {
   const THREE = await loadThree();
-  // The spinning object is the inner planet group (the child of the scene's root group, which does not turn). The planet's
-  // turn, the position of each land patch on it, and the air shell's visibility and strength are what a frame shows, so the
-  // snapshot compares them. A leak between frames (for example a turn that adds up across calls) would make warm and cold differ.
-  const planetGroup = g => g.group.children.find(c => c.isGroup);
-  const shell = g => meshes(g.group).find(m => m.material.uniforms && m.material.uniforms.uStrength);
-  const snap = g => ({
-    spin: planetGroup(g).rotation.y,
-    patches: planetGroup(g).children.map(c => c.position.toArray().join(',')),
-    shellVisible: shell(g).visible,
-    shellStrength: shell(g).material.uniforms.uStrength.value,
-  });
+  const snap = g => {
+    const ms = meshes(g.group);
+    const shell = ms.find(m => m.name === 'earth-air-shell');
+    const globe = ms.find(m => m.name === 'earth-surface').parent;
+    return { spin: globe.rotation.y, shellVisible: shell.visible, shellStrength: shell.material.uniforms.uStrength.value };
+  };
   const warm = made(THREE, PLANET.params);
   warm.update(2); warm.update(48); warm.update(49.5); warm.update(20);
   const cold = made(THREE, PLANET.params);
   warm.update(49.5); cold.update(49.5);
-  assert.ok(planetGroup(cold), 'the planet group exists');
   assert.notEqual(snap(cold).spin, 0, 'the planet has turned by 49.5 s (the snapshot really covers the spin)');
   assert.deepEqual(snap(warm), snap(cold));
   warm.dispose(); cold.dispose();
 });
 
-test('dispose frees every geometry and material the scene made (each one gets its dispose event)', async () => {
+test('dispose frees every geometry, material and texture the scene made (each one gets its dispose event)', async () => {
   const THREE = await loadThree();
   for (const params of [GROUND.params, PLANET.params]) {
     const b = made(THREE, params);
     const objs = new Set();
-    b.group.traverse(o => { if (o.geometry) objs.add(o.geometry); if (o.material) objs.add(o.material); });
+    b.group.traverse(o => {
+      if (o.geometry) objs.add(o.geometry);
+      if (o.material) { objs.add(o.material); if (o.material.map) objs.add(o.material.map); }
+    });
     let freed = 0;
     for (const x of objs) x.addEventListener('dispose', () => { freed++; });
     b.dispose();
-    assert.equal(freed, objs.size, `every geometry and material is freed (${freed} of ${objs.size})`);
+    assert.equal(freed, objs.size, `every geometry, material and texture is freed (${freed} of ${objs.size})`);
   }
 });

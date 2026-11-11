@@ -1,20 +1,23 @@
 // Scene type "planet_atmosphere": the sea and sky seen from the ground, or a planet with a see-through air shell.
 // Stage 3 (sky-blue video, scenes 1 and 7). Format: a plain script in the browser (it registers itself with window.KIT.timeline)
 // and module.exports in Node (the tests). The storyboard gives: the window and the set, the view ("ground" or "planet") and
-// the colours. Ground view: a large sea plane with a slow wave shimmer that flattens with distance, a hazy far horizon, and an
-// inside-facing sky dome whose zenith and horizon colours follow "sky.keys". Planet view: a sphere in the sea colour with a few
-// land patches, and an air shell a little larger whose rim glow follows "glow.keys".
-// The scene adds no lights: it uses the storyboard's lights (engine/lights.js). Its state is a function of time only, and the
+// the colours. Ground view: a lit, rippling sea in perspective (travelling waves, the sky reflected at grazing angles, glints of
+// the low sun), a far coast that is a piece of the Earth asset's own land, soft clouds in three depth layers that drift, and an
+// inside-facing sky dome with a haze at the horizon and a low sun; the dome's zenith and horizon colours follow "sky.keys".
+// Planet view: the Earth asset (assets/earth.js: a lit globe whose land is in its surface texture) with an air shell whose
+// rim glow follows "glow.keys".
+// The scene adds no lights: the planet uses the storyboard's lights (engine/lights.js); the sea, sky and clouds are shaded
+// by their own shaders (a sky does not take light the way a surface does). Its state is a function of time only, and the
 // randomness is seeded (KIT.math.hash). See kit/README.md ("Scene catalogue") and kit/schema/scenes/planet_atmosphere.schema.json.
 // This file keeps only the look of the scene.
 (function (root, factory) {
   const NODE = typeof module !== 'undefined' && !!module.exports;
   const api = NODE
-    ? factory(require('../engine/math.js'), require('../engine/anchors.js'), require('../engine/colors.js'))
-    : factory(root.KIT.math, root.KIT.anchors, root.KIT.colors);
+    ? factory(require('../engine/math.js'), require('../engine/anchors.js'), require('../engine/colors.js'), require('../assets/earth.js'))
+    : factory(root.KIT.math, root.KIT.anchors, root.KIT.colors, root.KIT.assets.earth);
   if (NODE) module.exports = api;
   else root.KIT.timeline.register(api);
-})(typeof window !== 'undefined' ? window : globalThis, function (M, anchors, colors) {
+})(typeof window !== 'undefined' ? window : globalThis, function (M, anchors, colors, earthAsset) {
   'use strict';
 
   const TYPE = 'planet_atmosphere';
@@ -172,145 +175,243 @@
     const made = [];                                   // every geometry, material and texture made here, freed by dispose()
     const geo = g => { made.push(g); return g; };
     const mat = m => { made.push(m); return m; };
+    const tex = x => { made.push(x); return x; };
 
-    // INTERNAL look (not per video). The sea: its size, its segments, and its wave (height, speed, and the distance at which
-    // the waves flatten out: full height up to WAVE_FLAT_NEAR, none beyond WAVE_FLAT_FAR).
-    // The sea is 240 units across, so its edge is 120 units from the middle. The haze below is already complete at 120 units
-    // (HAZE_FAR), so the edge is see-through and shows the sky's horizon colour, not a dull, lit strip.
-    const SEA_SIZE = 240, SEA_SEGMENTS = 120;
-    const WAVE_HEIGHT = .12, WAVE_SPEED = .9, WAVE_FLAT_NEAR = 8, WAVE_FLAT_FAR = 60;
-    // INTERNAL look: the wave bands. Each vertex's wave height (-1 trough to 1 crest) is put in 3 steps each way, so the crests
-    // are a lighter blue band and the troughs a darker one. The bands are weak within BAND_CALM_NEAR of the middle and full
-    // from BAND_FULL_NEAR on, so the sea under the camera (the bottom of the frame, where the captions are) stays calm.
-    const CREST_COLOUR = '#8fd3ff', TROUGH_COLOUR = '#0c3d66', CREST_MIX = .4, TROUGH_MIX = .5, BAND_CALM_NEAR = 3, BAND_FULL_NEAR = 10;
-    // INTERNAL look: the sea turns into the horizon colour and fades to see-through with distance (from HAZE_NEAR to HAZE_FAR),
-    // so the far horizon is soft and meets the sky dome's horizon colour.
-    const HAZE_NEAR = 30, HAZE_FAR = 120;
-    // INTERNAL look: the sky dome (its radius, its segments), the height (as a part of the radius) where the zenith colour is
-    // reached, and how fast the colour rises from the horizon (a power below 1 keeps the horizon band wider).
-    const DOME_RADIUS = 200, DOME_WIDE = 48, DOME_TALL = 24, DOME_FULL = .5, DOME_GRADIENT = .6;
-    // INTERNAL look: the planet (its radius, segments, surface, and its slow turn in radians per second), and the land patches
-    // (at most LAND_PATCHES; each is a seeded direction at least LAND_SPACING apart from the others, as unit vectors, so
-    // no two patches overlap; LAND_TRIES is how many seeded directions are tried; the patch's radius, its length and its
-    // thickness, and how far it sits into the surface).
-    const PLANET_RADIUS = 3, PLANET_WIDE = 64, PLANET_TALL = 48, PLANET_ROUGHNESS = .6, PLANET_SPIN = .08;
-    const LAND_PATCHES = 8, LAND_TRIES = 200, LAND_SPACING = .9, LAND_RADIUS = .6, LAND_LENGTH = 1.6, LAND_THICKNESS = .3, LAND_SURFACE = -.07;
-    // INTERNAL look: the air shell (its size against the planet), the glow's strength at full (glow v = 1), and its falloff
-    // outwards from the planet's edge (the power of the rim term). No haze over the disc: the shell is drawn from the inside
-    // (its back faces), so only the ring outside the planet's edge shows, and the planet's face is not tinted.
-    const AIR_SCALE = 1.14, GLOW_STRENGTH = 1.6, GLOW_POWER = 2.5;
-    // The rim's value at the planet's edge, for a camera a long way off: |dot(normal, view)| = sqrt(1 - 1/AIR_SCALE^2) there.
-    // The shader divides by it, so the rim is 1 at the planet's edge. The camera is 12 to 15 units away, not infinitely far,
-    // so this is an approximation; the shader clamps the value to 1.
-    const LIMB = Math.sqrt(1 - 1 / (AIR_SCALE * AIR_SCALE));
+    // INTERNAL look: which Earth. The planet view and the ground view's coast use the same seed, so the coast is a piece of the planet.
+    const EARTH_SEED = 1, PLANET_RADIUS = 3;
+    // INTERNAL look (ground view): the sea plane's size (large, so its far edge is beyond the camera's far plane); the sea's waves
+    // (6 sine waves; each: its wavelength in units, its height in units); how fast they travel (a part of deep-water speed);
+    // the distance from where a wave fades out, as a multiple of its wavelength (full up to LOD_NEAR times, gone by LOD_FAR times,
+    // so the far sea does not shimmer with noise); the sea haze (it turns to the sky's horizon colour from HAZE_NEAR to HAZE_FAR).
+    const SEA_SIZE = 1200, WAVE_SPEED = .7, LOD_NEAR = 6, LOD_FAR = 30, HAZE_NEAR = 80, HAZE_FAR = 260;
+    const WAVES = [[14, .2], [7.5, .12], [4.2, .09], [2.4, .055], [1.3, .035], [.7, .02]];
+    const WAVE_SUM = WAVES.reduce((s, w) => s + w[1], 0);
+    // INTERNAL look: the sky dome (radius, segments), where the zenith colour is reached (as a height, 0 to 1, of the dome's
+    // radius), how fast the colour rises from the horizon (a power below 1 keeps the horizon band wide), the horizon haze (how fast
+    // it fades upwards, how much of it), and the sun's disc, halo and wide glow. It stands low over the sea, left of straight ahead.
+    const DOME_RADIUS = 200, DOME_WIDE = 48, DOME_TALL = 32, DOME_FULL = .5, DOME_GRADIENT = .6, HAZE_FALL = 14, HAZE_AMOUNT = .55;
+    const SUN_AZIMUTH = -14, SUN_ELEVATION = 3.5, SUN_COLOUR = [1.0, .86, .55];
+    // INTERNAL look: the distant coast, a piece of the planet's surface (see assets/earth.js): its extent (x and z, in units), its
+    // grid, how many world units are one unit on the planet (so the coast's size on the sphere), the hills' height, and how much
+    // of the patch should be land (the seeded search keeps the first direction on the planet that is within that range).
+    const COAST_X = 260, COAST_Z0 = 80, COAST_Z1 = 250, COAST_WIDE = 200, COAST_TALL = 64, COAST_SCALE = .0026, COAST_HILL = 5;
+    const COAST_SHARE = [.22, .5];
+    // INTERNAL look: the clouds, in three depth layers (near, middle, far). Each: how many, the distance (z) range, the height (y)
+    // range, the size (width; the height is h times the width), the drift speed in units per second (all drift the same way; the
+    // nearer layers drift faster, so the layers slide over each other), and the opacity.
+    const CLOUD_LAYERS = [
+      { count: 4, z: [-62, -48], y: [17, 30], w: [16, 26], h: .4, speed: 1.5, opacity: .8 },
+      { count: 7, z: [-120, -100], y: [18, 34], w: [30, 46], h: .36, speed: .9, opacity: .74 },
+      { count: 9, z: [-190, -160], y: [12, 40], w: [50, 80], h: .32, speed: .5, opacity: .68 },
+    ];
+    const CLOUD_TEX_WIDE = 128, CLOUD_TEX_TALL = 64;
 
     const root = new THREE.Group();                    // the timeline puts the group at its set's x position
     let update;
 
     if (P.view === 'ground') {
-      // The sea: a flat plane in the x-z plane, its vertices moved each frame by a sum of three sine waves with seeded phases.
-      // The material is diffuse only (Lambert: no shine). A shiny material put a white glare on the sea and a grey band at the
-      // far edge (where the view is at a grazing angle), so the sea is lit like a matt surface and its colour comes from the bands.
-      const seaGeo = geo(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE, SEA_SEGMENTS, SEA_SEGMENTS));
-      seaGeo.rotateX(-Math.PI / 2);
-      const sp = seaGeo.attributes.position, n = sp.count;
-      // Each vertex has a colour and an alpha (4 values): the far sea fades out (see HAZE_NEAR), so the dome behind it shows through
-      // and the horizon is exactly the sky's colour. A lit surface would be darker than the unlit sky there.
-      const baseX = new Float32Array(n), baseZ = new Float32Array(n), seaRGBA = new Float32Array(n * 4);
-      for (let i = 0; i < n; i++) { baseX[i] = sp.getX(i); baseZ[i] = sp.getZ(i); }
-      seaGeo.setAttribute('color', new THREE.BufferAttribute(seaRGBA, 4));
-      root.add(new THREE.Mesh(seaGeo, mat(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, transparent: true }))));
+      // The sky colour as one function of a direction, in the shaders of the dome, the sea (its reflection and its far haze)
+      // and the coast's haze, so all of them agree at the horizon. Uniforms: the sky's two colours, the sun's direction and colour.
+      const SKY_GLSL = 'uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uSunDir; uniform vec3 uSunCol;\n' +
+        'vec3 skyColor(vec3 d) {\n' +
+        `  float y = max(d.y, 0.0); float g = pow(clamp(y / ${DOME_FULL.toFixed(2)}, 0.0, 1.0), ${DOME_GRADIENT.toFixed(2)});\n` +
+        '  vec3 c = mix(uHor, uZen, g);\n' +
+        `  c = mix(c, mix(uHor, vec3(1.0), 0.2), exp(-y * ${HAZE_FALL.toFixed(1)}) * ${HAZE_AMOUNT.toFixed(2)});\n` +
+        '  float s = max(dot(d, uSunDir), 0.0);\n' +
+        '  c += uSunCol * (pow(s, 5.0) * 0.1 + pow(s, 50.0) * 0.3 + pow(s, 700.0) * 0.5 + smoothstep(0.9995, 0.99985, s) * 0.9) * (1.0 - 0.6 * g);\n' +
+        '  return c;\n}\n';
+      const sunDir = new THREE.Vector3(Math.sin(SUN_AZIMUTH * Math.PI / 180) * Math.cos(SUN_ELEVATION * Math.PI / 180),
+        Math.sin(SUN_ELEVATION * Math.PI / 180), -Math.cos(SUN_AZIMUTH * Math.PI / 180) * Math.cos(SUN_ELEVATION * Math.PI / 180));
+      const skyU = {
+        uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() },
+        uSunDir: { value: sunDir }, uSunCol: { value: new THREE.Vector3(...SUN_COLOUR) },
+      };
 
-      // The sky dome: the inside of a big sphere, its vertex colours set each frame from the horizon colour (at the bottom
-      // edge) to the zenith colour (at the top). The colour is not lit, because a sky does not take light the way a surface does.
-      const domeGeo = geo(new THREE.SphereGeometry(DOME_RADIUS, DOME_WIDE, DOME_TALL));
-      const dp = domeGeo.attributes.position, dn = dp.count;
-      const domeF = new Float32Array(dn), domeRGB = new Float32Array(dn * 3);
-      for (let i = 0; i < dn; i++) domeF[i] = Math.pow(M.clamp(dp.getY(i) / (DOME_RADIUS * DOME_FULL)), DOME_GRADIENT);
-      domeGeo.setAttribute('color', new THREE.BufferAttribute(domeRGB, 3));
-      root.add(new THREE.Mesh(domeGeo, mat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false }))));
+      // The sky dome: the inside of a big sphere, drawn first, over everything drawn before it (the background stars, which must
+      // not show through a daytime sky) and under everything else (render order 1; the sea, coast and clouds come after).
+      const dome = new THREE.Mesh(geo(new THREE.SphereGeometry(DOME_RADIUS, DOME_WIDE, DOME_TALL)), mat(new THREE.ShaderMaterial({
+        uniforms: skyU, side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+        vertexShader: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: SKY_GLSL + 'varying vec3 vP;\nvoid main() { gl_FragColor = vec4(skyColor(normalize(vP - cameraPosition)), 1.0);\n#include <colorspace_fragment>\n}',
+      })));
+      dome.renderOrder = 1;
+      dome.frustumCulled = false;
+      root.add(dome);
+
+      // The sea: a big flat plane. The waves are not geometry: the fragment shader adds 6 travelling sine waves (seeded phases and
+      // directions) to get the surface's slope at each pixel, and lights it from that slope: a darker body colour, lighter
+      // water on the crests, the sky reflected more and more at grazing angles (fresnel), and the sun's glints on the wave faces
+      // that catch it. Waves fade out with distance (in wavelengths), and far away the sea turns into the horizon colour.
+      const waveU = [], phaseU = [];
+      WAVES.forEach((w, i) => {
+        const ang = (hash(10 + i) - .5) * 2.2 + (i % 2 ? .5 : -.5);       // directions spread around straight ahead
+        waveU.push(new THREE.Vector4(Math.sin(ang), Math.cos(ang), 2 * Math.PI / w[0], w[1]));
+        phaseU.push(hash(20 + i) * 6.28);
+      });
+      const seaMat = mat(new THREE.ShaderMaterial({
+        uniforms: { ...skyU, uTime: { value: 0 }, uSea: { value: new THREE.Color(P.sea) }, uW: { value: waveU }, uPhi: { value: phaseU } },
+        transparent: true, depthWrite: true, toneMapped: false,
+        vertexShader: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: SKY_GLSL + 'uniform float uTime; uniform vec3 uSea; uniform vec4 uW[6]; uniform float uPhi[6]; varying vec3 vP;\n' +
+          'void main() {\n' +
+          '  vec3 toCam = cameraPosition - vP; float d = length(toCam); vec3 V = toCam / d;\n' +
+          '  float h = 0.0; vec2 grad = vec2(0.0);\n' +
+          '  for (int i = 0; i < 6; i++) {\n' +
+          '    float k = uW[i].z; float wl = 6.2831853 / k;\n' +
+          `    float lod = 1.0 - smoothstep(wl * ${LOD_NEAR.toFixed(1)}, wl * ${LOD_FAR.toFixed(1)}, d);\n` +
+          `    float ph = k * (uW[i].x * vP.x + uW[i].y * vP.z) + sqrt(9.8 * k) * ${WAVE_SPEED.toFixed(2)} * uTime + uPhi[i];\n` +
+          '    float a = uW[i].w * lod; h += a * sin(ph); grad += a * k * cos(ph) * uW[i].xy;\n' +
+          '  }\n' +
+          `  float hn = h / ${WAVE_SUM.toFixed(3)};\n` +
+          '  vec3 n = normalize(vec3(-grad.x, 1.0, -grad.y));\n' +
+          '  float F = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);\n' +
+          '  vec3 R = reflect(-V, n); R.y = abs(R.y);\n' +
+          '  vec3 refl = skyColor(R);\n' +
+          '  float crest = smoothstep(0.1, 0.8, hn);\n' +
+          '  vec3 body = mix(uSea * 0.5, uSea * 1.15 + vec3(0.02, 0.07, 0.06), crest);\n' +
+          '  vec3 Ls = normalize(vec3(uSunDir.x * 0.5, 0.8, uSunDir.z * 0.5));\n' +
+          '  body *= 0.55 + 0.6 * max(dot(n, Ls), 0.0);\n' +
+          '  vec3 col = mix(body, refl, F);\n' +
+          '  col += uSunCol * pow(max(dot(R, uSunDir), 0.0), 220.0) * 1.1;\n' +
+          '  vec3 far = skyColor(normalize(vec3(-toCam.x, 0.015, -toCam.z)));\n' +
+          `  col = mix(col, far, smoothstep(${HAZE_NEAR.toFixed(1)}, ${HAZE_FAR.toFixed(1)}, d));\n` +
+          '  gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
+      }));
+      const sea = new THREE.Mesh(geo(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE, 1, 1).rotateX(-Math.PI / 2)), seaMat);
+      sea.renderOrder = 2;
+      sea.frustumCulled = false;
+      root.add(sea);
+
+      // The distant coast: a patch of the planet's own surface (the same land shapes and colours as the Earth asset), laid out
+      // as hills along the far horizon. A seeded search picks a spot on the planet where about a third of the patch is land,
+      // so there is a real shoreline across the view. The hills are lit once (shaded by the sun's direction) and hazed in the shader.
+      const earthField = earthAsset.makeLandField(EARTH_SEED);
+      let centre = null;
+      const tangents = c => {
+        const up = Math.abs(c.y) < .9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        const ex = new THREE.Vector3().crossVectors(up, c).normalize(), ez = new THREE.Vector3().crossVectors(c, ex).normalize();
+        return { ex, ez };
+      };
+      const at = (c, ex, ez, x, z) => c.clone().addScaledVector(ex, x * COAST_SCALE).addScaledVector(ez, z * COAST_SCALE).normalize();
+      for (let k = 0; k < 120 && centre === null; k++) {
+        const th = hash(500 + k * 2) * 2 * Math.PI, cp = 1.6 * hash(501 + k * 2) - .8, sp = Math.sqrt(1 - cp * cp);
+        const c = new THREE.Vector3(sp * Math.cos(th), cp, sp * Math.sin(th));
+        const { ex, ez } = tangents(c);
+        let land = 0, count = 0;
+        for (let i = 0; i < 26; i++) {
+          for (let j = 0; j < 9; j++) {
+            const q = at(c, ex, ez, -COAST_X + 2 * COAST_X * i / 25, -(COAST_Z0 + (COAST_Z1 - COAST_Z0) * j / 8));
+            if (earthField.height(q.x, q.y, q.z) > 0) land++;
+            count++;
+          }
+        }
+        const frac = land / count;
+        if (frac >= COAST_SHARE[0] && frac <= COAST_SHARE[1]) centre = c;
+      }
+      if (centre === null) centre = new THREE.Vector3(.3, .4, .86).normalize();      // not expected: a fixed spot on the planet
+      const { ex, ez } = tangents(centre);
+      const nx = COAST_WIDE + 1, nz = COAST_TALL + 1;
+      const cp = new Float32Array(nx * nz * 3), cc = new Float32Array(nx * nz * 3), ca = new Float32Array(nx * nz);
+      const hgt = new Float32Array(nx * nz), cr = [0, 0, 0];
+      const lin = v => Math.pow(v / 255, 2.2);
+      const landColour = P.land === null ? colors.parseColor(DEFAULT.land) : P.land;
+      for (let j = 0; j < nz; j++) {
+        for (let i = 0; i < nx; i++) {
+          const x = -COAST_X + 2 * COAST_X * i / COAST_WIDE, z = -(COAST_Z0 + (COAST_Z1 - COAST_Z0) * j / COAST_TALL);
+          const q = at(centre, ex, ez, x, z), h = earthField.height(q.x, q.y, q.z), p = j * nx + i;
+          const up = h > 0 ? Math.pow(Math.min(h / .5, 1.6), .9) * COAST_HILL : -1;
+          hgt[p] = up;
+          cp[3 * p] = x; cp[3 * p + 1] = h > 0 ? Math.max(.03, up) : -1; cp[3 * p + 2] = z;
+          earthField.colourAt(h, q.x, q.y, q.z, P.sea, landColour, cr);
+          cc[3 * p] = lin(cr[0]); cc[3 * p + 1] = lin(cr[1]); cc[3 * p + 2] = lin(cr[2]);
+          ca[p] = M.seg(h, -.004, .012);
+        }
+      }
+      // Shade the hills: the slope towards the sun makes a face brighter or darker.
+      const toSun = new THREE.Vector3(sunDir.x, .55, sunDir.z).normalize(), nl = new THREE.Vector3();
+      const stepX = 2 * COAST_X / COAST_WIDE, stepZ = (COAST_Z1 - COAST_Z0) / COAST_TALL;
+      for (let j = 0; j < nz; j++) {
+        for (let i = 0; i < nx; i++) {
+          const p = j * nx + i, l = hgt[j * nx + Math.max(i - 1, 0)], r = hgt[j * nx + Math.min(i + 1, nx - 1)];
+          const f = hgt[Math.max(j - 1, 0) * nx + i], b = hgt[Math.min(j + 1, nz - 1) * nx + i];
+          // row j + 1 is farther away (more negative z), so the slope along z is (f - b) over two steps
+          nl.set(-(r - l) / (2 * stepX), 1, -(f - b) / (2 * stepZ)).normalize();
+          const lit = M.clamp(.8 + .6 * nl.dot(toSun), .5, 1.3);
+          cc[3 * p] *= lit; cc[3 * p + 1] *= lit; cc[3 * p + 2] *= lit;
+        }
+      }
+      const coastGeo = geo(new THREE.BufferGeometry());
+      coastGeo.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+      coastGeo.setAttribute('aCol', new THREE.BufferAttribute(cc, 3));
+      coastGeo.setAttribute('aAlpha', new THREE.BufferAttribute(ca, 1));
+      const idx = [];
+      for (let j = 0; j < nz - 1; j++) {
+        for (let i = 0; i < nx - 1; i++) {
+          const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+      coastGeo.setIndex(idx);
+      const coast = new THREE.Mesh(coastGeo, mat(new THREE.ShaderMaterial({
+        uniforms: skyU, transparent: true, depthWrite: true, side: THREE.DoubleSide, toneMapped: false,
+        vertexShader: 'attribute vec3 aCol; attribute float aAlpha; varying vec3 vC; varying float vA; varying vec3 vP;\n' +
+          'void main() { vC = aCol; vA = aAlpha; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: SKY_GLSL + 'varying vec3 vC; varying float vA; varying vec3 vP;\n' +
+          'void main() { vec3 toP = vP - cameraPosition; float d = length(toP);\n' +
+          '  vec3 sky = skyColor(normalize(vec3(toP.x, 0.015, toP.z)));\n' +
+          '  float hz = smoothstep(40.0, 260.0, d) * 0.9;\n' +
+          '  gl_FragColor = vec4(mix(vC, sky, hz), vA);\n#include <colorspace_fragment>\n}',
+      })));
+      coast.renderOrder = 3;
+      coast.frustumCulled = false;
+      root.add(coast);
+
+      // The clouds: soft flat cards with a seeded cloud picture, in three depth layers. Each card drifts sideways along a long
+      // loop (its position is a function of the time only; the loop is wider than the view, so the wrap is never seen). Cards face
+      // +z, the camera's side, and the camera sees the layers at an angle as it moves, so they slide over each other.
+      const cloudTexs = [0, 1, 2, 3].map(k => tex(cloudTexture(THREE, 700 + k * 17, CLOUD_TEX_WIDE, CLOUD_TEX_TALL)));
+      const cardGeo = geo(new THREE.PlaneGeometry(1, 1));
+      const clouds = [];
+      CLOUD_LAYERS.forEach((L, li) => {
+        const span = 2 * (Math.abs((L.z[0] + L.z[1]) / 2) + 40);
+        for (let k = 0; k < L.count; k++) {
+          const s = li * 100 + k * 7;
+          const m = mat(new THREE.MeshBasicMaterial({ map: cloudTexs[(li + k) % cloudTexs.length], transparent: true, depthWrite: false,
+            fog: false, toneMapped: false, opacity: L.opacity }));
+          const w = L.w[0] + hash(s + 1) * (L.w[1] - L.w[0]);
+          const mesh = new THREE.Mesh(cardGeo, m);
+          mesh.scale.set(w * (hash(s + 5) < .5 ? -1 : 1), w * L.h, 1);
+          mesh.renderOrder = 4 + (CLOUD_LAYERS.length - 1 - li);           // far layer first, then the nearer ones
+          mesh.frustumCulled = false;
+          mesh.position.set(0, L.y[0] + hash(s + 2) * (L.y[1] - L.y[0]), L.z[0] + hash(s + 3) * (L.z[1] - L.z[0]));
+          root.add(mesh);
+          clouds.push({ mesh, x0: hash(s + 4) * span, span, speed: L.speed });
+        }
+      });
 
       const keys = P.sky.map(k => ({ t: k.t, zen: new THREE.Color(k.zenith), hor: new THREE.Color(k.horizon) }));
-      const seaBase = new THREE.Color(P.sea), zenNow = new THREE.Color(), horNow = new THREE.Color(), tmp = new THREE.Color();
-      const crest = new THREE.Color(CREST_COLOUR), trough = new THREE.Color(TROUGH_COLOUR);
-      const ph = [hash(1) * 6.28, hash(2) * 6.28, hash(3) * 6.28];   // the wave phases (seeded, fixed for the scene)
+      const white = new THREE.Color(0xffffff), tint = new THREE.Color();
       update = t => {
         const s = around(keys, t);
-        zenNow.copy(keys[s.a].zen).lerp(keys[s.b].zen, s.w);
-        horNow.copy(keys[s.a].hor).lerp(keys[s.b].hor, s.w);
-        for (let i = 0; i < dn; i++) {
-          tmp.copy(horNow).lerp(zenNow, domeF[i]);
-          domeRGB[3 * i] = tmp.r; domeRGB[3 * i + 1] = tmp.g; domeRGB[3 * i + 2] = tmp.b;
+        skyU.uZen.value.copy(keys[s.a].zen).lerp(keys[s.b].zen, s.w);
+        skyU.uHor.value.copy(keys[s.a].hor).lerp(keys[s.b].hor, s.w);
+        seaMat.uniforms.uTime.value = t;
+        tint.copy(skyU.uHor.value).lerp(white, .75);
+        for (const c of clouds) {
+          c.mesh.position.x = ((c.x0 + c.speed * t) % c.span + c.span) % c.span - c.span / 2;
+          c.mesh.material.color.copy(tint);
         }
-        domeGeo.attributes.color.needsUpdate = true;
-        for (let i = 0; i < n; i++) {
-          const x = baseX[i], z = baseZ[i], d = Math.hypot(x, z);
-          const amp = WAVE_HEIGHT * (1 - M.seg(d, WAVE_FLAT_NEAR, WAVE_FLAT_FAR));
-          const wave = (Math.sin(x * .45 + t * WAVE_SPEED + ph[0]) + .6 * Math.sin(z * .7 - t * .7 + ph[1]) +
-            .4 * Math.sin((x + z) * 1.3 + t * 1.3 + ph[2])) / 2;     // -1 (trough) to 1 (crest) at most
-          sp.setY(i, amp * wave);
-          // The band: the wave height in 3 steps each way, weaker near the camera (see BAND_CALM_NEAR).
-          const band = Math.round(wave * 3) / 3, near = M.seg(d, BAND_CALM_NEAR, BAND_FULL_NEAR);
-          tmp.copy(seaBase).lerp(crest, Math.max(band, 0) * CREST_MIX * near).lerp(trough, Math.max(-band, 0) * TROUGH_MIX * near);
-          const haze = M.seg(d, HAZE_NEAR, HAZE_FAR);
-          tmp.lerp(horNow, haze);
-          seaRGBA[4 * i] = tmp.r; seaRGBA[4 * i + 1] = tmp.g; seaRGBA[4 * i + 2] = tmp.b; seaRGBA[4 * i + 3] = 1 - haze;
-        }
-        sp.needsUpdate = true;
-        seaGeo.attributes.color.needsUpdate = true;
-        seaGeo.computeVertexNormals();
       };
     } else {
-      // The planet: a sphere in the sea colour, with land patches. Each patch is a flat oval placed on the surface at a seeded
-      // direction and turned to lie along it. The planet turns slowly, so the patches move.
-      const planetGroup = new THREE.Group();
-      root.add(planetGroup);
-      planetGroup.add(new THREE.Mesh(geo(new THREE.SphereGeometry(PLANET_RADIUS, PLANET_WIDE, PLANET_TALL)),
-        mat(new THREE.MeshStandardMaterial({ color: P.sea, roughness: PLANET_ROUGHNESS }))));
-      const landGeo = geo(new THREE.SphereGeometry(LAND_RADIUS, 24, 16));
-      landGeo.scale(LAND_LENGTH, 1, LAND_THICKNESS);
-      // The land is a matt (Lambert) material, not Standard, so it has no shine. This lowers the pale sheen on the patches a little.
-      const landMat = mat(new THREE.MeshLambertMaterial({ color: P.land }));
-      // The seeded directions: a try is kept only if it is at least LAND_SPACING from every patch kept so far, so the patches
-      // do not overlap. At most LAND_PATCHES are kept.
-      const dirs = [];
-      for (let k = 0; k < LAND_TRIES && dirs.length < LAND_PATCHES; k++) {
-        const theta = hash(k * 2 + 1) * 2 * Math.PI, cosPhi = 2 * hash(k * 2 + 2) - 1, sinPhi = Math.sqrt(1 - cosPhi * cosPhi);
-        const dir = new THREE.Vector3(sinPhi * Math.cos(theta), cosPhi, sinPhi * Math.sin(theta));
-        if (dirs.every(d => d.distanceTo(dir) >= LAND_SPACING)) dirs.push(dir);
-      }
-      for (const dir of dirs) {
-        const patch = new THREE.Mesh(landGeo, landMat);
-        patch.position.copy(dir).multiplyScalar(PLANET_RADIUS + LAND_SURFACE);
-        patch.lookAt(patch.position.clone().add(dir));    // its flat side (z) faces out, along the surface normal
-        planetGroup.add(patch);
-      }
-
-      // The air shell: a see-through sphere a little larger than the planet, drawn from the inside (BackSide). The planet
-      // hides the far side of the shell, so only the ring outside the planet's edge shows, and it is brightest at the edge
-      // (the rim) and falls off outwards. The colour is added on top (additive). The strength is set each frame from "glow".
+      // The planet: the Earth asset (a lit globe with its land in the surface texture), with its air shell. The planet turns
+      // slowly. The glow's strength comes from "glow.keys" and goes to the asset as its air strength.
+      const earth = earthAsset.makeEarth(THREE, { radius: PLANET_RADIUS, sea: P.sea, land: P.land, seed: EARTH_SEED, airColour: P.glow.colour });
+      root.add(earth.group);
+      made.push(earth);
       const glowKeys = P.glow.keys;
-      const shellMat = mat(new THREE.ShaderMaterial({
-        uniforms: { uColor: { value: new THREE.Color(P.glow.colour) }, uStrength: { value: 0 }, uLimb: { value: LIMB } },
-        side: THREE.BackSide,
-        vertexShader: 'varying vec3 vN; varying vec3 vV;\n' +
-          'void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); ' +
-          'vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-        fragmentShader: 'uniform vec3 uColor; uniform float uStrength; uniform float uLimb; varying vec3 vN; varying vec3 vV;\n' +
-          'void main() { float f = clamp(abs(dot(normalize(vN), normalize(vV))) / uLimb, 0.0, 1.0); ' +
-          'float rim = pow(f, ' + GLOW_POWER + '); ' +
-          'float a = clamp(rim * uStrength, 0.0, 1.0);\n' +
-          'gl_FragColor = vec4(uColor, a);\n#include <colorspace_fragment>\n}',
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
-      }));
-      const shell = new THREE.Mesh(geo(new THREE.SphereGeometry(PLANET_RADIUS * AIR_SCALE, PLANET_WIDE, PLANET_TALL)), shellMat);
-      root.add(shell);
       update = t => {
-        planetGroup.rotation.y = PLANET_SPIN * t;
         const s = around(glowKeys, t);
-        const v = M.lerp(glowKeys[s.a].v, glowKeys[s.b].v, s.w);
-        shell.visible = v > .01;
-        shellMat.uniforms.uStrength.value = v * GLOW_STRENGTH;
+        earth.update(t, M.lerp(glowKeys[s.a].v, glowKeys[s.b].v, s.w));
       };
     }
 
@@ -319,6 +420,28 @@
       update(t) { update(t); },
       dispose() { for (const x of made) x.dispose(); },
     };
+  }
+
+  // A soft cloud picture (RGBA bytes as a DataTexture): a cloud shape from seeded noise, flat underneath and rounded on top,
+  // brighter on its top and a little grey-blue underneath (the card's colour then tints it). Seeded, no canvas.
+  function cloudTexture(THREE, seed, w, h) {
+    const data = new Uint8Array(w * h * 4);
+    for (let j = 0; j < h; j++) {
+      const v = (j + .5) / h;                                  // 0 = the bottom row
+      for (let i = 0; i < w; i++) {
+        const u = (i + .5) / w, ex = (u - .5) * 2, ey = (v - .3) * 1.7;
+        const blob = 1 - (ex * ex * .9 + (ey > 0 ? ey * ey : ey * ey * 6));
+        const n = earthAsset.fbm(seed, u * 5, v * 3, 0, 4) - .5;
+        const a = M.sstep((blob + n * .9 - .12) / .55) * M.sstep(v / .12);
+        const shade = .72 + .28 * M.sstep((v - .1) / .6);
+        const p = 4 * (j * w + i);
+        data[p] = data[p + 1] = data[p + 2] = Math.round(255 * shade); data[p + 3] = Math.round(255 * a);
+      }
+    }
+    const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+    t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = false; t.needsUpdate = true;
+    return t;
   }
 
   return { type: TYPE, schema, plan, build, PlanetError };

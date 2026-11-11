@@ -186,7 +186,7 @@
     {"text": "your", "start": 53.94, "end": 54.1},
     {"text": "mind.", "start": 54.1, "end": 54.3}
   ],
-  "stars": false,
+  "stars": true,
   "chapter_tags": false,
   "sets": {"A": 0, "S": 8, "L": 16, "T": 24, "P": 32},
   "chapters": [
@@ -266,14 +266,14 @@
         "background": "#000005"
       }
     ],
-    "fog": false
+    "fog": {"near": 26, "far": 120}
   },
   "camera": {
     "mode": "named",
     "view": {"height": 1, "shift": 0.03},
-    "start": {"at": {"time": 0}, "set": "A", "pos": [0, 1.5, 7], "target": [0, 1.6, -30]},
+    "start": {"at": {"time": 0}, "set": "A", "pos": [-4.5, 1.2, 6.5], "target": [-1.5, 1.7, -30]},
     "segments": [
-      {"shot": "hold", "to": {"word": "What"}},
+      {"shot": "drift", "offset": [5, 0.3, -1.5], "ease": "linear", "to": {"word": "What"}},
       {
         "shot": "push_in",
         "target": [0, 1.6, -6],
@@ -384,7 +384,7 @@
           "keys": [
             {"at": {"time": 0}, "zenith": "#2f6fc4", "horizon": "#bfe0f5"},
             {"at": {"word": "blue", "occ": 2, "edge": "start"}, "zenith": "#2f6fc4", "horizon": "#bfe0f5"},
-            {"at": {"word": "alien", "edge": "start"}, "zenith": "#7fb83a", "horizon": "#e6ef8a"}
+            {"at": {"word": "alien", "edge": "start"}, "zenith": "#1f5a52", "horizon": "#4f9a82"}
           ]
         }
       }
