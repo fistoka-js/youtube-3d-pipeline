@@ -235,7 +235,7 @@
         "key": {"colour": "#e8f4ff", "intensity": 1.2},
         "rim": {"colour": "#66aaff", "intensity": 0.8},
         "ambient": 0.5,
-        "background": "#03050b"
+        "background": "#0a0d12"
       },
       {
         "at": {"word": "Blue", "occ": 3},
@@ -249,7 +249,7 @@
         "key": {"colour": "#e8f4ff", "intensity": 1.2},
         "rim": {"colour": "#66aaff", "intensity": 0.8},
         "ambient": 0.5,
-        "background": "#03050b"
+        "background": "#020a1c"
       },
       {
         "at": {"word": "That's", "occ": 2, "offset": -0.01},
@@ -301,17 +301,18 @@
       {
         "shot": "cut",
         "set": "L",
-        "target": [0, -0.1, 0],
-        "distance": 10.2,
-        "height": 0.9,
-        "azimuth": 0,
+        "target": [0, -0.6, 0],
+        "distance": 6,
+        "height": -0.3,
+        "azimuth": -30,
         "to": {"word": "When"}
       },
       {
         "shot": "orbit",
-        "target": [0, -0.1, 0],
-        "angle": 25,
-        "height": 0.9,
+        "target": [0, -0.6, 0],
+        "angle": 40,
+        "height": 0.2,
+        "ease": "fly",
         "to": {"word": "Blue", "occ": 3, "offset": -0.1}
       },
       {
@@ -327,14 +328,20 @@
       {
         "shot": "cut",
         "set": "P",
-        "target": [0, -0.1, 0],
-        "distance": 10.2,
-        "height": 0.9,
-        "azimuth": 0,
+        "target": [0, 0.3, 0],
+        "distance": 12,
+        "height": 2.4,
+        "azimuth": 25,
         "to": {"word": "Think"}
       },
-      {"shot": "drift", "offset": [0, -0.15, 0], "to": {"word": "Red", "occ": 2}},
-      {"shot": "push_in", "target": [0, -0.4, 0], "distance": 9.6, "ease": "fly", "to": {"word": "so", "occ": 2}},
+      {"shot": "orbit", "target": [0, 0.3, 0], "angle": -30, "height": 1.6, "ease": "fly", "to": {"word": "Red", "occ": 2}},
+      {
+        "shot": "orbit",
+        "target": [0, 0.3, 0],
+        "angle": -16,
+        "height": 1.2,
+        "to": {"word": "That's", "occ": 2, "offset": -0.11}
+      },
       {
         "shot": "cut",
         "set": "S",
@@ -438,14 +445,16 @@
       "window": {"from": {"word": "When"}, "to": {"word": "Blue", "occ": 3}},
       "set": "L",
       "params": {
-        "molecules": {"count": 120, "box": [3.4, 6, 3.2], "colour": "#4f6786"},
+        "molecules": {"count": 32, "box": [3.8, 3.6, 3.6], "colour": "#8a9ab0", "radius": 0.2, "vibrate": 0.04, "far": 140},
+        "backdrop": {"colour": "#3b4656", "strength": 0.25},
         "photons": [
           {
             "colour": "#ffffff",
-            "count": 60,
+            "count": 46,
             "window": {"from": {"word": "When"}, "to": {"word": "in", "occ": 2}},
             "scatter": 0.6,
             "bounces": 3,
+            "spread": 0.45,
             "brightness": 0.55
           },
           {
@@ -485,15 +494,16 @@
       "window": {"from": {"word": "Think"}, "to": {"word": "That's", "occ": 2, "offset": -0.01}},
       "set": "P",
       "params": {
-        "molecules": {"count": 120, "box": [3.4, 6, 3.2], "colour": "#4f6786"},
+        "molecules": {"count": 300, "box": [7.2, 8.6, 5], "colour": "#5b78a3", "radius": 0.1, "far": 260},
+        "backdrop": {"colour": "#173a7a", "strength": 0.4},
         "photons": [
           {
             "wavelength": 0,
-            "count": 90,
-            "window": {"from": {"word": "Think"}, "to": {"word": "through", "edge": "end"}},
-            "scatter": 0.9,
+            "count": 120,
+            "window": {"from": {"word": "Think", "offset": -1.5}, "to": {"word": "through", "edge": "end"}},
+            "scatter": 0.95,
             "bounces": 6,
-            "speed": 4.5
+            "speed": 5
           },
           {
             "wavelength": 1,
@@ -503,13 +513,13 @@
             "bounces": 2,
             "speed": 7,
             "spread": 0,
-            "brightness": 2
+            "brightness": 2.5
           }
         ],
         "flood": {
           "colour": "#3a8cff",
           "window": {"from": {"word": "bounces"}, "to": {"word": "sky", "occ": 3, "edge": "end"}},
-          "strength": 0.5
+          "strength": 0.6
         }
       }
     },

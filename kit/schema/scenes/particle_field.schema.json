@@ -20,6 +20,9 @@
     },
     "flood": {
       "$ref": "#/$defs/flood"
+    },
+    "backdrop": {
+      "$ref": "#/$defs/backdrop"
     }
   },
   "$defs": {
@@ -115,6 +118,16 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.3
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.03,
+          "maximum": 0.4
+        },
+        "far": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
         }
       }
     },
@@ -235,6 +248,20 @@
         },
         "window": {
           "$ref": "#/$defs/window"
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "backdrop": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/colour"
         },
         "strength": {
           "type": "number",

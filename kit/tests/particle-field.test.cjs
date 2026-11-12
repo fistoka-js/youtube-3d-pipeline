@@ -1,5 +1,6 @@
 // Scene type particle_field (kit/template/scenes/particle_field.js): its schema, its refusals, its anchors, and its look (the
-// molecules, the photons and their trails and scatter, the beams, the flashes, the flood, time-only state, dispose). The three.js
+// molecules, the far molecules, the photons and their trails and scatter, the beams, the flashes and halos, the flood, the
+// backdrop, the shader additions, time-only state, dispose), and the story in the real sky-blue storyboard. The three.js
 // is the real one (kit/vendor). No browser needed. Run with: node --test tests/particle-field.test.cjs   (from the kit folder)
 'use strict';
 
@@ -52,7 +53,7 @@ test('the module registers as particle_field, with a schema and a build function
   assert.equal(mod.type, 'particle_field');
   assert.equal(typeof mod.build, 'function');
   assert.equal(typeof mod.schema, 'object');
-  assert.equal(mod.PHOTON_SAMPLES, 46, 'each photon is drawn as 46 glow points (its head and its trail)');
+  assert.equal(mod.PHOTON_SAMPLES, 91, 'each photon is drawn as 91 glow points (its head and its trail, .005 s apart)');
 });
 
 test('kit/schema/scenes/particle_field.schema.json is the same object as the module schema', () => {
@@ -154,7 +155,7 @@ test('plan refuses each mistake with a message that names the scene and the para
   });
 });
 
-test('the defaults: count 30, speed 6, scatter .5, bounces 3, spread 1, brightness 1 for a photon group; 120 molecules in a 5.2 x 3.2 x 3.2 box, colour #2f3c4d; no flood', () => {
+test('the defaults: count 30, speed 6, scatter .5, bounces 3, spread 1, brightness 1 for a photon group; 120 molecules in a 5.2 x 3.2 x 3.2 box, colour #2f3c4d, radius .08, 120 far molecules; backdrop #2a3a52 at .5; no flood', () => {
   const P = mod.plan({ photons: [{ colour: '#ffffff', window: W(0, 1) }] }, SB.words, LABEL);
   assert.deepEqual(P.photons[0], {
     colour: colors.parseColor('#ffffff'), wavelength: null, from: 0, to: 1, count: 30, speed: 6, scatter: 0.5, bounces: 3,
@@ -164,6 +165,9 @@ test('the defaults: count 30, speed 6, scatter .5, bounces 3, spread 1, brightne
   assert.deepEqual(P.molecules.box, [5.2, 3.2, 3.2]);
   assert.equal(P.molecules.colour, colors.parseColor('#2f3c4d'));
   assert.equal(P.molecules.vibrate, 0.03);
+  assert.equal(P.molecules.radius, 0.08);
+  assert.equal(P.molecules.far, 120);
+  assert.deepEqual(P.backdrop, { colour: colors.parseColor('#2a3a52'), strength: 0.5 });
   assert.equal(P.flood, null);
 });
 
@@ -213,15 +217,20 @@ test('timeline: scene 3 sits at set L (x = 80) and scene 5 at set P (x = 160); e
 function made(THREE, params) {
   return mod.build(params, { THREE, words: SB.words, label: LABEL });
 }
-// The parts of a built scene: its instanced molecules, its Points objects (photons first, then flashes), its beams (one per
-// photon group, named "beam") and its flood (named "flood").
+// The parts of a built scene, each found by its name: the instanced molecules ("molecules"), the far molecules ("far"), the
+// halos ("halos"), the Points objects (points[0] is "photons", points[1] is "flashes"), its beams (one per photon group,
+// named "beam"), its flood ("flood") and its backdrop ("backdrop").
 function parts(group) {
-  const out = { molecules: null, points: [], flood: null, beams: [] };
+  const out = { molecules: null, far: null, halos: null, points: [null, null], flood: null, beams: [], backdrop: null };
   group.traverse(o => {
-    if (o.isInstancedMesh) out.molecules = o;
-    else if (o.isPoints) out.points.push(o);
+    if (o.isInstancedMesh && o.name === 'molecules') out.molecules = o;
+    else if (o.isInstancedMesh && o.name === 'far') out.far = o;
+    else if (o.isInstancedMesh && o.name === 'halos') out.halos = o;
+    else if (o.isPoints && o.name === 'photons') out.points[0] = o;
+    else if (o.isPoints && o.name === 'flashes') out.points[1] = o;
     else if (o.isMesh && o.name === 'flood') out.flood = o;
     else if (o.isMesh && o.name === 'beam') out.beams.push(o);
+    else if (o.isMesh && o.name === 'backdrop') out.backdrop = o;
   });
   return out;
 }
@@ -267,7 +276,7 @@ test('the molecules must fit: a count the box cannot hold is refused at build, w
   });
 });
 
-test('photons: the count is the storyboard count (12 points each: head and trail), and none is shown before the first start time', async () => {
+test('photons: the count is the storyboard count (91 points each: head and trail), and none is shown before the first start time', async () => {
   const THREE = await loadThree();
   const g = made(THREE, P3_OK);
   const p = parts(g.group);
@@ -324,7 +333,7 @@ test('brightness scales a photon group: brightness 2 gives twice the colour of b
 test('the trail: the head is the brightest point of a photon, and each point further back is dimmer (a streak shows the direction)', async () => {
   const THREE = await loadThree();
   // 40 photons, no scatter, so each photon is a straight line (6 units, 1 s). Photon 0 starts at 0.0125 s and is fully faded in
-  // from 0.2625 s; at 0.6 s its trail reaches back to 0.15 s, so only its last twelve trail points (0.26 to 0.15 s) are still
+  // from 0.2625 s; at 0.6 s its trail reaches back to 0.15 s, so only its trail points from 0.26 back to 0.15 s are still
   // fading in. Each point further back is dimmer mainly because the trail's brightness falls as the square of the share of the
   // trail left.
   const g = made(THREE, { molecules: { count: 40, box: [5.2, 3.2, 3.2], vibrate: 0 },
@@ -460,53 +469,80 @@ test('the flood: a glow in its colour that grows over its window (zero before, f
   none.dispose();
 });
 
-test('time-only state: a frame drawn cold equals the same frame drawn after other frames (photons, trails, molecules, flashes, beams, flood)', async () => {
+// The real sky-blue storyboard's two particle_field scenes (scenes[3] and scenes[5]): they use the optional look fields
+// (molecules.radius and far, backdrop), so the time-only, dispose and story checks below run with those fields on.
+const REAL = loadStoryboard(path.join(KIT, 'storyboards', 'sky-blue', 'storyboard.json')).data;
+const REAL3 = REAL.scenes[3], REAL5 = REAL.scenes[5];
+const realBuild = (THREE, params) => mod.build(params, { THREE, words: REAL.words, label: LABEL });
+
+test('time-only state: a frame drawn cold equals the same frame drawn after other frames (photons, trails, molecules, halos, flashes, beams, flood and its tint), for the stills scene 5 and the real scenes 3 and 5', async () => {
   const THREE = await loadThree();
   const snap = g => {
     const p = parts(g.group);
     const m = new THREE.Matrix4();
-    const mols = [];
-    for (let i = 0; i < p.molecules.count; i++) { p.molecules.getMatrixAt(i, m); mols.push(m.toArray().join(',')); }
+    const mols = [], halos = [];
+    for (let i = 0; i < p.molecules.count; i++) {
+      p.molecules.getMatrixAt(i, m); mols.push(m.toArray().join(','));
+      p.halos.getMatrixAt(i, m); halos.push(m.toArray().join(','));
+    }
     return {
-      mols,
+      mols, halos,
+      haloCol: Array.from(p.halos.geometry.attributes.aFlash.array),
       photonPos: Array.from(p.points[0].geometry.attributes.position.array),
       photonCol: Array.from(p.points[0].geometry.attributes.color.array),
       flashCol: Array.from(p.points[1].geometry.attributes.color.array),
       beams: p.beams.map(b => b.material.uniforms.uStrength.value),
       flood: p.flood ? p.flood.material.uniforms.uStrength.value : null,
+      tint: p.backdrop.material.uniforms.uFlood.value.toArray(),
     };
   };
-  const warm = made(THREE, P5_OK);
-  warm.update(3); warm.update(25); warm.update(28); warm.update(30.5);
-  warm.update(27.7);
-  const cold = made(THREE, P5_OK);
-  cold.update(27.7);
-  assert.ok(snap(cold).flashCol.some(v => v > 0), 'the snapshot covers flashes (some molecules are lit at 27.7 s)');
-  assert.ok(snap(cold).beams.some(v => v > 0), 'the snapshot covers a lit beam at 27.7 s');
-  assert.deepEqual(snap(warm), snap(cold));
-  warm.dispose(); cold.dispose();
+  const cases = [
+    [b => made(THREE, P5_OK), [3, 25, 28, 30.5], 27.7],
+    [b => realBuild(THREE, REAL3.params), [3, 15, 20, 14.5], 18.2],
+    [b => realBuild(THREE, REAL5.params), [3, 27, 33, 29], 30.2],
+  ];
+  for (const [mk, before, at] of cases) {
+    const warm = mk();
+    for (const t of before) warm.update(t);
+    warm.update(at);
+    const cold = mk();
+    cold.update(at);
+    assert.ok(snap(cold).flashCol.some(v => v > 0), `the snapshot covers flashes (some molecules are lit at ${at} s)`);
+    assert.ok(snap(cold).haloCol.some(v => v > 0), `the snapshot covers halos (some rims are lit at ${at} s)`);
+    assert.ok(snap(cold).beams.some(v => v > 0), `the snapshot covers a lit beam at ${at} s`);
+    assert.deepEqual(snap(warm), snap(cold));
+    warm.dispose(); cold.dispose();
+  }
 });
 
-test('dispose frees everything the scene made: every geometry, material and texture, and the instanced molecules (each gets its dispose event)', async () => {
+test('dispose frees everything the scene made: every geometry, material and texture, and every instanced mesh (molecules, far molecules, halos), for the stills scenes and the real scenes 3 and 5', async () => {
   const THREE = await loadThree();
   // The classes the scene makes are subclassed so that each instance is recorded (the scene takes them from ctx.THREE).
   const created = [];
   const T = Object.assign({}, THREE);
-  for (const name of ['BufferGeometry', 'SphereGeometry', 'PlaneGeometry', 'MeshStandardMaterial', 'PointsMaterial', 'ShaderMaterial', 'DataTexture', 'InstancedMesh']) {
+  for (const name of ['BufferGeometry', 'SphereGeometry', 'PlaneGeometry', 'CylinderGeometry', 'MeshStandardMaterial', 'PointsMaterial',
+    'ShaderMaterial', 'DataTexture', 'InstancedMesh']) {
     const Base = THREE[name];
     T[name] = class extends Base { constructor(...a) { super(...a); created.push(this); } };
   }
-  for (const params of [P3_OK, P5_OK]) {
+  for (const [params, words] of [[P3_OK, SB.words], [P5_OK, SB.words], [REAL3.params, REAL.words], [REAL5.params, REAL.words]]) {
     created.length = 0;
-    const b = mod.build(params, { THREE: T, words: SB.words, label: LABEL });
+    const b = mod.build(params, { THREE: T, words, label: LABEL });
     const eventCount = new Map(created.map(o => [o, 0]));
     for (const o of created) o.addEventListener('dispose', () => eventCount.set(o, eventCount.get(o) + 1));
-    assert.ok(created.some(o => o.isInstancedMesh), 'the molecules are an InstancedMesh (made)');
+    const meshes = created.filter(o => o.isInstancedMesh).map(o => o.name).sort();
+    assert.deepEqual(meshes, ['far', 'halos', 'molecules'], 'the molecules, far molecules and halos are InstancedMeshes (made)');
     assert.ok(created.some(o => o.isTexture), 'the glow texture is made');
-    assert.ok(created.some(o => o.isBufferGeometry), 'geometries are made');
+    assert.ok(created.some(o => o.isBufferGeometry && o.type === 'CylinderGeometry'), 'the beam tubes are made');
     assert.ok(created.some(o => o.isMaterial), 'materials are made');
+    // Every geometry and material that is drawn is one of the recorded ones (so none escapes the check).
+    b.group.traverse(o => {
+      if (!o.isMesh && !o.isPoints) return;
+      assert.ok(created.includes(o.geometry), `the geometry of "${o.name}" is recorded`);
+      assert.ok(created.includes(o.material), `the material of "${o.name}" is recorded`);
+    });
     b.dispose();
-    const kind = o => (o.isInstancedMesh ? 'the instanced molecules' : o.isTexture ? 'a texture' : o.isBufferGeometry ? 'a geometry' : `a material (${o.type})`);
+    const kind = o => (o.isInstancedMesh ? `the instanced mesh "${o.name}"` : o.isTexture ? 'a texture' : o.isBufferGeometry ? `a geometry (${o.type})` : `a material (${o.type})`);
     for (const o of created) {
       assert.equal(eventCount.get(o), 1, `dispose: ${kind(o)} must fire its dispose event once (it fired ${eventCount.get(o)} times)`);
     }
@@ -522,4 +558,201 @@ test('the flood: its glow is a ShaderMaterial and its geometry is freed too (sce
   p.flood.material.addEventListener('dispose', () => geoEvents.push('material'));
   b.dispose();
   assert.deepEqual(geoEvents.sort(), ['geometry', 'material']);
+});
+
+test('the new optional look fields: the schema and plan refuse bad values, naming the param (radius, far, backdrop)', () => {
+  const cases = {
+    'a radius of 0.01': [p => { p.molecules = { radius: 0.01 }; }, 'molecules.radius: must be a number from 0.03 to 0.4'],
+    'a radius of 0.5': [p => { p.molecules = { radius: 0.5 }; }, 'molecules.radius: must be a number from 0.03 to 0.4'],
+    'far of 401': [p => { p.molecules = { far: 401 }; }, 'molecules.far: must be a whole number from 0 to 400'],
+    'far of 2.5': [p => { p.molecules = { far: 2.5 }; }, 'molecules.far: must be a whole number from 0 to 400'],
+    'a numeric backdrop colour': [p => { p.backdrop = { colour: 0x223344 }; }, 'backdrop.colour: must be text'],
+    'a backdrop strength of 2': [p => { p.backdrop = { strength: 2 }; }, 'backdrop.strength: must be a number from 0 to 1'],
+    'an unknown backdrop field': [p => { p.backdrop = { glow: 1 }; }, 'backdrop: unknown field "glow"'],
+    'a backdrop that is not an object': [p => { p.backdrop = 3; }, 'backdrop: must be an object'],
+  };
+  for (const [name, [break_, text]] of Object.entries(cases)) {
+    const p = clone(P3_OK);
+    break_(p);
+    assert.ok(check(mod.schema, p).length > 0, `schema should refuse: ${name}`);
+    assert.throws(() => mod.plan(p, SB.words, LABEL), err => {
+      assert.ok(err instanceof mod.ParticleError, `${name}: a ParticleError`);
+      assert.ok(err.message.includes(text), `${name}: says what is wrong (${err.message})`);
+      return true;
+    }, name);
+  }
+  const ok = mod.plan({ ...clone(P3_OK), molecules: { radius: 0.2, far: 0 }, backdrop: { colour: 'white', strength: 0 } }, SB.words, LABEL);
+  assert.equal(ok.molecules.radius, 0.2);
+  assert.equal(ok.molecules.far, 0);
+  assert.deepEqual(ok.backdrop, { colour: colors.parseColor('white'), strength: 0 });
+});
+
+test('the real storyboard scenes 3 and 5 pass the schema and plan, and the schema battery agrees with plan for them (the new fields included)', () => {
+  for (const sc of [REAL3, REAL5]) {
+    assert.equal(sc.type, 'particle_field');
+    assert.deepEqual(check(mod.schema, sc.params), []);
+    assert.doesNotThrow(() => mod.plan(sc.params, REAL.words, LABEL));
+    const { cases } = schemaBattery(mod.schema, sc.params, { knownWord: 'blue' });
+    assert.ok(cases.length > 100, `the battery has ${cases.length} cases`);
+    assert.deepEqual(batteryMisses(p => mod.plan(p, REAL.words, LABEL), cases, 'scene "particle_field"'), []);
+  }
+});
+
+test('radius: the default .08 keeps the old seeded paths exactly (checked against fixed numbers from the code before G2); a bigger radius keeps the molecules further apart (.45 times radius / .08)', async () => {
+  const THREE = await loadThree();
+  const base = { molecules: { count: 40, box: [5.2, 3.2, 3.2], vibrate: 0 }, photons: [{ wavelength: 0, count: 30, scatter: 1, window: W(0, 1) }] };
+  const a = made(THREE, base), b = made(THREE, { ...base, molecules: { ...base.molecules, radius: 0.08 } });
+  a.update(0.8); b.update(0.8);
+  assert.deepEqual(Array.from(parts(a.group).points[0].geometry.attributes.position.array),
+    Array.from(parts(b.group).points[0].geometry.attributes.position.array), 'radius .08 written out is the same as left out');
+  // Fixed numbers worked out with the code from before G2 (the last commit's particle_field.js, same params): photon heads
+  // (photon 19 has been scattered by 1.6 s) and molecule positions. The new code must give the same ones.
+  const OLD_HEADS = [[0.8, 0, [1.7, -1.067723, 1.264827]], [0.8, 7, [0.3, 0.505983, -1.410443]],
+    [1.6, 19, [0.086805, -1.191674, 2]], [1.6, 29, [0.7, 0.206847, 0.3917]]];
+  const OLD_MOLS = [[0, [-2.055651, 0.960343, 0.415047]], [13, [-1.926269, 0.203397, -0.668378]], [39, [-2.532316, 0.164688, 0.907086]]];
+  const near = (got, want, what) => want.forEach((w, k) => assert.ok(Math.abs(got[k] - w) < 1e-5, `${what}: ${got[k]} is not the old ${w}`));
+  for (const [t, i, want] of OLD_HEADS) {
+    a.update(t);
+    const pos = parts(a.group).points[0].geometry.attributes.position.array;
+    near([pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], want, `photon ${i} at ${t} s`);
+  }
+  const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3();
+  for (const [i, want] of OLD_MOLS) {
+    parts(a.group).molecules.getMatrixAt(i, m4); v3.setFromMatrixPosition(m4);
+    near([v3.x, v3.y, v3.z], want, `molecule ${i}`);
+  }
+  a.dispose(); b.dispose();
+  const big = made(THREE, { ...base, molecules: { count: 20, box: [6, 6, 6], vibrate: 0, radius: 0.2 } });
+  const p = parts(big.group);
+  big.update(0.5);
+  const m = new THREE.Matrix4(), pos = [];
+  for (let i = 0; i < 20; i++) { p.molecules.getMatrixAt(i, m); pos.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+  for (let i = 0; i < pos.length; i++) {
+    for (let j = i + 1; j < pos.length; j++) {
+      assert.ok(pos[i].distanceTo(pos[j]) >= 0.45 * 0.2 / 0.08 - 1e-9, `molecules ${i} and ${j} are ${pos[i].distanceTo(pos[j])} apart`);
+    }
+  }
+  assert.ok(Math.abs(p.molecules.geometry.parameters.radius - 0.2) < 1e-12, 'the sphere has the storyboard radius');
+  big.dispose();
+});
+
+test('the far molecules: "far" spheres, all behind the cloud (z below minus the half depth minus 3), none in front; far 0 makes none', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, { ...clone(SMALL), molecules: { ...SMALL.molecules, far: 50 } });
+  const p = parts(g.group);
+  assert.equal(p.far.count, 50);
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < 50; i++) {
+    p.far.getMatrixAt(i, m);
+    const v = new THREE.Vector3().setFromMatrixPosition(m);
+    assert.ok(v.z <= -(1.6 + 3) + 1e-9 && v.z >= -(1.6 + 3 + 32) - 1e-9, `far molecule ${i} is at z ${v.z}`);
+  }
+  g.dispose();
+  const none = made(THREE, { ...clone(SMALL), molecules: { ...SMALL.molecules, far: 0 } });
+  assert.equal(parts(none.group).far, null);
+  none.dispose();
+});
+
+test('the backdrop: a big sphere seen from inside, in the backdrop colour times its strength; the flood colour fills it as the flood grows (zero before)', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, P5_OK);
+  const p = parts(g.group);
+  assert.ok(p.backdrop, 'the backdrop is made');
+  assert.equal(p.backdrop.material.side, THREE.BackSide);
+  const want = new THREE.Color('#2a3a52').multiplyScalar(0.5);
+  assert.ok(p.backdrop.material.uniforms.uColor.value.equals(want), 'the default backdrop colour times .5');
+  g.update(26);
+  assert.deepEqual(p.backdrop.material.uniforms.uFlood.value.toArray(), [0, 0, 0], 'no flood tint before the flood window');
+  g.update(31);
+  const full = new THREE.Color('#3a8cff').multiplyScalar(0.5).toArray();
+  p.backdrop.material.uniforms.uFlood.value.toArray().forEach((v, k) => assert.ok(Math.abs(v - full[k]) < 1e-9, `channel ${k}`));
+  g.dispose();
+});
+
+test('the shader additions really reach the three.js shaders (molecules: rim, flood tint and depth; points: size per point, size cap and depth)', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, P5_OK);
+  const p = parts(g.group);
+  const lib = name => ({ uniforms: {}, vertexShader: THREE.ShaderLib[name].vertexShader, fragmentShader: THREE.ShaderLib[name].fragmentShader });
+  const std = lib('standard');
+  p.molecules.material.onBeforeCompile(std);
+  assert.match(std.fragmentShader, /uniform vec3 uRim/);
+  assert.match(std.fragmentShader, /outgoingLight \+= uRim/);
+  assert.match(std.fragmentShader, /outgoingLight \*= kitDepth/);
+  assert.ok(std.uniforms.uRim && std.uniforms.uFlood && std.uniforms.uCentre && std.uniforms.uCloudR, 'its uniforms are given');
+  for (const pts of p.points) {
+    const sh = lib('points');
+    pts.material.onBeforeCompile(sh);
+    assert.match(sh.vertexShader, /attribute float aSize/);
+    assert.match(sh.vertexShader, /gl_PointSize = size \* aSize;/);
+    assert.match(sh.vertexShader, /gl_PointSize = min\(gl_PointSize, scale \*/);
+    assert.match(sh.vertexShader, /vColor\.rgb \*= kitDepth/);
+  }
+  g.dispose();
+});
+
+test('the photon look: the head point is bigger than the trail, and the trail tapers (each point no wider than the one before)', async () => {
+  const THREE = await loadThree();
+  const g = made(THREE, SMALL);
+  const size = parts(g.group).points[0].geometry.attributes.aSize.array;
+  const N = 40, K = mod.PHOTON_SAMPLES;
+  assert.ok(size[0] > size[N], 'the head is bigger than the first trail point');
+  for (let k = 1; k + 1 < K; k++) assert.ok(size[k * N] >= size[(k + 1) * N], `trail point ${k} is no smaller than ${k + 1}`);
+  assert.ok(size[(K - 1) * N] > 0, 'the last trail point is still drawn');
+  g.dispose();
+});
+
+// How many times each photon's head changes direction, sampled every 0.01 s. This is a turn count, not a scatter count: one
+// scatter often shows as two turns (the 0.01 s step that straddles the corner also points a new way), so it is higher
+// than the real number of scatter events. A photon that is never scattered has 0 turns, so the "straight" share is exact.
+function turnsPerPhoton(b, from, to) {
+  const pts = parts(b.group).points[0];
+  const N = pts.geometry.attributes.position.count / mod.PHOTON_SAMPLES;
+  const lastPos = new Array(N).fill(null), lastDir = new Array(N).fill(null), turns = new Array(N).fill(0);
+  for (let t = from; t < to; t += 0.01) {
+    b.update(t);
+    const p = pts.geometry.attributes.position.array;
+    for (let i = 0; i < N; i++) {
+      const q = [p[3 * i], p[3 * i + 1], p[3 * i + 2]];
+      if (lastPos[i]) {
+        const d = q.map((v, a) => v - lastPos[i][a]), n = Math.hypot(...d);
+        if (n > 1e-6) {
+          const u = d.map(v => v / n);
+          if (lastDir[i] && u[0] * lastDir[i][0] + u[1] * lastDir[i][1] + u[2] * lastDir[i][2] < 0.995) turns[i]++;
+          lastDir[i] = u;
+        }
+      }
+      lastPos[i] = q;
+    }
+  }
+  return turns;
+}
+
+test('the story in the real storyboard: in scenes 3 and 5 blue photons turn (are scattered) far more often than red, and most red photons go straight', async () => {
+  const THREE = await loadThree();
+  for (const sc of [REAL3, REAL5]) {
+    const P = mod.plan(sc.params, REAL.words, LABEL);
+    const b = realBuild(THREE, sc.params);
+    const turns = turnsPerPhoton(b, P.photons[0].from, P.photons[0].from + 14);
+    b.dispose();
+    let o = 0;
+    const stats = P.photons.map(g => {
+      const s = turns.slice(o, o + g.count); o += g.count;
+      return { wl: g.wavelength, mean: s.reduce((a, c) => a + c, 0) / g.count, straight: s.filter(v => v === 0).length / g.count };
+    });
+    const blue = stats.find(s => s.wl === 0), red = stats.find(s => s.wl === 1);
+    assert.ok(blue.mean >= 1, `blue photons change direction ${blue.mean} times on average`);
+    assert.ok(blue.mean >= 2 * red.mean, `blue photons (${blue.mean} turns each) change direction at least twice as often as red (${red.mean})`);
+    assert.ok(red.straight >= 0.6, `${red.straight} of the red photons go straight`);
+  }
+});
+
+test('the real scenes 3 and 5 look different by their params: scene 3 has few big molecules, scene 5 many small ones in a bigger box, different backdrops, and only scene 5 a flood', () => {
+  const a = REAL3.params, b = REAL5.params;
+  assert.ok(a.molecules.radius >= 2 * b.molecules.radius, 'scene 3 molecules are at least twice as big');
+  assert.ok(b.molecules.count >= 5 * a.molecules.count, 'scene 5 has at least five times as many molecules');
+  assert.ok(b.molecules.box.reduce((x, y) => x * y) > 2 * a.molecules.box.reduce((x, y) => x * y), 'scene 5 box is more than twice the volume');
+  assert.notEqual(a.backdrop.colour, b.backdrop.colour);
+  assert.equal(a.flood, undefined);
+  assert.ok(b.flood);
 });

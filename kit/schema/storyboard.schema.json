@@ -3650,6 +3650,9 @@
         },
         "flood": {
           "$ref": "#/$defs/scene_particle_field_flood"
+        },
+        "backdrop": {
+          "$ref": "#/$defs/scene_particle_field_backdrop"
         }
       }
     },
@@ -3698,6 +3701,20 @@
           }
         }
       ]
+    },
+    "scene_particle_field_backdrop": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "$ref": "#/$defs/scene_particle_field_colour"
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     },
     "scene_particle_field_colour": {
       "type": "string",
@@ -3750,6 +3767,16 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.3
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0.03,
+          "maximum": 0.4
+        },
+        "far": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
         }
       }
     },
